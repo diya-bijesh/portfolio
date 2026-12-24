@@ -11,4 +11,4 @@ React + TypeScript. Needs Node 20.19 or newer.
 - `src/Project.tsx`: the project dashboard and the reusable tech graph.
 - `src/Intro.tsx`: the scrapbook. Object and bead positions are the lists at the top.
 - `src/App.tsx`: layout, library, player bar and page links.
-- `public/art`: the cut-out objects (AI generated, transparent WebP).
+- `public/art`: the cut-out pictures. Files starting with s- and l- were cut from pictures Diya supplied.

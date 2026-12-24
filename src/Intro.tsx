@@ -4,19 +4,21 @@ import { art } from "./ui";
 // Scrapbook pieces, back to front: [picture, centre x, centre y, width, rotation, order of arrival]
 type O = [string, number, number, number, number, number];
 const WIDE: O[] = [
-  ["gingham", 196, 652, 262, -9, 2], ["vinyl-red", 1150, 470, 346, 0, 1], ["envelope-cream", 1118, 176, 214, 12, 3], ["seal", 1196, 250, 84, 14, 9],
-  ["earphones", 566, 142, 164, 14, 7], ["disco", 104, 128, 168, 0, 4], ["star-leather", 256, 122, 124, -16, 8],
-  ["camera-film", 246, 370, 414, -7, 0], ["photo", 1262, 506, 188, 9, 4], ["cosmos", 1362, 240, 150, 10, 6], ["star-chrome", 1290, 110, 150, 14, 5],
-  ["floppy-navy", 156, 634, 168, -13, 5], ["ticket-red", 424, 690, 226, 8, 7], ["blueberries", 322, 578, 104, -8, 10], ["spiral", 1060, 706, 112, 0, 9],
-  ["crossword", 1364, 716, 200, 7, 10], ["coffee", 1222, 714, 150, -14, 8], ["cherries", 892, 676, 142, -4, 9],
-  ["moon", 740, 132, 92, -10, 10], ["heart-chrome", 884, 170, 104, 13, 11], ["star-chrome", 442, 250, 70, -18, 12], ["star-chrome", 598, 604, 56, 20, 13],
+  ["vinyl-red", 1168, 446, 336, 0, 1], ["s-camera", 262, 352, 336, -7, 0], ["photo", 1288, 548, 184, 8, 4],
+  ["s-disco", 262, 124, 124, 0, 5], ["s-star1", 112, 142, 150, -14, 2], ["s-shell", 58, 312, 84, -12, 9], ["s-star1", 452, 218, 84, 16, 11],
+  ["earphones", 580, 132, 150, 14, 7], ["s-coin", 742, 112, 92, -8, 10], ["s-heart", 868, 172, 104, 8, 3], ["s-shoot", 982, 82, 138, -6, 12],
+  ["s-env", 1118, 178, 162, 11, 4], ["s-star1", 1296, 132, 156, 10, 2], ["s-lily", 1386, 306, 122, 14, 6],
+  ["s-stripe", 74, 512, 118, -10, 8], ["s-ticket", 252, 566, 190, -7, 6], ["s-redstar", 424, 580, 106, 14, 9],
+  ["s-matcha", 74, 688, 92, -6, 7], ["s-cup", 214, 700, 142, 0, 5], ["s-straw", 368, 716, 118, 8, 10], ["s-berries", 512, 706, 118, -6, 11], ["s-choc", 598, 578, 84, -12, 12],
+  ["cherries", 876, 684, 128, -4, 9], ["s-lips", 998, 640, 104, -14, 11], ["s-anemone", 1100, 716, 120, 8, 7], ["s-spiral", 1228, 720, 90, 0, 10],
+  ["s-orange", 1410, 476, 88, 0, 12], ["s-mush", 1374, 704, 116, 6, 8], ["s-star1", 662, 742, 58, 20, 13],
 ];
 const TALL: O[] = [
-  ["gingham", 74, 584, 156, -9, 2], ["vinyl-red", 322, 520, 194, 0, 1], ["envelope-cream", 322, 82, 116, 12, 3], ["seal", 354, 130, 44, 14, 9],
-  ["disco", 40, 74, 86, 0, 4], ["star-leather", 206, 48, 56, -16, 8], ["moon", 252, 100, 40, -10, 10],
-  ["camera-film", 122, 172, 226, -7, 0], ["star-chrome", 306, 214, 100, 14, 5], ["cosmos", 366, 262, 58, 10, 6],
-  ["floppy-navy", 60, 566, 104, -13, 5], ["photo", 326, 634, 116, 8, 4], ["ticket-red", 84, 686, 138, 8, 7], ["blueberries", 148, 530, 58, -8, 10],
-  ["cherries", 210, 540, 76, -4, 9], ["heart-chrome", 60, 278, 50, -12, 11], ["coffee", 200, 742, 78, -14, 8], ["star-chrome", 262, 494, 34, 20, 13],
+  ["vinyl-red", 322, 520, 190, 0, 1], ["s-camera", 124, 166, 222, -7, 0], ["photo", 322, 636, 112, 8, 4],
+  ["s-disco", 44, 62, 70, 0, 5], ["s-star1", 316, 206, 96, 12, 2], ["s-env", 328, 116, 102, 10, 4], ["s-coin", 268, 52, 48, -8, 10], ["s-shoot", 168, 48, 84, -6, 12], ["s-heart", 54, 278, 58, -10, 3],
+  ["s-lily", 356, 278, 62, 14, 6], ["s-redstar", 134, 276, 48, 14, 9], ["s-shell", 252, 268, 40, 10, 9],
+  ["s-ticket", 78, 524, 128, -7, 6], ["s-berries", 180, 528, 60, -6, 11], ["cherries", 226, 572, 60, -4, 9], ["s-cup", 62, 622, 98, 0, 5], ["s-stripe", 132, 690, 62, -10, 8],
+  ["s-lips", 52, 712, 58, -14, 11], ["s-straw", 128, 582, 48, 8, 10], ["s-star1", 232, 730, 46, 20, 13], ["s-mush", 296, 742, 56, 6, 8], ["s-anemone", 178, 752, 56, 8, 7],
 ];
 // Loose letter beads, no thread: [letter, centre x, centre y, rotation]
 type B = [string, number, number, number];
@@ -70,9 +72,7 @@ export default function Intro({ leaving, replay, onMore }: { leaving: boolean; r
           <div key={n + i} className={`obj o-${n}`} onPointerDown={grab}
             style={{ left: x, top: y, width: w, "--r": `${r}deg`, "--d": `${OBJ + o * 0.08}s`, "--f": `${4 + (o % 4)}s`, "--fd": `${-o * 0.7}s`, ...out(x, y) } as CSSProperties}>
             <div className="in"><div className="fl">
-              {n === "gingham" ? <span className="gingham" /> : <img src={art(n)} alt="" draggable={false} />}
-              {n === "floppy-navy" && <span className="ink">projects<br />final_final</span>}
-              {n === "ticket-red" && <span className="ink">admit one</span>}
+              <img src={art(n)} alt="" draggable={false} />
               {n === "photo" && <span className="ink">me, soon</span>}
             </div></div>
           </div>

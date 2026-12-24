@@ -31,11 +31,8 @@ a{color:inherit;text-decoration:none}i,em{font-style:normal}
 .obj .in{animation:pop .7s cubic-bezier(.2,1.5,.4,1) var(--d) backwards}
 .bd .in{animation:drop .55s cubic-bezier(.2,1.4,.4,1) var(--d) backwards}
 .bd{z-index:2}.bd img{filter:drop-shadow(0 3px 4px #0009)}
-.o-star-chrome img,.o-heart-chrome img{filter:brightness(1.25) contrast(1.05)}
-.gingham{display:block;aspect-ratio:1.150;border-radius:3px;background:repeating-linear-gradient(0deg,#b01e2e70 0 14px,#0000 14px 28px),repeating-linear-gradient(90deg,#b01e2e70 0 14px,#0000 14px 28px),#fbf3e6}
 .ink{position:absolute;font:400 24px/.9 "Reenie Beanie",cursive;color:#222;text-align:center;pointer-events:none}
-.o-floppy-navy .ink{inset:53% 14% 6%;display:grid;place-content:center;font-size:17cqw}
-.obj .fl{container-type:inline-size}.o-ticket-red .ink{inset:0;display:grid;place-content:center;white-space:nowrap;font:400 17cqw/1 "Instrument Serif",serif;color:#9c1c28}
+.obj .fl{container-type:inline-size}
 .o-photo .ink{inset:auto 0 3%;font-size:15cqw}
 .more{position:absolute;transform:translate(-50%,-50%) rotate(-4deg);z-index:3;animation:pop .7s cubic-bezier(.2,1.5,.4,1) var(--d) backwards;transition:rotate .25s,scale .25s;filter:drop-shadow(0 12px 14px #000b)}
 .more{container-type:inline-size}.more img{width:100%}.more span{position:absolute;inset:0 0 8%;display:grid;place-content:center;font:400 33cqw/.9 "Reenie Beanie",cursive;color:#23201a;white-space:nowrap}
