@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import Intro from "./Intro";
 import { Achievements, Company, Experience, Home, Liked, Profile, Projects, Search, Skills } from "./Pages";
 import ProjectPage, { type Section, SECTIONS } from "./Project";
-import { GITHUB, LIBRARY, PROJECTS, project } from "./data";
+import { albumOf, GITHUB, LIBRARY, PROJECTS, project } from "./data";
 import { art, Bead, Cover, COVERS, Icon, Txt } from "./ui";
 
 const ROUTES = ["home", "search", "projects", "experience", "achievements", "skills", "profile", "liked", "ebay", "upsmart", ...PROJECTS.map((p) => p.id)];
@@ -31,7 +31,7 @@ export default function App() {
   const [phase, setPhase] = useState<"intro" | "leaving" | "app">(readHash() ? "app" : "intro");
   const seen = useRef(false);
   const [liked, setLiked] = useState(() => load("diya-liked", ["shiftmate"]));
-  const [recent, setRecent] = useState(() => load("diya-recent", ["shiftmate", "ebay", "insider-threat"]));
+  const [recent, setRecent] = useState(() => load("diya-albums", ["projects", "experience", "skills"]));
   const [tinted, setTint] = useState<string | null>(null);
   const [filter, setFilter] = useState<string | null>(null);
   const [slim, setSlim] = useState(false);
@@ -53,7 +53,8 @@ export default function App() {
       if (r !== "search") setQuery("");
       setPhase((p) => (r ? "app" : p === "app" ? "intro" : p));
       main.current?.scrollTo(0, 0);
-      if (project(r) || r === "ebay" || r === "upsmart") setRecent((q) => { const n = [r, ...q.filter((x) => x !== r)].slice(0, 6); save("diya-recent", n); return n; });
+      const a = albumOf(r);
+      if (LIBRARY.some((l) => l.id === a)) setRecent((q) => { const n = [a, ...q.filter((x) => x !== a)].slice(0, 6); save("diya-albums", n); return n; });
     };
     addEventListener("hashchange", f);
     return () => removeEventListener("hashchange", f);
@@ -101,12 +102,12 @@ export default function App() {
   const showSide = side && !onProject;
   const p = project(route);
   const mainTint = COVERS[tinted ?? (route === "home" ? "projects" : route)]?.tint ?? "#333";
-  const lib = LIBRARY.filter((l) => !filter || l.kind === filter);
+  const lib = LIBRARY.filter((l) => !l.inside && (!filter || l.kind === filter));
 
   const shell = (
     <div className={`shell ${slim ? "slim" : ""} ${showSide ? "" : "noside"} ${phase === "leaving" ? "reveal" : ""}`}>
       <header className="top">
-        <button className="logo" onClick={() => go("")} aria-label="Back to the scrapbook" title="Back to the scrapbook"><Bead c="D" /></button>
+        <button className="logo" onClick={() => go("")} aria-label="Back to the scrapbook" title="Back to the scrapbook"><Bead c="D" tone={0} /></button>
         <div className="mid">
           <button className={`round ${route === "home" ? "on" : ""}`} onClick={() => go("home")} aria-label="Home"><Icon n="home" s={24} fill={route === "home"} /></button>
           <label className="find">
@@ -127,14 +128,14 @@ export default function App() {
         <div className="lib-h"><button onClick={() => setSlim(!slim)} title={slim ? "Expand" : "Collapse"} aria-expanded={!slim}><Icon n="library" s={24} /><b>Your Library</b></button></div>
         <div className="chips">
           {filter && <button className="chip x" onClick={() => setFilter(null)} aria-label="Clear filter"><Icon n="close" s={14} /></button>}
-          {["Albums", "Projects", "Playlists"].filter((c) => !filter || c === filter).map((c) => <button key={c} className={`chip ${filter === c ? "on" : ""}`} onClick={() => setFilter(filter === c ? null : c)}>{c}</button>)}
+          {["Albums", "Playlists"].filter((c) => !filter || c === filter).map((c) => <button key={c} className={`chip ${filter === c ? "on" : ""}`} onClick={() => setFilter(filter === c ? null : c)}>{c}</button>)}
         </div>
         <ul>
           {lib.map((l) => (
-            <li key={l.id}><button className={route === l.id ? "on" : ""} onClick={() => go(l.id)} title={slim ? l.title : undefined}>
+            <li key={l.id}><button className={albumOf(route) === l.id ? "on" : ""} onClick={() => go(l.id)} title={slim ? l.title : undefined}>
               <Cover id={l.id} round={l.kind === "Artist"} />
-              <span><b className={now === l.id && playing ? "g" : ""}>{l.title}</b><small>{l.id === "liked" ? `Playlist • ${liked.length} saved` : l.sub}</small></span>
-              {now === l.id && playing && <Eq />}
+              <span><b className={albumOf(now) === l.id && playing ? "g" : ""}>{l.title}</b><small>{l.id === "liked" ? `Playlist • ${liked.length} saved` : l.sub}</small></span>
+              {albumOf(now) === l.id && playing && <Eq />}
             </button></li>
           ))}
         </ul>

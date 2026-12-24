@@ -19,8 +19,8 @@ export function Graph({ p, sel, pick }: { p: Project; sel: number | null; pick?:
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{p.edges.map(([a, b], i) => <path key={i} d={curve(p.nodes[a], p.nodes[b])} className={sel === null ? "" : a === sel || b === sel ? "on" : "dim"} />)}</svg>
     {pick && !calm && p.edges.map(([a, b], i) => (sel === null || a === sel || b === sel) && <Pulse key={`${i}-${sel}`} d={[p.nodes[a], p.nodes[b]]} i={i} />)}
     {p.nodes.map((n, i) => pick
-      ? <button key={i} className={`node ${i === sel ? "sel" : ""} ${near(i) ? "" : "dim"}`} style={{ left: `${n.x}%`, top: `${n.y}%` }} aria-pressed={i === sel} onClick={() => pick(i === sel ? null : i)}><Bead c={n.code} /><span><Txt>{n.name}</Txt></span></button>
-      : <span key={i} className="node" style={{ left: `${n.x}%`, top: `${n.y}%` }}><Bead c={n.code} /></span>)}
+      ? <button key={i} className={`node ${i === sel ? "sel" : ""} ${near(i) ? "" : "dim"}`} style={{ left: `${n.x}%`, top: `${n.y}%` }} aria-pressed={i === sel} onClick={() => pick(i === sel ? null : i)}><Bead c={n.code} tone={i} /><span><Txt>{n.name}</Txt></span></button>
+      : <span key={i} className="node" style={{ left: `${n.x}%`, top: `${n.y}%` }}><Bead c={n.code} tone={i} /></span>)}
   </div>;
 }
 function Pulse({ d: [a, b], i }: { d: { x: number; y: number }[]; i: number }) {

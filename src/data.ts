@@ -75,36 +75,25 @@ export const PROJECTS: Project[] = [
     edges: [[0, 1], [1, 2], [1, 3]],
     credits: [["Diya Bijesh", "[Your role]"], ["[Teammates]", "[Roles]"]],
   },
-  {
-    id: "forkd", title: "Forkd", sub: "[One-line description]", from: "projects",
-    tech: ["[Tech one]", "[Tech two]", "[Tech three]"], line: "[Tech used]", problem: blankProblem, hint: "What does it solve?",
-    steps: [["[Step one]", "[One short sentence]"], ["[Step two]", "[One short sentence]"], ["[Step three]", "[One short sentence]"]],
-    links: todoLinks,
-    nodes: [
-      { code: "1", name: "[Tech one]", x: 15, y: 50 }, { code: "2", name: "[Tech two]", x: 50, y: 50 }, { code: "3", name: "[Tech three]", x: 85, y: 50 },
-    ],
-    edges: [[0, 1], [1, 2]],
-    credits: [["Diya Bijesh", "[Your role]"]],
-  },
 ];
 export const project = (id: string) => PROJECTS.find((p) => p.id === id);
 
-// sidebar library, also used by search
-export type LibItem = { id: string; title: string; sub: string; kind: "Albums" | "Playlists" | "Projects" | "Artist" };
+// `inside` items live in their parent album. They show up there and in search, never as separate albums.
+export type LibItem = { id: string; title: string; sub: string; kind: "Albums" | "Playlists" | "Artist"; inside?: string };
 export const LIBRARY: LibItem[] = [
-  { id: "liked", title: "Liked Projects", sub: "Playlist", kind: "Playlists" },
   { id: "projects", title: "Projects", sub: "Album • Diya", kind: "Albums" },
   { id: "experience", title: "Work Experience", sub: "Album • Diya", kind: "Albums" },
   { id: "achievements", title: "Achievements", sub: "Album • Diya", kind: "Albums" },
   { id: "skills", title: "Skills", sub: "Playlist • Diya", kind: "Playlists" },
+  { id: "liked", title: "Liked Projects", sub: "Playlist", kind: "Playlists" },
   { id: "profile", title: "Diya Bijesh", sub: "Artist", kind: "Artist" },
-  { id: "shiftmate", title: "ShiftMate", sub: "Project • Hackathon runner-up", kind: "Projects" },
-  { id: "ebay", title: "eBay", sub: "Album • AI Engineering Intern", kind: "Albums" },
-  { id: "invoice", title: "AI Invoice Extraction Agent", sub: "Project • eBay", kind: "Projects" },
-  { id: "insider-threat", title: "Insider Threat Detection", sub: "Project • SHAP, LIME", kind: "Projects" },
-  { id: "upsmart", title: "UpSmart Solutions", sub: "Album • Full Stack Intern", kind: "Albums" },
-  { id: "forkd", title: "Forkd", sub: "Project", kind: "Projects" },
+  { id: "shiftmate", title: "ShiftMate", sub: "In Projects", kind: "Albums", inside: "projects" },
+  { id: "insider-threat", title: "Adaptive & Explainable Insider Threat Detection", sub: "In Projects", kind: "Albums", inside: "projects" },
+  { id: "ebay", title: "eBay", sub: "In Work Experience", kind: "Albums", inside: "experience" },
+  { id: "upsmart", title: "UpSmart Solutions", sub: "In Work Experience", kind: "Albums", inside: "experience" },
+  { id: "invoice", title: "AI Invoice Extraction Agent", sub: "In Work Experience, eBay", kind: "Albums", inside: "experience" },
 ];
+export const albumOf = (id: string) => LIBRARY.find((l) => l.id === id)?.inside ?? id;
 
 export type Skill = { code: string; name: string; used: string[] };
 export const SKILLS: [string, Skill[]][] = [

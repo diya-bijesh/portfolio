@@ -29,13 +29,15 @@ export function Txt({ children }: { children: string }) {
   return <>{children.split(/(\[[^\]]+\])/).map((p, i) => (p.startsWith("[") ? <span className="todo" key={i}>{p.slice(1, -1)}</span> : p))}</>;
 }
 
-export function Bead({ c, style, className = "" }: { c: string; style?: CSSProperties; className?: string }) {
-  return <span className={`bead ${className}`} style={style}><b>{c}</b></span>;
+const hash = (s: string) => [...s].reduce((n, c) => n + c.charCodeAt(0), 0);
+/** A pastel letter bead. `tone` picks one of five colours, otherwise the letters decide. */
+export function Bead({ c, tone, style, className = "" }: { c: string; tone?: number; style?: CSSProperties; className?: string }) {
+  return <span className={`bead t${(tone ?? hash(c)) % 5} ${className}`} style={style}><b>{c}</b></span>;
 }
 
 // Covers: one realistic object on a flat colour, plus the tint used for page headers.
 type C = { bg: string; tint: string; img?: string; w?: number; r?: number; x?: number; y?: number; label?: string; ink?: string; extra?: ReactNode };
-const word = (s: string) => <span className="cv-beads">{[...s].map((c, i) => <Bead key={i} c={c} style={{ rotate: `${[-9, 7, -4, 10, -7, 5][i]}deg`, translate: `0 ${[4, -8, 6, -4, 8, -6][i]}%` }} />)}</span>;
+const word = (s: string) => <span className="cv-beads">{[...s].map((c, i) => <Bead key={i} c={c} tone={[2, 0, 1, 4, 2, 0][i]} style={{ rotate: `${[-9, 7, -4, 10, -7, 5][i]}deg`, translate: `0 ${[4, -8, 6, -4, 8, -6][i]}%` }} />)}</span>;
 export const COVERS: Record<string, C> = {
   liked: { bg: "#7a1020", tint: "#7a1020", img: "heart", w: 62, r: -8 },
   projects: { bg: "#b9a3f0", tint: "#5b4796", img: "floppy", w: 74, r: -8, label: "projects", x: 0, y: 0 },
@@ -45,7 +47,6 @@ export const COVERS: Record<string, C> = {
   profile: { bg: "#e9e4da", tint: "#57534b", img: "photo", w: 62, r: -5 },
   shiftmate: { bg: "#f2c230", tint: "#7c6010", img: "camera", w: 84, r: -7, extra: <i className="cv-hazard" /> },
   "insider-threat": { bg: "#23242b", tint: "#3c3f52", img: "crossword", w: 92, r: 6, extra: <img className="cv-pin" src={art("heart")} alt="" /> },
-  forkd: { bg: "#cfe3b4", tint: "#4c6331", img: "cherries", w: 74, r: 6 },
   invoice: { bg: "#9fd0ea", tint: "#2f6683", img: "envelope", w: 70, r: 7 },
   ebay: { bg: "#f3efe6", tint: "#6a6558", ink: "#141414", label: "eBay" },
   upsmart: { bg: "#1f3b63", tint: "#1f3b63", ink: "#fff", label: "UpSmart", img: "hydrangea", w: 52, r: -10, x: 24, y: 30 },

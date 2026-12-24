@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Eq, Heart, type Ctx } from "./App";
-import { GITHUB, LIBRARY, PROJECTS, SKILLS, project, type Skill } from "./data";
+import { GITHUB, LIBRARY, SKILLS, project, type Skill } from "./data";
 import { art, Bead, Cover, Icon, Txt } from "./ui";
 
 const PlayBtn = ({ id, play, isPlaying, big }: { id: string; big?: boolean } & Ctx) =>
@@ -10,31 +10,26 @@ const Card = ({ id, title, sub, ...c }: { id: string; title: string; sub: string
   <div className="card"><button className="hit" onClick={() => c.go(id)} aria-label={title} />
     <div className="card-art"><Cover id={id} />{!["skills", "achievements"].includes(id) && <PlayBtn id={id} {...c} />}</div><b>{title}</b><p><Txt>{sub}</Txt></p></div>
 );
-const Row = ({ title, onAll, children }: { title: string; onAll?: () => void; children: ReactNode }) =>
-  <section className="row"><div className="row-h"><h2>{title}</h2>{onAll && <button onClick={onAll}>Show all</button>}</div><div className="cards">{children}</div></section>;
+const Row = ({ title, children }: { title: string; children: ReactNode }) =>
+  <section className="row"><div className="row-h"><h2>{title}</h2></div><div className="cards">{children}</div></section>;
 
 export function Home(c: Ctx) {
-  const [tab, setTab] = useState("All");
-  const quick = ["projects", "experience", "skills", "achievements", "shiftmate", "ebay", "insider-threat", "liked"];
-  const show = (t: string) => tab === "All" || tab === t;
+  // shortcuts: most recently opened first
+  const ids = LIBRARY.filter((l) => !l.inside).map((l) => l.id);
+  const rank = (id: string) => (c.recent.includes(id) ? c.recent.indexOf(id) : 99);
+  const quick = [...ids].sort((a, b) => rank(a) - rank(b));
   return <div className="page home">
-    <div className="chips">{["All", "Projects", "Experience"].map((t) => <button key={t} className={`chip ${tab === t ? "on" : ""}`} onClick={() => setTab(t)}>{t}</button>)}</div>
     <h1 className="hello">Welcome &lt;3 <span>by Diya</span></h1>
     <div className="quick" onMouseLeave={() => c.tint(null)}>{quick.map((id) => { const l = LIBRARY.find((x) => x.id === id)!; return (
-      <div key={id} className="q" onMouseEnter={() => c.tint(id)}><button className="hit" onClick={() => c.go(id)} aria-label={l.title} /><Cover id={id} /><b>{l.title}</b>{c.isPlaying(id) ? <Eq /> : ["skills", "achievements"].includes(id) ? null : <PlayBtn id={id} {...c} />}</div>); })}</div>
-    {tab === "All" && <Row title="Made by Diya">
-      <Card {...c} id="projects" title="Projects" sub="Things I built" /><Card {...c} id="experience" title="Experience" sub="Where I worked" />
-      <Card {...c} id="skills" title="Skills" sub="What I build with" /><Card {...c} id="achievements" title="Achievements" sub="Runner-up and counting" /></Row>}
-    {show("Projects") && <Row title="Projects on repeat" onAll={() => c.go("projects")}>{PROJECTS.map((p) => <Card key={p.id} {...c} id={p.id} title={p.title} sub={p.line} />)}</Row>}
-    {show("Experience") && <Row title="Where I’ve worked" onAll={() => c.go("experience")}><Card {...c} id="ebay" title="eBay" sub="AI Engineering Intern" /><Card {...c} id="upsmart" title="UpSmart Solutions" sub="Full Stack Developer Intern" /></Row>}
-    {tab === "All" && <Row title="Referrals">{[1, 2].map((i) => <div className="ref" key={i}><span className="ref-pic"><img src={art("photo")} alt="" /></span><b><Txt>[Name]</Txt></b><p><Txt>[Role, company]</Txt></p><p><Txt>[A line or two about working with you]</Txt></p></div>)}</Row>}
-    {tab === "All" && <Row title="Recently explored">{c.recent.map((id) => { const l = LIBRARY.find((x) => x.id === id); return l && <Card key={id} {...c} id={id} title={l.title} sub={l.sub} />; })}</Row>}
+      <div key={id} className="q" onMouseEnter={() => c.tint(id)}><button className="hit" onClick={() => c.go(id)} aria-label={l.title} /><Cover id={id} /><b>{l.title}</b></div>); })}</div>
+    <Row title="Made by Diya"><Card {...c} id="projects" title="Projects" sub="Things I built" /><Card {...c} id="experience" title="Experience" sub="Where I interned" /><Card {...c} id="skills" title="Skills" sub="What I build with" /><Card {...c} id="achievements" title="Achievements" sub="Runner-up and counting" /></Row>
+    <Row title="Referrals">{[1, 2].map((i) => <div className="ref" key={i}><span className="ref-pic"><img src={art("photo")} alt="" /></span><b><Txt>[Name]</Txt></b><p><Txt>[Role, company]</Txt></p><p><Txt>[A line or two about working with you]</Txt></p></div>)}</Row>
   </div>;
 }
 
 export function Search({ q, ...c }: Ctx & { q: string }) {
   const k = q.trim().toLowerCase();
-  if (!k) return <div className="page plain"><h1 className="h">Browse all</h1><div className="browse">{([["projects", "Projects"], ["experience", "Experience"], ["skills", "Skills"], ["achievements", "Achievements"], ["profile", "About Diya"], ["shiftmate", "ShiftMate"], ["invoice", "Invoice agent"], ["insider-threat", "Insider threat"], ["forkd", "Forkd"]] as const).map(([id, t]) =>
+  if (!k) return <div className="page plain"><h1 className="h">Browse all</h1><div className="browse">{([["projects", "Projects"], ["experience", "Experience"], ["skills", "Skills"], ["achievements", "Achievements"], ["profile", "About Diya"], ["liked", "Liked"]] as const).map(([id, t]) =>
     <button key={id} className={`tile t-${id}`} onClick={() => c.go(id)}><b>{t}</b><Cover id={id} /></button>)}</div></div>;
   const hay = (id: string) => { const p = project(id); return p ? [p.title, p.line, ...p.tech].join(" ") : id === "skills" ? SKILLS.flatMap(([, s]) => s.map((x) => x.name)).join(" ") : ""; };
   const hits = LIBRARY.filter((l) => `${l.title} ${l.sub} ${hay(l.id)}`.toLowerCase().includes(k))
@@ -50,7 +45,7 @@ export const Head = ({ id, kind, title, children }: { id: string; kind: string; 
 
 const By = ({ go }: Pick<Ctx, "go">) => <button className="by" onClick={() => go("profile")}><i>D</i><b>Diya Bijesh</b></button>;
 
-function Tracks({ ids, slot, ...c }: Ctx & { ids: string[]; slot?: boolean }) {
+function Tracks({ ids, ...c }: Ctx & { ids: string[] }) {
   return <div className="tracks" role="table" aria-label="Projects">
     <div className="tr th" role="row"><span>#</span><span>Title</span><span>Known for</span><span /><span title="Tour length"><Icon n="clock" s={16} /></span></div>
     {ids.map((id, i) => { const p = project(id)!; const on = c.isPlaying(id); return (
@@ -59,13 +54,12 @@ function Tracks({ ids, slot, ...c }: Ctx & { ids: string[]; slot?: boolean }) {
         <span className="ti"><Cover id={id} /><span><button onClick={() => c.go(id)}>{p.title}</button><small><Txt>{p.line}</Txt></small></span></span>
         <span className="kf"><Txt>{p.sub}</Txt></span><Heart id={id} {...c} /><span className="du">0:32</span>
       </div>); })}
-    {slot && <div className="tr off" role="row"><span className="n"><em>{ids.length + 1}</em></span><span className="ti"><Cover id="empty" /><span><Txt>[Next project]</Txt><small><Txt>[Tech used]</Txt></small></span></span><span className="kf"><Txt>[One-line result]</Txt></span><span /><span /></div>}
   </div>;
 }
 
 export function Projects(c: Ctx) {
-  return <div className="page"><Head id="projects" kind="Album" title="Projects"><By {...c} /> • {PROJECTS.length} projects</Head>
-    <div className="body"><div className="act"><PlayBtn id="projects" big {...c} /></div><Tracks {...c} ids={["shiftmate", "insider-threat", "forkd", "invoice"]} slot /></div></div>;
+  return <div className="page"><Head id="projects" kind="Album" title="Projects"><By {...c} /> • 2 projects</Head>
+    <div className="body"><div className="act"><PlayBtn id="projects" big {...c} /></div><Tracks {...c} ids={["shiftmate", "insider-threat"]} /></div></div>;
 }
 export function Liked(c: Ctx) {
   const ids = c.liked.filter(project);
