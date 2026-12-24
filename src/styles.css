@@ -26,18 +26,16 @@ a{color:inherit;text-decoration:none}i,em{font-style:normal}
 .obj .in{transition:scale .2s}
 .obj img{width:100%;pointer-events:none}
 .fl{position:relative;filter:drop-shadow(0 12px 14px #000a);animation:float var(--f) ease-in-out var(--fd) infinite alternate}
-.o-vinyl .fl{animation:turn 18s linear infinite;filter:none}
-.o-vinyl{border-radius:50%}
+.o-vinyl-red .fl{animation:turn 18s linear infinite;filter:none}
+.o-vinyl-red{border-radius:50%}
 .obj .in{animation:pop .7s cubic-bezier(.2,1.5,.4,1) var(--d) backwards}
 .bd .in{animation:drop .55s cubic-bezier(.2,1.4,.4,1) var(--d) backwards}
 .bd{z-index:2}.bd img{filter:drop-shadow(0 3px 4px #0009)}
-.thread{position:absolute;inset:0;pointer-events:none;overflow:visible}.thread path{fill:none;stroke:#f3c4d4;stroke-width:2.500;stroke-linecap:round;stroke-dasharray:1;animation:thread 1.600s ease-out .2s backwards}
-@keyframes thread{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-.skip .thread path{animation:none}.leaving .thread{opacity:0;transition:opacity .3s}
-.gingham{display:block;aspect-ratio:1.150;border-radius:3px;background:repeating-linear-gradient(0deg,#f191b080 0 14px,#0000 14px 28px),repeating-linear-gradient(90deg,#f191b080 0 14px,#0000 14px 28px),#fff6f8}
+.o-star-chrome img,.o-heart-chrome img{filter:brightness(1.25) contrast(1.05)}
+.gingham{display:block;aspect-ratio:1.150;border-radius:3px;background:repeating-linear-gradient(0deg,#b01e2e70 0 14px,#0000 14px 28px),repeating-linear-gradient(90deg,#b01e2e70 0 14px,#0000 14px 28px),#fbf3e6}
 .ink{position:absolute;font:400 24px/.9 "Reenie Beanie",cursive;color:#222;text-align:center;pointer-events:none}
-.o-floppy .ink{inset:53% 14% 6%;display:grid;place-content:center;font-size:17cqw}
-.obj .fl{container-type:inline-size}.o-ticket .ink{inset:0;display:grid;place-content:center;white-space:nowrap;font:400 17cqw/1 "Instrument Serif",serif;color:#8d3410}
+.o-floppy-navy .ink{inset:53% 14% 6%;display:grid;place-content:center;font-size:17cqw}
+.obj .fl{container-type:inline-size}.o-ticket-red .ink{inset:0;display:grid;place-content:center;white-space:nowrap;font:400 17cqw/1 "Instrument Serif",serif;color:#9c1c28}
 .o-photo .ink{inset:auto 0 3%;font-size:15cqw}
 .more{position:absolute;transform:translate(-50%,-50%) rotate(-4deg);z-index:3;animation:pop .7s cubic-bezier(.2,1.5,.4,1) var(--d) backwards;transition:rotate .25s,scale .25s;filter:drop-shadow(0 12px 14px #000b)}
 .more{container-type:inline-size}.more img{width:100%}.more span{position:absolute;inset:0 0 8%;display:grid;place-content:center;font:400 33cqw/.9 "Reenie Beanie",cursive;color:#23201a;white-space:nowrap}
@@ -50,8 +48,8 @@ a{color:inherit;text-decoration:none}i,em{font-style:normal}
 @keyframes turn{to{transform:rotate(360deg)}}
 .leaving .obj .in{animation:none;transition:transform .8s cubic-bezier(.6,0,.9,.4),opacity .8s;transform:translate(var(--ox),var(--oy)) rotate(30deg);opacity:0}
 .leaving .more{transition:scale .3s,opacity .3s;scale:.6;opacity:0;animation:none}
-.leaving .o-vinyl{left:50%!important;top:50%!important;translate:0 0!important;width:520px!important;z-index:8;transition:left .8s var(--ease),top .8s var(--ease),width .8s var(--ease)}
-.leaving .o-vinyl .in{transform:none;opacity:1}.leaving .o-vinyl .fl{animation-duration:1.200s}
+.leaving .o-vinyl-red{left:50%!important;top:50%!important;translate:0 0!important;width:520px!important;z-index:8;transition:left .8s var(--ease),top .8s var(--ease),width .8s var(--ease)}
+.leaving .o-vinyl-red .in{transform:none;opacity:1}.leaving .o-vinyl-red .fl{animation-duration:1.200s}
 
 /* ---------- covers ---------- */
 .cover{position:relative;display:grid;place-items:center;aspect-ratio:1;width:100%;overflow:hidden;border-radius:6px;container-type:inline-size;flex:none}

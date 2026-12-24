@@ -1,50 +1,31 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { art, Bead } from "./ui";
+import { art } from "./ui";
 
-// [name, centre x, centre y, width, rotation, order]
+// Scrapbook pieces, back to front: [picture, centre x, centre y, width, rotation, order of arrival]
 type O = [string, number, number, number, number, number];
 const WIDE: O[] = [
-  ["gingham", 262, 634, 250, -8, 1], ["hydrangea", 122, 226, 176, -14, 7], ["earphones", 610, 146, 172, 14, 8],
-  ["camera", 322, 345, 338, -6, 0], ["envelope", 1112, 208, 222, 13, 3], ["vinyl", 1112, 500, 316, 0, 1], ["photo", 1208, 552, 196, 8, 4],
-  ["cosmos", 1346, 262, 168, 7, 6], ["crossword", 1366, 728, 218, 7, 10], ["floppy", 214, 610, 176, -13, 5],
-  ["ticket", 470, 680, 226, 9, 7], ["cherries", 912, 668, 150, -4, 9], ["butterfly", 74, 704, 112, -16, 11], ["charm", 88, 442, 40, 12, 10],
-  ["pearl", 846, 128, 30, 0, 9], ["flower-pink", 902, 170, 50, 16, 10], ["star-bead", 806, 184, 36, -18, 11],
-  ["heart-bead", 600, 590, 38, -16, 11], ["pearl", 1000, 756, 26, 0, 12], ["flower-blue", 1048, 716, 44, 12, 12], ["pearl", 352, 760, 24, 0, 12], ["star-bead", 1268, 92, 34, 14, 12],
+  ["gingham", 196, 652, 262, -9, 2], ["vinyl-red", 1150, 470, 346, 0, 1], ["envelope-cream", 1118, 176, 214, 12, 3], ["seal", 1196, 250, 84, 14, 9],
+  ["earphones", 566, 142, 164, 14, 7], ["disco", 104, 128, 168, 0, 4], ["star-leather", 256, 122, 124, -16, 8],
+  ["camera-film", 246, 370, 414, -7, 0], ["photo", 1262, 506, 188, 9, 4], ["cosmos", 1362, 240, 150, 10, 6], ["star-chrome", 1290, 110, 150, 14, 5],
+  ["floppy-navy", 156, 634, 168, -13, 5], ["ticket-red", 424, 690, 226, 8, 7], ["blueberries", 322, 578, 104, -8, 10], ["spiral", 1060, 706, 112, 0, 9],
+  ["crossword", 1364, 716, 200, 7, 10], ["coffee", 1222, 714, 150, -14, 8], ["cherries", 892, 676, 142, -4, 9],
+  ["moon", 740, 132, 92, -10, 10], ["heart-chrome", 884, 170, 104, 13, 11], ["star-chrome", 442, 250, 70, -18, 12], ["star-chrome", 598, 604, 56, 20, 13],
 ];
 const TALL: O[] = [
-  ["gingham", 76, 566, 150, -9, 1], ["camera", 108, 128, 204, -8, 0], ["envelope", 312, 134, 134, 12, 3],
-  ["vinyl", 326, 520, 186, 0, 1], ["photo", 320, 640, 122, 8, 4], ["floppy", 66, 536, 110, -12, 2], ["hydrangea", 62, 250, 96, -10, 7], ["cosmos", 340, 268, 78, 8, 6],
-  ["ticket", 88, 662, 142, -9, 7], ["cherries", 200, 520, 78, 6, 9], ["flower-pink", 166, 246, 32, 12, 11], ["pearl", 206, 270, 18, 0, 11], ["star-bead", 244, 238, 26, -14, 12], ["butterfly", 200, 744, 62, 14, 12],
+  ["gingham", 74, 584, 156, -9, 2], ["vinyl-red", 322, 520, 194, 0, 1], ["envelope-cream", 322, 82, 116, 12, 3], ["seal", 354, 130, 44, 14, 9],
+  ["disco", 40, 74, 86, 0, 4], ["star-leather", 206, 48, 56, -16, 8], ["moon", 252, 100, 40, -10, 10],
+  ["camera-film", 122, 172, 226, -7, 0], ["star-chrome", 306, 214, 100, 14, 5], ["cosmos", 366, 262, 58, 10, 6],
+  ["floppy-navy", 60, 566, 104, -13, 5], ["photo", 326, 634, 116, 8, 4], ["ticket-red", 84, 686, 138, 8, 7], ["blueberries", 148, 530, 58, -8, 10],
+  ["cherries", 210, 540, 76, -4, 9], ["heart-chrome", 60, 278, 50, -12, 11], ["coffee", 200, 742, 78, -14, 8], ["star-chrome", 262, 494, 34, 20, 13],
 ];
+// Loose letter beads, no thread: [letter, centre x, centre y, rotation]
+type B = [string, number, number, number];
+const BW: B[] = [["D", 566, 318, -9], ["I", 667, 303, 7], ["Y", 769, 316, -5], ["A", 870, 300, 10],
+  ["B", 482, 432, 8], ["I", 580, 420, -8], ["J", 678, 434, 5], ["E", 776, 419, -7], ["S", 874, 432, 9], ["H", 972, 417, -6]];
+const BT: B[] = [["D", 87, 350, -9], ["I", 159, 340, 7], ["Y", 231, 350, -5], ["A", 303, 338, 10],
+  ["B", 37, 426, 8], ["I", 100, 418, -8], ["J", 163, 428, 5], ["E", 226, 417, -7], ["S", 289, 427, 9], ["H", 352, 416, -6]];
 
-// The name is strung on two threads. Each strand hangs in a soft curve: [centre x, top y, half width, sag, beads]
-type Strand = { x: number; y: number; w: number; sag: number; beads: [string, number][] };
-const letters = (s: string, size: number) => [...s].map((c): [string, number] => [c, size]);
-const SW: Strand[] = [
-  { x: 764, y: 286, w: 350, sag: 40, beads: [["pearl", 40], ["flower-blue", 60], ...letters("DIYA", 90), ["heart-bead", 62], ["pearl", 40]] },
-  { x: 778, y: 396, w: 400, sag: 46, beads: [["star-bead", 54], ...letters("BIJESH", 84), ["flower-pink", 58], ["pearl", 38]] },
-];
-const ST: Strand[] = [
-  { x: 195, y: 318, w: 215, sag: 20, beads: [["pearl", 24], ["flower-blue", 38], ...letters("DIYA", 58), ["heart-bead", 38], ["pearl", 24]] },
-  { x: 195, y: 390, w: 215, sag: 22, beads: [["star-bead", 32], ...letters("BIJESH", 50), ["flower-pink", 34]] },
-];
-const TONE = [0, 1, 3, 2, 4, 0, 2, 1, 3, 0]; // one colour per letter of the name
-type Placed = { n: string; x: number; y: number; r: number; size: number; tone: number };
-function string(strands: Strand[]): Placed[] {
-  const out: Placed[] = [];
-  let letter = 0;
-  for (const s of strands) {
-    let x = s.x - s.beads.reduce((n, b) => n + b[1] - 1, 0) / 2;
-    for (const [n, size] of s.beads) {
-      const cx = x + size / 2, u = (cx - s.x) / s.w;
-      out.push({ n, x: cx, y: s.y + s.sag * (1 - u * u), r: (Math.atan((-2 * s.sag * u) / s.w) * 180) / Math.PI + [-5, 4, -3, 6, -4, 3][out.length % 6], size, tone: n.length === 1 ? TONE[letter++] : 0 });
-      x += size - 1;
-    }
-  }
-  return out;
-}
-
-const FIRST = 0.5, STEP = 0.12, OBJ = FIRST + 17 * STEP + 0.2, MORE = OBJ + 13 * 0.08 + 0.5;
+const FIRST = 0.4, STEP = 0.16, OBJ = FIRST + BW.length * STEP + 0.2, MORE = OBJ + 14 * 0.08 + 0.5;
 
 export default function Intro({ leaving, replay, onMore }: { leaving: boolean; replay: boolean; onMore: () => void }) {
   const [v, setV] = useState({ s: 1, tall: false });
@@ -79,33 +60,30 @@ export default function Intro({ leaving, replay, onMore }: { leaving: boolean; r
 
   const [W, H] = v.tall ? [390, 780] : [1440, 810];
   const out = (x: number, y: number) => ({ "--ox": `${(x - W / 2) * 1.6}px`, "--oy": `${(y - H / 2) * 1.8}px` });
-  const strands = v.tall ? ST : SW, beads = string(strands);
+  const beads = v.tall ? BT : BW;
 
   return (
     <main className={`intro ${skip ? "skip" : ""} ${leaving ? "leaving" : ""}`} onPointerDown={() => setSkip(true)}>
       <h1 className="sr">Diya Bijesh</h1>
       <div className="stage" ref={stage} style={{ width: W, height: H, scale: `${v.s}` }}>
-        <svg className="thread" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-          {strands.map((s, i) => <path key={i} pathLength={1} d={`M${s.x - s.w} ${s.y}Q${s.x} ${s.y + 2 * s.sag} ${s.x + s.w} ${s.y}`} />)}
-        </svg>
         {(v.tall ? TALL : WIDE).map(([n, x, y, w, r, o], i) => (
           <div key={n + i} className={`obj o-${n}`} onPointerDown={grab}
             style={{ left: x, top: y, width: w, "--r": `${r}deg`, "--d": `${OBJ + o * 0.08}s`, "--f": `${4 + (o % 4)}s`, "--fd": `${-o * 0.7}s`, ...out(x, y) } as CSSProperties}>
             <div className="in"><div className="fl">
               {n === "gingham" ? <span className="gingham" /> : <img src={art(n)} alt="" draggable={false} />}
-              {n === "floppy" && <span className="ink">projects<br />final_final</span>}
-              {n === "ticket" && <span className="ink">admit one</span>}
+              {n === "floppy-navy" && <span className="ink">projects<br />final_final</span>}
+              {n === "ticket-red" && <span className="ink">admit one</span>}
               {n === "photo" && <span className="ink">me, soon</span>}
             </div></div>
           </div>
         ))}
-        {beads.map((b, i) => (
+        {beads.map(([c, x, y, r], i) => (
           <div key={i} className="obj bd" onPointerDown={grab} aria-hidden="true"
-            style={{ left: b.x, top: b.y, width: b.size, "--r": `${b.r}deg`, "--d": `${FIRST + i * STEP}s`, ...out(b.x, b.y) } as CSSProperties}>
-            <div className="in">{b.n.length === 1 ? <Bead c={b.n} tone={b.tone} /> : <img src={art(b.n)} alt="" draggable={false} />}</div>
+            style={{ left: x, top: y, width: v.tall ? (i < 4 ? 72 : 63) : 104, "--r": `${r}deg`, "--d": `${FIRST + i * STEP}s`, ...out(x, y) } as CSSProperties}>
+            <div className="in"><img src={art(`l-${c}`)} alt="" draggable={false} /></div>
           </div>
         ))}
-        <button className="more" onClick={onMore} style={{ left: v.tall ? 196 : 726, top: v.tall ? 640 : 610, width: v.tall ? 112 : 142, "--d": `${MORE}s` } as CSSProperties}>
+        <button className="more" onClick={onMore} style={{ left: v.tall ? 206 : 726, top: v.tall ? 640 : 610, width: v.tall ? 104 : 142, "--d": `${MORE}s` } as CSSProperties}>
           <img src={art("note")} alt="" draggable={false} /><span>MORE <i>♡</i></span>
         </button>
       </div>
