@@ -15,7 +15,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).
 
 export type Ctx = {
   go: (r: string) => void; play: (id: string) => void; isPlaying: (id: string) => boolean;
-  liked: string[]; like: (id: string) => void; recent: string[]; tint: (id: string | null) => void;
+  liked: string[]; like: (id: string) => void; recent: string[];
 };
 
 /** Morph between two layouts where the browser supports it. */
@@ -32,7 +32,6 @@ export default function App() {
   const seen = useRef(false);
   const [liked, setLiked] = useState(() => load("diya-liked", ["shiftmate"]));
   const [recent, setRecent] = useState(() => load("diya-albums", ["projects", "experience", "skills"]));
-  const [tinted, setTint] = useState<string | null>(null);
   const [filter, setFilter] = useState<string | null>(null);
   const [slim, setSlim] = useState(false);
   const [side, setSide] = useState(true);
@@ -49,7 +48,7 @@ export default function App() {
   useEffect(() => {
     const f = () => {
       const r = readHash();
-      setRoute(r); setOpen(null); setTint(null);
+      setRoute(r); setOpen(null);
       if (r !== "search") setQuery("");
       setPhase((p) => (r ? "app" : p === "app" ? "intro" : p));
       main.current?.scrollTo(0, 0);
@@ -94,14 +93,14 @@ export default function App() {
   };
   const seek = (s: number) => { setT(s); if (project(route)) { if (route !== now) go(now); } };
   const like = (id: string) => setLiked((l) => { const n = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; save("diya-liked", n); return n; });
-  const ctx: Ctx = { go, play, isPlaying: (id) => playing && now === id, liked, like, recent, tint: setTint };
+  const ctx: Ctx = { go, play, isPlaying: (id) => playing && now === id, liked, like, recent };
 
   const cur = project(now)!;
   const next = PROJECTS[(PROJECTS.findIndex((p) => p.id === now) + 1) % PROJECTS.length];
   const onProject = !!project(route);
   const showSide = side && !onProject;
   const p = project(route);
-  const mainTint = COVERS[tinted ?? (route === "home" ? "projects" : route)]?.tint ?? "#333";
+  const mainTint = route === "home" ? "#17703c" : COVERS[route]?.tint ?? "#333";
   const lib = LIBRARY.filter((l) => !l.inside && (!filter || l.kind === filter));
 
   const shell = (

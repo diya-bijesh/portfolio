@@ -20,8 +20,9 @@ export function Home(c: Ctx) {
   const quick = [...ids].sort((a, b) => rank(a) - rank(b));
   return <div className="page home">
     <h1 className="hello">Welcome &lt;3 <span>by Diya</span></h1>
-    <div className="quick" onMouseLeave={() => c.tint(null)}>{quick.map((id) => { const l = LIBRARY.find((x) => x.id === id)!; return (
-      <div key={id} className="q" onMouseEnter={() => c.tint(id)}><button className="hit" onClick={() => c.go(id)} aria-label={l.title} /><Cover id={id} /><b>{l.title}</b></div>); })}</div>
+    <p className="intro-me">Hi, I’m Diya! I’m a Computer Science student at VIT, specialising in Data Science, and I build AI projects and full-stack apps. Most recently I was an AI Engineering Intern at eBay, and my team’s project ShiftMate was runner-up at the Caterpillar Hackathon.</p>
+    <div className="quick">{quick.map((id) => { const l = LIBRARY.find((x) => x.id === id)!; return (
+      <div key={id} className="q"><button className="hit" onClick={() => c.go(id)} aria-label={l.title} /><Cover id={id} /><b>{l.title}</b></div>); })}</div>
     <Row title="Made by Diya"><Card {...c} id="projects" title="Projects" sub="Things I built" /><Card {...c} id="experience" title="Experience" sub="Where I interned" /><Card {...c} id="skills" title="Skills" sub="What I build with" /><Card {...c} id="achievements" title="Achievements" sub="Runner-up and counting" /></Row>
     <Row title="Referrals">{[1, 2].map((i) => <div className="ref" key={i}><span className="ref-pic"><img src={art("photo")} alt="" /></span><b><Txt>[Name]</Txt></b><p><Txt>[Role, company]</Txt></p><p><Txt>[A line or two about working with you]</Txt></p></div>)}</Row>
   </div>;
