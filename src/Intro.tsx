@@ -74,8 +74,8 @@ export default function Intro({ leaving, replay, onMore }: { leaving: boolean; r
             <div className="in"><img src={art(`l-${c}`)} alt="" draggable={false} /></div>
           </div>
         ))}
-        <button className="more" onClick={onMore} style={{ left: v.tall ? 190 : 716, top: v.tall ? 516 : 540, width: v.tall ? 84 : 98, "--d": `${MORE}s` } as CSSProperties}>
-          <img src={art("note")} alt="" draggable={false} /><span>MORE <i>♡</i></span>
+        <button className="more" onClick={onMore} style={{ left: v.tall ? 195 : 720, top: v.tall ? 506 : 526, "--d": `${MORE}s` } as CSSProperties}>
+          more <svg width="17" height="16" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15.500 1.500 12 1.500 7.500 1.500 4 4 1.500 7 1.500c2 0 4 1.200 5 3.200 1-2 3-3.200 5-3.200 3 0 5.500 2.500 5.500 6C22.500 12 19 15.500 12 21Z" /></svg>
         </button>
       </div>
     </main>
