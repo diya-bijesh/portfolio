@@ -19,7 +19,7 @@ export function Home(c: Ctx) {
   const rank = (id: string) => (c.recent.includes(id) ? c.recent.indexOf(id) : 99);
   const quick = [...ids].sort((a, b) => rank(a) - rank(b));
   return <div className="page home">
-    <h1 className="hello">Welcome &lt;3 <span>by Diya</span></h1>
+    <h1 className="hello">Welcome &lt;3</h1>
     <p className="intro-me">Hi, I’m Diya! I’m a Computer Science student at VIT, specialising in Data Science, and I build AI projects and full-stack apps. Most recently I was an AI Engineering Intern at eBay, and my team’s project ShiftMate was runner-up at the Caterpillar Hackathon.</p>
     <div className="quick">{quick.map((id) => { const l = LIBRARY.find((x) => x.id === id)!; return (
       <div key={id} className="q"><button className="hit" onClick={() => c.go(id)} aria-label={l.title} /><Cover id={id} /><b>{l.title}</b></div>); })}</div>
