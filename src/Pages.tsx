@@ -20,7 +20,7 @@ export function Home(c: Ctx) {
   const quick = [...ids].sort((a, b) => rank(a) - rank(b));
   return <div className="page home">
     <h1 className="hello">Welcome &lt;3</h1>
-    <p className="intro-me">Hi, I’m Diya! I’m a Computer Science student at VIT, specialising in Data Science, and I build AI projects and full-stack apps. Most recently I was an AI Engineering Intern at eBay, and my team’s project ShiftMate was runner-up at the Caterpillar Hackathon.</p>
+    <p className="intro-me">Hey, I’m Diya! This website is a little bit about me, the things I’ve worked on, and my experiences so far. Feel free to have a look around!</p>
     <div className="quick">{quick.map((id) => { const l = LIBRARY.find((x) => x.id === id)!; return (
       <div key={id} className="q"><button className="hit" onClick={() => c.go(id)} aria-label={l.title} /><Cover id={id} /><b>{l.title}</b></div>); })}</div>
     <Row title="Made by Diya"><Card {...c} id="projects" title="Projects" sub="Things I built" /><Card {...c} id="experience" title="Experience" sub="Where I interned" /><Card {...c} id="skills" title="Skills" sub="What I build with" /><Card {...c} id="achievements" title="Achievements" sub="Runner-up and counting" /></Row>
