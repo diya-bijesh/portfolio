@@ -29,7 +29,7 @@ export default function Intro({ leaving, replay, onMore }: { leaving: boolean; r
   useEffect(() => {
     const fit = () => {
       const w = innerWidth, h = innerHeight, tall = w / h < 0.85;
-      setV({ tall, s: tall ? Math.min(w / 390, h / 780) : Math.min(w / 1440, h / 810) });
+      setV({ tall, s: tall ? Math.min(w / 390, h / 780) : Math.min(w / 1040, h / 810) });
     };
     fit();
     addEventListener("resize", fit);
@@ -59,7 +59,7 @@ export default function Intro({ leaving, replay, onMore }: { leaving: boolean; r
   return (
     <main className={`intro ${skip ? "skip" : ""} ${leaving ? "leaving" : ""}`} onPointerDown={() => setSkip(true)}>
       <h1 className="sr">Diya Bijesh</h1>
-      <div className="stage" ref={stage} style={{ width: W, height: H, scale: `${v.s}` }}>
+      <div className="stage" ref={stage} style={{ width: W, height: H, margin: `${20 - H / 2}px 0 0 ${-W / 2 - 8}px`, scale: `${v.s}` }}>
         {(v.tall ? TALL : WIDE).map(([n, x, y, w, r, o], i) => (
           <div key={n + i} className={`obj o-${n}`} onPointerDown={grab}
             style={{ left: x, top: y, width: w, "--r": `${r}deg`, "--d": `${OBJ + o * 0.08}s`, "--f": `${4 + (o % 4)}s`, "--fd": `${-o * 0.7}s`, ...out(x, y) } as CSSProperties}>
