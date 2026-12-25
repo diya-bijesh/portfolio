@@ -205,7 +205,7 @@ export default function App() {
   </>;
 }
 
-const NAMES = ["Problem statement", "Our solution", "Tech stack", "Research"];
+const NAMES = ["Problem statement", "Our solution", "How it works", "Research"];
 export const Eq = () => <i className="eq" aria-label="Playing"><i /><i /><i /></i>;
 export function Heart({ id, liked, like }: { id: string } & Pick<Ctx, "liked" | "like">) {
   const on = liked.includes(id);
