@@ -53,7 +53,6 @@ a{color:inherit;text-decoration:none}i,em{font-style:normal}
 .cv-ticket{font:400 17cqw/.85 "Instrument Serif",serif;color:#8d3410;rotate:-12deg;text-align:center}
 .cv-beads{display:grid;grid-template-columns:repeat(3,25cqw);gap:3cqw}
 .cv-hazard{position:absolute;inset:auto 0 0;height:14cqw;background:repeating-linear-gradient(-45deg,#161616 0 8cqw,#0000 8cqw 16cqw)}
-.cv-up{align-self:end;font-size:20cqw;padding-bottom:9cqw;color:#fff}.cv-up i{color:#ffd45c;font-style:normal}
 .cv-check{position:absolute;inset:auto 0 0;height:14cqw;background:repeating-conic-gradient(#17352b 0 25%,#0000 0 50%) 0 0/14cqw 14cqw}
 .cv-pin{width:20%!important;translate:12cqw -9cqw;rotate:10deg}
 
@@ -287,3 +286,4 @@ button.fl-n:hover{background:#ffffff14}button.fl-n:hover .bead{scale:1.08}.fl-n.
 @container (max-width:760px){.meet:not(.mini-loop){--b:40px}.meet:not(.mini-loop) .lp .fl-t{max-width:62px}.meet:not(.mini-loop) .fl-t b{font-size:12px}.meet:not(.mini-loop) .lp-h{left:calc((var(--c) + .5)*20% + 23px);width:calc(20% - 46px)}}
 @container (min-width:761px) and (max-width:1000px){.meet.mini-loop{--b:28px}.meet.mini-loop .up:nth-of-type(2) .fl-t,.meet.mini-loop .up:nth-of-type(4) .fl-t{display:none}.meet.mini-loop .fl-t{max-width:70px}.meet.mini-loop .low .fl-t b{font-size:10px!important}.meet.mini-loop .low .fl-t{max-width:44px}}
 @container (min-width:761px) and (max-width:1000px){.meet.mini-loop .mt-f{scale:1.300 1}.meet.mini-loop .low:nth-of-type(6){translate:-30% 0}.meet.mini-loop .low:nth-of-type(8){translate:30% 0}}
+.lead2{font-size:16px;line-height:1.5;color:#c4c4c4;margin-bottom:14px}

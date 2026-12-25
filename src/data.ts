@@ -119,10 +119,10 @@ export const PROJECTS: Project[] = [
   {
     id: "forkd", title: "Forkd", sub: "Built at UpSmart Solutions", from: "upsmart",
     tech: ["React Native", "JavaScript", "Supabase", "Razorpay", "REST APIs"],
-    line: "React Native, Supabase, Razorpay", problem: [], hint: "Good cooks and busy people",
+    line: "React Native, Supabase, Razorpay", problem: [], hint: "Home food, minus the cooking",
     story: [
-      "Some people are really good at cooking at home, but they have no easy way to sell their food and earn from it. At the same time, a lot of working people want home-cooked meals but don’t have the time to cook.",
-      "Forkd was made to bring these two together.",
+      "Right now, so many working people crave a home-cooked meal but don’t have the time to make one. At the same time, there are a lot of home chefs who could be making money from their food, but don’t have a place to sell it.",
+      "Forkd is the app that solves both. Home chefs get to earn from what they already love cooking, and busy people get real home food without stepping into the kitchen.",
     ],
     pitch: "A mobile app where home chefs can sell their food, and busy people can order home-cooked meals.",
     note: "Chefs come in from one side, customers from the other, and the app connects them.",

@@ -87,7 +87,8 @@ export function Company({ id, ...c }: Ctx & { id: string }) {
     </div></div>;
   return <div className="page"><Head id="upsmart" kind="Full Stack Developer Intern" title="UpSmart"><By {...c} /> • May to July 2025</Head>
     <div className="body"><div className="act"><PlayBtn id="forkd" big {...c} /></div>
-      <div className="two"><p className="lead">This internship gave me exposure to React Native and Supabase, and I worked with Razorpay for payments. I also worked with people in different time zones, and was there from the first discussions to building the entire project.</p>
+      <div className="two"><div><p className="lead">This is the internship where I got complete creative freedom. I was involved in everything, from the group discussions to deciding the tech stack and finally building the actual product.</p>
+          <p className="lead2">It gave me exposure to React Native and Supabase, and the opportunity to integrate Razorpay into a real app. I also learned how to work with people in different time zones.</p></div>
         <div><h2 className="h">What I learned</h2><div className="tags">{["React Native", "JavaScript", "Supabase", "Razorpay", "REST APIs", "Mobile app development", "Agile stand-ups", "Working across time zones"].map((x) => <i key={x}>{x}</i>)}</div></div></div>
       <Tracks {...c} ids={["forkd"]} />
     </div></div>;

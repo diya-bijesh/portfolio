@@ -69,7 +69,7 @@ export const COVERS: Record<string, C> = {
   invoice: { bg: "#9fd0ea", tint: "#2f6683", img: "envelope", w: 70, r: 7 },
   ebay: { bg: "#f3efe6", tint: "#6a6558", extra: <span className="cv-type">{[..."eBay"].map((c, i) => <span key={c} style={{ color: ["#1ca75a", "#3a72e0", "#f07a28", "#efb21a"][i] }}>{c}</span>)}</span> },
   "hub-page": { bg: "#ffb78a", tint: "#8a4a22", img: "webpage", w: 74, r: 4 },
-  upsmart: { bg: "#101c40", tint: "#22386e", img: "rocket", w: 45, y: -24, extra: <span className="cv-type cv-up"><i>Up</i>Smart</span> },
+  upsmart: { bg: "#14265c", tint: "#22386e", img: "upsmart-patch", w: 100 },
   forkd: { bg: "#f9bcc6", tint: "#8c3346", img: "lunchbox", w: 80 },
   empty: { bg: "#242424", tint: "#333" },
 };
