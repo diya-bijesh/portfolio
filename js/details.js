@@ -192,9 +192,9 @@ const ABOUT = {
   hello: 'Hi, I\'m Agathian.',
   paragraphs: [],
   links: [
-    { icon: 'mail', name: 'Gmail', text: '', url: '' },
+    { icon: 'mail', name: 'Gmail', text: 'agasidequests005@gmail.com', url: 'mailto:agasidequests005@gmail.com' },
     { icon: 'in', name: 'LinkedIn', text: 'linkedin.com/in/agathian05', url: 'https://www.linkedin.com/in/agathian05' },
-    { icon: 'git', name: 'GitHub', text: '', url: '' },
-    { icon: 'doc', name: 'Résumé', text: '', url: '' }
+    { icon: 'git', name: 'GitHub', text: 'github.com/Agathian005', url: 'https://github.com/Agathian005' },
+    { icon: 'doc', name: 'Résumé', text: 'Open the PDF', url: 'resume/Agathian-Balasubramanian-Resume.pdf' }
   ]
 };

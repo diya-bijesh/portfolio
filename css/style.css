@@ -151,6 +151,7 @@ button.unit{color:inherit;font-family:inherit;cursor:pointer;transition:backgrou
   #panel.deep{height:80%!important;background:rgb(var(--shade)/.9)}
   .sub{margin-bottom:12px!important;font-size:15px}.row h3 button{font-size:25px;padding:6px 13px}.inner{padding:0 12px}.inner>p:first-child{font-size:16px}
   .lane{padding:7px 8px 10px}.grid{gap:20px 18px}.unit{padding:5px 3px}.unit b{font-size:13px;font-stretch:78%}.unit span{font-size:12px;font-stretch:76%}
+  .links{grid-template-columns:minmax(0,1fr)!important}
   .bag{grid-template-columns:repeat(3,minmax(0,1fr))}.node{font-size:17px;min-height:70px}
   .where{gap:6px}.where button{font-size:14px;font-stretch:80%;padding-right:9px;gap:5px;min-height:38px}.where .net{width:32px;height:32px}
 }

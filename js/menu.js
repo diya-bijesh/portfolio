@@ -102,7 +102,7 @@ const Menu = (() => {
       ui.body.innerHTML = EDUCATION.map(e => `${e.heading ? `<h3 class="head">${e.heading}</h3>` : ''}<div class="study"><div><b>${e.title}</b>${e.lines.map(l => `<span>${l}</span>`).join('')}</div><p><strong>${e.score}</strong><span>${e.unit}</span></p></div>`).join('');
     },
     about() {
-      ui.body.innerHTML = `<p class="hello">${ABOUT.hello}</p>${ABOUT.paragraphs.length ? ABOUT.paragraphs.map(p => `<p>${p}</p>`).join('') : '<p class="soon">More about me coming soon.</p>'}<h3 class="head">Contact</h3><div class="links">${ABOUT.links.map(l => { const inner = `${icon(l.icon)}<span><b>${l.name}</b><small>${l.url ? l.text : 'Coming soon'}</small></span>`; return l.url ? `<a class="link" href="${l.url}" target="_blank" rel="noopener">${inner}</a>` : `<div class="link off">${inner}</div>`; }).join('')}</div>`;
+      ui.body.innerHTML = `<p class="hello">${ABOUT.hello}</p>${ABOUT.paragraphs.length ? ABOUT.paragraphs.map(p => `<p>${p}</p>`).join('') : '<p class="soon">More about me coming soon.</p>'}<h3 class="head">Contact</h3><div class="links">${ABOUT.links.map(l => { const inner = `${icon(l.icon)}<span><b>${l.name}</b><small>${l.url ? l.text : 'Coming soon'}</small></span>`; return l.url ? `<a class="link" href="${l.url}"${l.url.startsWith('mailto:') ? '' : ' target="_blank" rel="noopener"'}>${inner}</a>` : `<div class="link off">${inner}</div>`; }).join('')}</div>`;
     }
   };
   function skill(name) {
