@@ -65,7 +65,7 @@ export const COVERS: Record<string, C> = {
   shiftmate: { bg: "#f2c230", tint: "#7c6010", img: "digger", w: 80, y: -3, extra: <i className="cv-hazard" /> },
   "insider-threat": { bg: "#8fd8b8", tint: "#1f6a50", img: "laptop", w: 80, y: -4, extra: <i className="cv-check" /> },
   invoice: { bg: "#9fd0ea", tint: "#2f6683", img: "envelope", w: 70, r: 7 },
-  ebay: { bg: "#f3efe6", tint: "#6a6558", extra: <span className="cv-ebay">{[..."eBay"].map((c, i) => <Bead key={c} c={c} tone={[4, 3, 2, 2][i]} style={{ rotate: `${[-8, 5, -5, 8][i]}deg`, translate: `0 ${[6, -7, 6, -5][i]}%` }} />)}</span> },
+  ebay: { bg: "#f3efe6", tint: "#6a6558", extra: <span className="cv-type">{[..."eBay"].map((c, i) => <span key={c} style={{ color: ["#1ca75a", "#3a72e0", "#f07a28", "#efb21a"][i] }}>{c}</span>)}</span> },
   "hub-page": { bg: "#ffb78a", tint: "#8a4a22", img: "webpage", w: 74, r: 4 },
   upsmart: { bg: "#1f3b63", tint: "#1f3b63", ink: "#fff", label: "UpSmart", img: "hydrangea", w: 52, r: -10, x: 24, y: 30 },
   empty: { bg: "#242424", tint: "#333" },

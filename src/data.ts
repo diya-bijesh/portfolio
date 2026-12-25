@@ -8,6 +8,8 @@ export type Project = {
   story?: string[]; pitch?: string; note?: string; features?: Feature[];
   /** For projects that run in order: steps before the models, the models side by side, then the steps after. */
   flow?: { before: Step[]; models: Step[]; after: Step[]; why?: string };
+  /** Loop: out along the top and back along the bottom (7 steps). Fork: 3 steps, a yes/no split, then 1 step or 3 steps. */
+  path?: { kind: "loop" | "fork"; steps: Step[]; yes?: string; no?: string };
   /** Names for the middle box and the input on the feature map. */
   map?: { hub: string; hubSub: string; icon: string; src: string; srcSub: string };
 };
@@ -52,71 +54,66 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "invoice", title: "AI Invoice Extraction Agent", sub: "Built at eBay", from: "ebay",
-    tech: ["Glean Enterprise AI", "LLM", "Python", "FastAPI", "PyMuPDF", "Pydantic", "cXML"],
-    line: "Glean, Python, Pydantic", problem: [], hint: "No two invoices look the same",
+    tech: ["Glean Enterprise AI", "LLM", "Python", "FastAPI", "Pydantic", "XML"],
+    line: "Glean, FastAPI, Pydantic", problem: [], hint: "Can an AI agent read any invoice?",
     story: [
-      "Companies get invoices from lots of vendors, and no two look the same. The language changes, the layout changes, and even the words for the same thing change.",
-      "Tools that expect one fixed layout struggle with that, and typing it all in by hand is slow and easy to get wrong. So I built an agent that can read them and pull out what matters.",
+      "A company gets a lot of invoices every day, and pulling the details out of them usually means paying for expensive software.",
+      "That software mostly works when an invoice follows a set format with the right words. Our goal was to see if an AI agent built in Glean could do the same job, and also handle unstructured and multilingual invoices.",
     ],
     pitch: "An AI agent that reads an invoice, finds the important details, and checks them before passing them on.",
-    note: "The AI does the reading, and Python does the checking.",
-    flow: {
-      before: [],
-      models: [
-        { icon: "chat", name: "Different languages", points: ["Vendors don’t all write in the same language.", "The agent looks at what a word means, not just how it’s spelled."], tech: ["LLM"] },
-        { icon: "layout", name: "Different layouts", points: ["One invoice is a neat table, the next looks nothing like it.", "So the agent can’t rely on where things sit on the page."], tech: ["LLM"] },
-        { icon: "tag", name: "Different words", points: ["One says Invoice Number, another says Bill No.", "They mean the same thing, and the agent treats them that way."], tech: ["LLM"] },
-      ],
-      after: [
-        { icon: "robot", name: "Glean agent", sub: "Reads the invoice", points: ["The invoice PDF goes to the agent.", "It reads the document and starts the whole process."], tech: ["Glean Enterprise AI"] },
-        { icon: "link", name: "FastAPI", sub: "Connects it all", points: ["Connects the agent to the Python side.", "Takes the invoice in and sends the result back."], tech: ["Python", "FastAPI"] },
-        { icon: "search", name: "AI extraction", sub: "Finds the details", points: ["An LLM finds details like the invoice number, vendor, date and total.", "Works even when the wording or layout changes."], tech: ["LLM"] },
-        { icon: "tools", name: "Python checks", sub: "Catches mistakes", points: ["AI can miss things, so nothing is trusted right away.", "Checks for missing fields, wrong dates and bad amounts.", "Keeps track of where text came from in the PDF."], tech: ["Pydantic", "PyMuPDF"] },
-        { icon: "file", name: "Clean output", sub: "Ready to use", points: ["Turns the checked details into one standard format.", "Every invoice comes out in the same shape."], tech: ["Pydantic-XML", "cXML"] },
+    note: "It starts and ends with the Glean agent.",
+    path: {
+      kind: "loop",
+      steps: [
+        { icon: "file", name: "Invoice", sub: "Any format", points: ["Someone gives the agent an invoice.", "It can be unstructured, or in another language."], tech: ["PDF"] },
+        { icon: "robot", name: "Glean agent", sub: "Reads it", points: ["This is where the invoice comes in.", "Glean’s own reader pulls the text out of it, right inside the agent.", "Then the text is sent on to the backend."], tech: ["Glean Enterprise AI", "Glean reader"] },
+        { icon: "link", name: "FastAPI", sub: "Passes it on", points: ["Connects the Glean agent to the Python side.", "Takes the text and sends it to the LLM."], tech: ["Python", "FastAPI"] },
+        { icon: "search", name: "LLM", sub: "Understands it", points: ["Works out what each part of the invoice means.", "Finds details like the invoice number, vendor, date and total."], tech: ["LLM"] },
+        { icon: "tools", name: "Pydantic", sub: "Checks it", points: ["Checks that the details are all there and in the right form.", "Catches things like a missing field or a wrong date."], tech: ["Python", "Pydantic"] },
+        { icon: "robot", name: "Back to Glean", sub: "Gets the result", points: ["The checked details go back to the same Glean agent.", "The agent then gives the final result."], tech: ["Glean Enterprise AI"] },
+        { icon: "layout", name: "XML", sub: "Final output", points: ["The agent gives the invoice back as a clean XML structure.", "Every invoice comes out in the same shape."], tech: ["XML"] },
       ],
     },
     features: [
-      { icon: "layout", name: "Handles messy invoices", tag: "Handles messy invoices", short: "Different layouts and languages", long: "It works with invoices in different languages and layouts, instead of expecting one fixed format.", points: [], tech: [] },
+      { icon: "layout", name: "Handles messy invoices", tag: "Handles messy invoices", short: "Unstructured and multilingual", long: "It works with unstructured invoices in different languages, instead of expecting one fixed format.", points: [], tech: [] },
       { icon: "search", name: "Finds what matters", tag: "Finds what matters", short: "Number, vendor, date and total", long: "An LLM picks out the important details, even when each vendor words them differently.", points: [], tech: [] },
-      { icon: "tools", name: "Checks the AI", tag: "Checks the AI", short: "Python looks for mistakes", long: "A Python layer checks every detail, so missing fields or wrong dates get caught.", points: [], tech: [] },
-      { icon: "file", name: "Clean output", tag: "Clean output", short: "Same format every time", long: "The checked details come out in one standard format that other systems can read.", points: [], tech: [] },
+      { icon: "tools", name: "Checks the AI", tag: "Checks the AI", short: "Pydantic looks for mistakes", long: "A Python layer checks every detail, so missing fields or wrong dates get caught.", points: [], tech: [] },
+      { icon: "file", name: "Clean output", tag: "Clean output", short: "XML every time", long: "The checked details come back as one clean XML structure.", points: [], tech: [] },
     ],
     links: [], steps: [], nodes: [], edges: [],
     credits: [["Diya Bijesh", "AI Engineering Intern"]],
   },
   {
-    id: "hub-page", title: "Hub Page Draft Agent", sub: "Built at eBay", from: "ebay",
-    tech: ["Glean Enterprise AI", "LLM", "Prompt engineering", "AI workflows", "HTML"],
-    line: "Glean, prompts, HTML", problem: [], hint: "The same page work, again and again",
+    id: "hub-page", title: "Hub Page Draft Automation Agent", sub: "Built at eBay", from: "ebay",
+    tech: ["Glean Enterprise AI", "AI agents", "API", "Google Sheets", "HTML"],
+    line: "Glean, Google Sheets, HTML", problem: [], hint: "Every new product needs a page",
     story: [
-      "An eBay Hub Page brings together everything about one topic, like vintage cameras.",
-      "Making one by hand means reading a website, picking out what matters, writing the content and fitting it into the right HTML. Doing that again and again is slow, and the pages don’t always turn out the same. So I built an agent that does the first draft.",
+      "eBay has Hub Pages that show the details of the products available on it. Whenever a new product comes in, someone has to go and build a new page for it by hand.",
+      "So we made an AI agent to do that part.",
     ],
-    pitch: "An AI agent that takes a website link and turns it into a first draft of a Hub Page.",
-    note: "It only writes the first draft. A person still checks it before it’s used.",
-    flow: {
-      before: [
-        { icon: "link", name: "Website link", sub: "Where it starts", points: ["You give the agent a link to a website.", "That’s all it needs to get started."], tech: ["URL input"] },
-        { icon: "robot", name: "Glean agent", sub: "Runs the steps", points: ["Takes the link and runs the whole process.", "Built as a workflow, so every draft follows the same steps."], tech: ["Glean Enterprise AI"] },
-      ],
-      models: [
-        { icon: "search", name: "Content", points: ["Works out what the website is about.", "Picks the useful parts instead of copying everything."], tech: ["LLM"] },
-        { icon: "chat", name: "Prompts", points: ["My instructions tell the AI what to do and what to leave out.", "Clear prompts keep the drafts on topic."], tech: ["Prompt engineering"] },
-        { icon: "layout", name: "HTML template", points: ["A ready-made page layout that the AI fills in.", "Keeps every page looking the same."], tech: ["HTML"] },
-      ],
-      after: [
-        { icon: "file", name: "Page draft", sub: "Content in the layout", points: ["The content and the template come together as one page.", "The result is an HTML draft."], tech: ["HTML"] },
-        { icon: "user", name: "Human check", sub: "A person decides", points: ["Someone reads the draft and fixes what’s needed.", "Nothing gets published on its own."], tech: ["Review"] },
+    pitch: "You type a product name. If it already has a Hub Page, you get the link. If not, the agent makes a draft page for it.",
+    note: "This is a two-agent project. I built the draft agent.",
+    path: {
+      kind: "fork", yes: "Already there", no: "New product",
+      steps: [
+        { icon: "tag", name: "Product name", sub: "You type it in", points: ["You go to the agent and type the name of a product.", "That’s all it needs."], tech: ["Glean Enterprise AI"] },
+        { icon: "robot", name: "Draft agent", sub: "The part I built", points: ["Takes the product name and runs all the steps.", "It’s one of two agents in this project."], tech: ["Glean Enterprise AI"] },
+        { icon: "data", name: "Sheet check", sub: "Does it exist?", points: ["Looks in a Google Sheet to see if the product already has a Hub Page.", "What happens next depends on the answer."], tech: ["Google Sheets"] },
+        { icon: "link", name: "Page link", sub: "Done", points: ["The product already has a page, so the agent just gives you the link.", "No duplicate page gets made."], tech: ["Google Sheets"] },
+        { icon: "sliders", name: "API", sub: "Builds HTML", points: ["The product is new, so the agent calls an API.", "It puts together the basic HTML for the page."], tech: ["API", "HTML"] },
+        { icon: "layout", name: "Draft page", sub: "Basic HTML", points: ["A simple draft page is created for the product.", "It’s a starting point, not the finished page."], tech: ["HTML"] },
+        { icon: "tools", name: "Sheet update", sub: "ID and URL", points: ["The new Hub Page ID and URL are added to the Google Sheet.", "The next agent picks it up from there."], tech: ["Google Sheets"] },
       ],
     },
     features: [
-      { icon: "link", name: "Starts from a link", tag: "Starts from a link", short: "Just paste a website", long: "You give it a website link, and it takes care of the first draft.", points: [], tech: [] },
-      { icon: "search", name: "Picks what matters", tag: "Picks what matters", short: "Not a copy and paste", long: "It works out what the site is about and keeps only the useful parts.", points: [], tech: [] },
-      { icon: "layout", name: "Same layout every time", tag: "Same layout every time", short: "Fills in a ready template", long: "It fills in a ready-made HTML template, so the pages stay consistent.", points: [], tech: [] },
-      { icon: "user", name: "A person checks it", tag: "A person checks it", short: "It’s a draft, not the final page", long: "Someone reviews the draft before it’s used.", points: [], tech: [] },
+      { icon: "tag", name: "Just type a name", tag: "Just type a name", short: "No page building by hand", long: "You type a product name, and the agent takes care of the rest.", points: [], tech: [] },
+      { icon: "data", name: "Checks before building", tag: "Checks before building", short: "No duplicate pages", long: "It looks in a Google Sheet first. If the page already exists, you just get the link.", points: [], tech: [] },
+      { icon: "layout", name: "Makes a draft page", tag: "Makes a draft page", short: "For new products", long: "If the product is new, it creates a draft page with the basic HTML.", points: [], tech: [] },
+      { icon: "tools", name: "Keeps the sheet updated", tag: "Keeps the sheet updated", short: "Saves the ID and URL", long: "The new page’s ID and URL go back into the Google Sheet.", points: [], tech: [] },
+      { icon: "robot", name: "A two-agent project", tag: "A two-agent project", short: "I built the draft agent", long: "Two agents work together here. I built the one that makes the draft.", points: [], tech: [] },
     ],
     links: [], steps: [], nodes: [], edges: [],
-    credits: [["Diya Bijesh", "AI Engineering Intern"]],
+    credits: [["Diya Bijesh", "Draft agent"]],
   },
   {
     id: "insider-threat", title: "Adaptive & Explainable Insider Threat Detection", sub: "Research project", from: "projects",
@@ -184,7 +181,7 @@ export const LIBRARY: LibItem[] = [
   { id: "ebay", title: "eBay", sub: "In Work Experience", kind: "Albums", inside: "experience" },
   { id: "upsmart", title: "UpSmart Solutions", sub: "In Work Experience", kind: "Albums", inside: "experience" },
   { id: "invoice", title: "AI Invoice Extraction Agent", sub: "In Work Experience, eBay", kind: "Albums", inside: "experience" },
-  { id: "hub-page", title: "Hub Page Draft Agent", sub: "In Work Experience, eBay", kind: "Albums", inside: "experience" },
+  { id: "hub-page", title: "Hub Page Draft Automation Agent", sub: "In Work Experience, eBay", kind: "Albums", inside: "experience" },
 ];
 export const albumOf = (id: string) => LIBRARY.find((l) => l.id === id)?.inside ?? id;
 
