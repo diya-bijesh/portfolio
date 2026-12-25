@@ -94,11 +94,16 @@ export function Company({ id, ...c }: Ctx & { id: string }) {
     </div></div>;
 }
 
+/** Add a new award here: `id` is the page it opens, `img` the picture in public/art. */
+const AWARDS = [
+  { id: "shiftmate", img: "trophy", title: "Runner-up", sub: "Caterpillar Hackathon, 2026", line: "ShiftMate, built by a team of three" },
+  { id: "harvard", img: "certificate", title: "95%", sub: "HarvardX course", line: "Data Science: Visualization" },
+];
 export function Achievements(c: Ctx) {
   return <div className="page"><Head back={c.back} id="achievements" kind="Album" title="Achievements"><By {...c} /></Head>
     <div className="body"><div className="wall">
-      <div className="plaque"><button className="hit" onClick={() => c.go("shiftmate")} aria-label="Open ShiftMate" /><img src={art("trophy")} alt="" /><div><h2>Runner-up</h2><p>Caterpillar Hackathon, 2026</p><b>ShiftMate, built by a team of three</b></div></div>
-      {[["[Next award]", "[Event, year]"], ["[Certificate]", "[Issuer, year]"], ["[Publication or talk]", "[Where, year]"]].map(([a, b]) => <div className="slot" key={a}><b><Txt>{a}</Txt></b><p><Txt>{b}</Txt></p></div>)}
+      {AWARDS.map((a) => <div className="plaque" key={a.id}><button className="hit" onClick={() => c.go(a.id)} aria-label={`Open ${a.line}`} /><img src={art(a.img)} alt="" /><div><h2>{a.title}</h2><p>{a.sub}</p><b>{a.line}</b></div><Icon n="right" /></div>)}
+      {[["[Next award]", "[Event, year]"], ["[Publication or talk]", "[Where, year]"]].map(([a, b]) => <div className="slot" key={a}><b><Txt>{a}</Txt></b><p><Txt>{b}</Txt></p></div>)}
     </div></div></div>;
 }
 

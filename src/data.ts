@@ -212,6 +212,7 @@ export const LIBRARY: LibItem[] = [
   { id: "profile", title: "Diya Bijesh", sub: "Artist", kind: "Artist" },
   { id: "shiftmate", title: "ShiftMate", sub: "In Projects", kind: "Albums", inside: "projects" },
   { id: "insider-threat", title: "Adaptive & Explainable Insider Threat Detection", sub: "In Projects", kind: "Albums", inside: "projects" },
+  { id: "harvard", title: "Data Science: Visualization", sub: "HarvardX course, in Achievements", kind: "Albums", inside: "achievements" },
   { id: "ebay", title: "eBay", sub: "In Work Experience", kind: "Albums", inside: "experience" },
   { id: "upsmart", title: "UpSmart Solutions", sub: "In Work Experience", kind: "Albums", inside: "experience" },
   { id: "invoice", title: "AI Invoice Extraction Agent", sub: "In Work Experience, eBay", kind: "Albums", inside: "experience" },

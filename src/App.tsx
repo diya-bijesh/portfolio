@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Intro from "./Intro";
+import Course from "./Course";
 import { Achievements, Company, Experience, Home, Liked, Profile, Projects, Search, Skills } from "./Pages";
 import ProjectPage, { type Section, sectionsOf } from "./Project";
 import { albumOf, GITHUB, LIBRARY, PROJECTS, project } from "./data";
 import { art, Bead, Cover, COVERS, Icon, Txt } from "./ui";
 
-const ROUTES = ["home", "search", "projects", "experience", "achievements", "skills", "profile", "liked", "ebay", "upsmart", ...PROJECTS.map((p) => p.id)];
+const ROUTES = ["home", "search", "projects", "experience", "achievements", "skills", "profile", "liked", "ebay", "upsmart", "harvard", ...PROJECTS.map((p) => p.id)];
 const readHash = () => { const h = location.hash.slice(1); return ROUTES.includes(h) ? h : ""; };
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -93,7 +94,7 @@ export default function App() {
 
   const next = PROJECTS[(PROJECTS.findIndex((p) => p.id === now) + 1) % PROJECTS.length];
   const onProject = !!project(route);
-  const showSide = side && !onProject;
+  const showSide = side && !onProject && route !== "harvard";
   const p = project(route);
   const mainTint = route === "home" ? "#17703c" : COVERS[route]?.tint ?? "#333";
   const lib = LIBRARY.filter((l) => !l.inside && (!filter || l.kind === filter));
@@ -142,6 +143,7 @@ export default function App() {
         {route === "experience" && <Experience {...ctx} />}
         {(route === "ebay" || route === "upsmart") && <Company {...ctx} id={route} />}
         {route === "achievements" && <Achievements {...ctx} />}
+        {route === "harvard" && <Course {...ctx} />}
         {route === "skills" && <Skills {...ctx} />}
         {route === "profile" && <Profile {...ctx} />}
         {p && <ProjectPage key={p.id} {...ctx} p={p} open={open} setOpen={(s) => morph(() => setOpen(s))} />}
