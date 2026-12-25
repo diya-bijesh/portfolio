@@ -11,7 +11,7 @@ const readHash = () => { const h = location.hash.slice(1); return ROUTES.include
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export type Ctx = {
-  go: (r: string) => void; play: (id: string) => void; isPlaying: (id: string) => boolean;
+  go: (r: string) => void; /** The page you came from, or the given one if there is none. */ back: (other: string) => void; play: (id: string) => void; isPlaying: (id: string) => boolean;
   liked: string[]; like: (id: string) => void; recent: string[];
 };
 
@@ -37,6 +37,8 @@ export default function App() {
   const [shuffle, setShuffle] = useState(false);
   const [open, setOpen] = useState<Section | null>(null);
   const want = useRef<Section | null>(null); // the part to open once a clicked project has loaded
+  const trail = useRef<string[]>(readHash() ? [readHash()] : []); // pages opened so far, so Back really goes back
+  const typed = useRef(""); // last search, kept for when someone comes back to it
   const main = useRef<HTMLElement>(null);
   const searchBox = useRef<HTMLInputElement>(null);
 
@@ -45,7 +47,9 @@ export default function App() {
       const r = readHash();
       setRoute(r); setOpen(want.current); want.current = null;
       if (project(r)) setNow(r);
-      if (r !== "search") setQuery("");
+      const tr = trail.current, returning = tr[tr.length - 2] === r;
+      if (!r) trail.current = []; else if (returning) tr.pop(); else if (tr[tr.length - 1] !== r) tr.push(r);
+      setQuery(r === "search" && returning ? typed.current : "");
       setPhase((p) => (r ? "app" : p === "app" ? "intro" : p));
       main.current?.scrollTo(0, 0);
       const a = albumOf(r);
@@ -56,6 +60,7 @@ export default function App() {
   }, []);
 
   const go = useCallback((r: string) => { location.hash = r; }, []);
+  const back = useCallback((other: string) => go(trail.current[trail.current.length - 2] ?? other), [go]);
   const enter = () => {
     seen.current = true;
     if (calm()) return go("home");
@@ -84,7 +89,7 @@ export default function App() {
     if (route === pid) seek((at + 1) % (parts.length + 1)); else show(pid, null); // always land on the overview first
   };
   const like = (id: string) => setLiked((l) => { const n = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; save("diya-liked-2", n); return n; });
-  const ctx: Ctx = { go, play, isPlaying: () => false, liked, like, recent };
+  const ctx: Ctx = { go, back, play, isPlaying: () => false, liked, like, recent };
 
   const next = PROJECTS[(PROJECTS.findIndex((p) => p.id === now) + 1) % PROJECTS.length];
   const onProject = !!project(route);
@@ -102,8 +107,8 @@ export default function App() {
           <label className="find">
             <Icon n="search" s={22} />
             <input id="search" ref={searchBox} value={query} placeholder="What do you want to explore?" autoComplete="off"
-              onFocus={() => route !== "search" && go("search")} onChange={(e) => setQuery(e.target.value)} />
-            {query && <button onClick={() => { setQuery(""); searchBox.current?.focus(); }} aria-label="Clear search"><Icon n="close" s={18} /></button>}
+              onFocus={() => route !== "search" && go("search")} onChange={(e) => { typed.current = e.target.value; setQuery(e.target.value); }} />
+            {query && <button onClick={() => { typed.current = ""; setQuery(""); searchBox.current?.focus(); }} aria-label="Clear search"><Icon n="close" s={18} /></button>}
           </label>
         </div>
         <div className="end">

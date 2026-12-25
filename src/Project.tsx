@@ -143,7 +143,7 @@ export default function ProjectPage({ p, open, setOpen, ...c }: Ctx & { p: Proje
 
   return <div className="page proj">
     <header className="phead">
-      <button className="round" onClick={() => c.go(p.from)} aria-label="Back"><Icon n="left" /></button>
+      <button className="round" onClick={() => c.back(p.from)} aria-label="Back" title="Back"><Icon n="left" /></button>
       <div><h1 className={p.title.length > 24 ? "sm" : ""}>{p.title}</h1><p><Txt>{p.sub}</Txt></p></div>
       <Heart id={p.id} {...c} />
       <button className="play big" onClick={() => c.play(p.id)} aria-label="Open the next part" title="Open the next part"><Icon n="play" s={26} /></button>
