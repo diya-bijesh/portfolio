@@ -229,11 +229,11 @@
     }, ease.sine);
     await wait(1.45); if (on()) arrive(p);
   }
-  function arrive() { st.focus = [st.at.home.x, st.at.home.z]; $('panel').hidden = false; void $('panel').offsetWidth; setMode('close'); $('panel-title').focus({ preventScroll: true }); }
+  function arrive() { st.focus = [st.at.home.x, st.at.home.z]; $('panel').hidden = false; void $('panel').offsetWidth; setMode('close'); $('panel-title').focus({ preventScroll: true }); if (st.then != null) { Menu.pick(st.then); st.then = null; } }
 
   async function back() {
     const p = st.at, me = fresh(); if (!p) return;
-    setMode('pass'); dropBack(); Object.assign(p.goal, REST); st.drift = 0; p.wantYaw = faceUp(p, 0, 0);
+    st.then = null; setMode('pass'); dropBack(); Object.assign(p.goal, REST); st.drift = 0; p.wantYaw = faceUp(p, 0, 0);
     const top = topView(), b1 = ball.position.clone(), fx = p.home.x + (tall ? 1.1 : .5), fz = p.home.z + (tall ? -.4 : 1.1); st.hold = null;
     tween(.8, t => { ball.position.set(mix(b1.x, fx, t), mix(b1.y, ball.scale.x, t * t), mix(b1.z, fz, t)); }, ease.lin);
     if (calm) Object.assign(rig, top);
@@ -246,10 +246,11 @@
     const s = SECTIONS[i], n = (i + 1) % SECTIONS.length;
     const forward = () => { $('next').textContent = 'Pass to ' + SECTIONS[n].title.toLowerCase(); $('next').onclick = () => passTo(n); };
     menu.reset = forward; Menu.close(); forward();
-    if (s.entries) Menu.open(s.title, s.entries); else { $('panel-title').textContent = s.title; $('panel-content').innerHTML = s.html; }
+    if (s.entries) Menu.open(s.title, s.entries); else if (s.page) Menu.page(s.page, s.title); else { $('panel-title').textContent = s.title; $('panel-content').innerHTML = s.html; }
     $('panel-body').scrollTop = 0;
   }
-  const menu = { panel: $('panel'), scroll: $('panel-body'), title: $('panel-title'), body: $('panel-content'), back: $('back'), next: $('next'), reset() {} };
+  const menu = { panel: $('panel'), scroll: $('panel-body'), title: $('panel-title'), body: $('panel-content'), back: $('back'), next: $('next'), reset() {},
+    go(id, entry) { st.then = entry; passTo(SECTIONS.findIndex(s => s.id === id)); } }; /* jump to an entry in another section */
   Menu.init(menu);
   const stepBack = () => { if (!Menu.up()) back(); };
 
@@ -277,7 +278,7 @@
       const want = SIZE * mix(1, grow, high) * (p.lift = mix(p.lift || 1, p === st.hover ? 1.12 : 1, 1 - Math.exp(-dt * 12)));
       p.root.scale.setScalar(want); p.update(dt, now);
 p.root.rotation.y = p.yaw;
-      p.body.visible = p === st.at || camera.position.distanceTo(p.root.position) > (p.dest ? mix(7.4, 4.6, high) : 4.6); /* never let anyone block the shot */
+      p.body.visible = p === st.at || camera.position.distanceTo(p.root.position) > (p.dest ? mix(10.5, 4.6, high) : 4.6); /* never let anyone block the shot */
       if (p.ring) { const m = p.ring.material, hot = p === st.hover || p === st.at && st.mode === 'pass'; p.ring.position.set(p.root.position.x, .03, p.root.position.z); p.ring.scale.setScalar(want / SIZE * (hot ? 1.12 + Math.sin(now * 7) * .05 : 1)); m.opacity = high * (hot ? 1 : .8); p.ring.visible = m.opacity > .01; }
     }
     if (st.mode !== 'intro') { const y = ball.position.y - ball.scale.x; ball.scale.setScalar(mix(ball.scale.x, (st.hold || st.mode === 'close' ? .185 : BALL * mix(1, tall ? 2.4 : 1.9, high)), 1 - Math.exp(-dt * 9))); ball.position.y = y + ball.scale.x; }
