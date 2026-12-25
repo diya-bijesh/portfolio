@@ -25,7 +25,6 @@ export function Home(c: Ctx) {
     <div className="quick">{quick.map((id) => { const l = LIBRARY.find((x) => x.id === id)!; return (
       <div key={id} className="q"><button className="hit" onClick={() => c.go(id)} aria-label={l.title} /><Cover id={id} /><b>{l.title}</b></div>); })}</div>
     <Row title="Made by Diya"><Card {...c} id="projects" title="Projects" sub="Things I built" /><Card {...c} id="experience" title="Experience" sub="Where I interned" /><Card {...c} id="skills" title="Skills" sub="What I build with" /><Card {...c} id="achievements" title="Achievements" sub="Runner-up and counting" /></Row>
-    <Row title="Referrals">{[1, 2].map((i) => <div className="ref" key={i}><span className="ref-pic"><img src={art("photo")} alt="" /></span><b><Txt>[Name]</Txt></b><p><Txt>[Role, company]</Txt></p><p><Txt>[A line or two about working with you]</Txt></p></div>)}</Row>
   </div>;
 }
 
