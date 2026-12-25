@@ -81,7 +81,7 @@ export default function App() {
   };
   const play = (id: string) => {
     const pid = project(id) ? id : id === "ebay" || id === "experience" ? "invoice" : id === "insider" ? "insider-threat" : id === "liked" ? liked[0] ?? "shiftmate" : "shiftmate";
-    if (route === pid) seek((at + 1) % (parts.length + 1)); else show(pid, "problem");
+    if (route === pid) seek((at + 1) % (parts.length + 1)); else show(pid, null); // always land on the overview first
   };
   const like = (id: string) => setLiked((l) => { const n = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; save("diya-liked-2", n); return n; });
   const ctx: Ctx = { go, play, isPlaying: () => false, liked, like, recent };

@@ -279,3 +279,4 @@ button.fl-n:hover{background:#ffffff14}button.fl-n:hover .bead{scale:1.08}.fl-n.
 .fork:not(.mini-path) .fk-q{flex:none;width:100%;height:64px}.fork:not(.mini-path) .fk-q .fl-f{height:100%}.fork:not(.mini-path) .fk-q em{left:25%;right:auto;top:100%;translate:-108% -130%}.fork:not(.mini-path) .fk-q em+em{left:75%;translate:8% -130%}
 .fork:not(.mini-path) .fk-b{display:grid;grid-template-columns:1fr 1fr;width:100%;height:auto}.fork:not(.mini-path) .fk-b>div{position:static;height:auto;flex-direction:column}.fork:not(.mini-path) .fk-b .fl-n:not(.fl-m){width:auto;gap:5px}.fork:not(.mini-path) .fk-b .fl-n:not(.fl-m) .fl-t{position:static;translate:none;text-align:center;width:auto}.fork:not(.mini-path) .fk-b .fl-l{height:14px}}
 .fork:not(.mini-path){padding-bottom:26px}
+@container (min-width:761px){.is-open .pn:not(.big)>p{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.is-open.o-problem .pn:not(.big){padding-block:11px}}
