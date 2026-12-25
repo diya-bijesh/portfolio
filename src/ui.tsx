@@ -67,7 +67,7 @@ export const COVERS: Record<string, C> = {
   shiftmate: { bg: "#f2c230", tint: "#7c6010", img: "digger", w: 80, y: -3, extra: <i className="cv-hazard" /> },
   "insider-threat": { bg: "#8fd8b8", tint: "#1f6a50", img: "laptop", w: 80, y: -4, extra: <i className="cv-check" /> },
   invoice: { bg: "#9fd0ea", tint: "#2f6683", img: "envelope", w: 70, r: 7 },
-  ebay: { bg: "#f3efe6", tint: "#6a6558", extra: <span className="cv-type">{[..."eBay"].map((c, i) => <span key={c} style={{ color: ["#1ca75a", "#3a72e0", "#f07a28", "#efb21a"][i] }}>{c}</span>)}</span> },
+  ebay: { bg: "#f3efe6", tint: "#6a6558", extra: <span className="cv-type">{[..."eBay"].map((c, i) => <span key={c} style={{ color: ["#e23b3b", "#3a72e0", "#efb21a", "#1ca75a"][i] }}>{c}</span>)}</span> },
   "hub-page": { bg: "#ffb78a", tint: "#8a4a22", img: "webpage", w: 74, r: 4 },
   upsmart: { bg: "#14265c", tint: "#22386e", img: "upsmart-patch", w: 100 },
   forkd: { bg: "#f9bcc6", tint: "#8c3346", img: "lunchbox", w: 80 },

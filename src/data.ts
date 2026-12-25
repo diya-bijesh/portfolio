@@ -221,19 +221,52 @@ export const LIBRARY: LibItem[] = [
 ];
 export const albumOf = (id: string) => LIBRARY.find((l) => l.id === id)?.inside ?? id;
 
-export type Skill = { code: string; name: string; used: string[] };
-export const SKILLS: [string, Skill[]][] = [
-  ["Build", [
-    { code: "Re", name: "React", used: ["shiftmate"] }, { code: "TS", name: "TypeScript", used: ["shiftmate"] },
-    { code: "Py", name: "Python", used: ["shiftmate", "invoice", "insider-threat"] }, { code: "Fa", name: "FastAPI", used: ["shiftmate", "invoice"] },
+/** `note` is how I used it. `used` lists the pages it links to. `course` is a plain line for things with no page of their own. */
+export type Skill = { code: string; name: string; note: string; used: string[]; course?: string };
+export const SKILLS: [string, string, Skill[]][] = [
+  ["Build", "Apps and backends", [
+    { code: "Py", name: "Python", note: "Runs the backend in ShiftMate, the invoice checks at eBay, and the models in my research project.", used: ["shiftmate", "invoice", "insider-threat"] },
+    { code: "Re", name: "React", note: "The operator screens and the supervisor dashboard in ShiftMate are built with it.", used: ["shiftmate"] },
+    { code: "TS", name: "TypeScript", note: "The whole ShiftMate frontend is written in it.", used: ["shiftmate"] },
+    { code: "JS", name: "JavaScript", note: "Used with React Native to build the Forkd app.", used: ["forkd"] },
+    { code: "RN", name: "React Native", note: "Built mobile screens for Forkd and connected them to the backend.", used: ["forkd"] },
+    { code: "Ht", name: "HTML", note: "The Hub Page agent creates its draft pages in HTML.", used: ["hub-page"] },
+    { code: "Fa", name: "FastAPI", note: "Connects the Glean agent to the Python side at eBay, and runs the ShiftMate backend.", used: ["invoice", "shiftmate"] },
+    { code: "AP", name: "REST APIs", note: "How the Forkd app talks to its backend, and how the invoice agent passes its data along.", used: ["forkd", "invoice"] },
+    { code: "Su", name: "Supabase", note: "The backend of Forkd. It keeps things like meals and orders.", used: ["forkd"] },
+    { code: "Rz", name: "Razorpay", note: "Added online payments to Forkd. This was one of my main parts.", used: ["forkd"] },
   ]],
-  ["Predict", [
-    { code: "MP", name: "MediaPipe", used: ["shiftmate"] }, { code: "LG", name: "LightGBM", used: ["shiftmate"] },
-    { code: "IF", name: "Isolation Forest", used: ["shiftmate"] }, { code: "AI", name: "LLM + RAG", used: ["shiftmate"] },
+  ["Predict", "AI, machine learning and data", [
+    { code: "Gl", name: "Glean Enterprise AI", note: "Built AI agents with it at eBay: one that reads invoices, and one that drafts Hub Pages.", used: ["invoice", "hub-page"] },
+    { code: "AI", name: "LLM + RAG", note: "Ask Cat uses it to answer machine questions from our knowledge base. At eBay, an LLM works out what each part of an invoice means.", used: ["shiftmate", "invoice"] },
+    { code: "MP", name: "MediaPipe", note: "Person detection for ShiftMate, so the camera can warn when someone gets too close to the machine.", used: ["shiftmate"] },
+    { code: "LG", name: "LightGBM", note: "Predicts how long a job will take in ShiftMate, as a time range.", used: ["shiftmate"] },
+    { code: "XG", name: "XGBoost", note: "One of the six models that look for suspicious behaviour. Very strong on table-style data.", used: ["insider-threat"] },
+    { code: "RF", name: "Random Forest", note: "Used twice: as one of the six models, and to check which behaviour signals really matter.", used: ["insider-threat"] },
+    { code: "LR", name: "Logistic Regression", note: "Our simple starting point, to see if the bigger models were really doing better.", used: ["insider-threat"] },
+    { code: "LS", name: "LSTM", note: "Looks at behaviour over time, since threats can build up slowly.", used: ["insider-threat"] },
+    { code: "CN", name: "1D-CNN", note: "Scans the behaviour signals for small, local patterns.", used: ["insider-threat"] },
+    { code: "ML", name: "MLP", note: "A basic neural network, used to compare deep learning with the tree models.", used: ["insider-threat"] },
+    { code: "Fe", name: "Feature Engineering", note: "Turned raw logins, USB use and web visits into 18 behaviour signals, then kept the ones that help.", used: ["insider-threat"] },
+    { code: "R", name: "R and ggplot2", note: "Explored data and made visualizations with them in my HarvardX course.", used: ["harvard"] },
   ]],
-  ["Trust", [
-    { code: "SH", name: "SHAP", used: ["insider-threat"] }, { code: "LI", name: "LIME", used: ["insider-threat"] },
-    { code: "Pd", name: "Pydantic", used: ["invoice"] },
+  ["Trust", "Checking and explaining", [
+    { code: "SH", name: "SHAP", note: "Shows which signals raised or lowered the risk in a prediction.", used: ["insider-threat"] },
+    { code: "LI", name: "LIME", note: "Explains why one particular case was flagged.", used: ["insider-threat"] },
+    { code: "IF", name: "Isolation Forest", note: "Flags anything unusual in how the machine is running.", used: ["shiftmate"] },
+    { code: "Pd", name: "Pydantic", note: "Checks every invoice detail, and catches things like a missing field or a wrong date.", used: ["invoice"] },
+    { code: "Px", name: "Pydantic-XML", note: "Turns the checked invoice details into XML, so every invoice comes out in the same shape.", used: ["invoice"] },
+    { code: "Me", name: "Model Evaluation", note: "Compared the models using precision, recall, F1-score and ROC-AUC.", used: ["insider-threat"] },
+  ]],
+  ["Tools", "Cloud, databases and design", [
+    { code: "Gi", name: "Git and GitHub", note: "Where I keep my code and its history.", used: [], course: "My development projects" },
+    { code: "Fi", name: "Figma", note: "For UI and UX design, and for planning this portfolio.", used: [], course: "This portfolio" },
+    { code: "My", name: "MySQL", note: "Relational databases and SQL queries.", used: [], course: "Database coursework" },
+    { code: "Rd", name: "AWS RDS", note: "Managed relational databases on AWS.", used: [], course: "AWS cloud coursework" },
+    { code: "Dy", name: "AWS DynamoDB", note: "AWS’s NoSQL database.", used: [], course: "AWS cloud coursework" },
+    { code: "Vp", name: "AWS VPC", note: "Private networks on AWS.", used: [], course: "AWS cloud coursework" },
+    { code: "Cf", name: "AWS CloudFront", note: "Delivers content faster by serving it close to the user.", used: [], course: "AWS cloud coursework" },
+    { code: "Cw", name: "AWS CloudWatch", note: "Monitoring and logs for things running on AWS.", used: [], course: "AWS cloud coursework" },
   ]],
 ];
 export const GITHUB = "https://github.com/diya-bijesh";

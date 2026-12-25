@@ -13,7 +13,7 @@ const WORDS: Record<string, string[]> = {
   ebay: ["Internship", "Work experience", "AI Engineering Intern", "AI", "AI agents", "Glean Enterprise AI", "Prompt engineering", "LLMs", "Python", "FastAPI", "Pydantic", "XML", "HTML", "2026"],
   upsmart: ["Internship", "Work experience", "Full Stack Developer Intern", "Forkd", "React Native", "JavaScript", "Supabase", "Razorpay", "REST APIs", "Mobile app development", "Agile", "Time zones", "2025"],
   achievements: ["Hackathon", "Caterpillar", "Runner-up", "Award", "Prize", "Certificate", "Harvard", "HarvardX", "Course", "Data visualization", "ShiftMate"],
-  skills: ["Skills", "Tech stack", "Tools", "Technologies", ...SKILLS.flatMap(([, s]) => s.map((x) => x.name))],
+  skills: ["Skills", "Tech stack", "Tools", "Technologies", ...SKILLS.flatMap(([, , s]) => s.map((x) => x.name))],
   liked: ["Liked", "Saved", "Favourite", "Favorite"],
   profile: ["LinkedIn", "Gmail", "Email", "Mail", "Contact", "GitHub", "Resume", "CV", "About me", "Bio", "Education", "College", "University", "Degree", "VIT", "B.Tech", "Computer Science", "Data Science", "Student", "Hire"],
 };

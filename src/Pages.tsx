@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { Eq, Heart, type Ctx } from "./App";
 import { GITHUB, LIBRARY, SKILLS, project, type Skill } from "./data";
 import { find } from "./search";
@@ -106,12 +106,19 @@ export function Achievements(c: Ctx) {
     </div></div></div>;
 }
 
+function SkillCard({ s, go }: { s: Skill; go: Ctx["go"] }) {
+  return <><h2>{s.name}</h2><p>{s.note}</p><h3>Where I used it</h3>
+    {s.used.map((id) => { const l = LIBRARY.find((x) => x.id === id)!; return <button key={id} className="mini" onClick={() => go(id)}><Cover id={id} /><span><b>{l.title}</b><small>{l.sub}</small></span></button>; })}
+    {s.course && <p>{s.course}</p>}</>;
+}
+/** Click a bead to see how I used it. On small screens the answer opens right under the bead's row. */
 export function Skills(c: Ctx) {
-  const [s, set] = useState<Skill>(SKILLS[0][1][2]);
-  return <div className="page"><Head back={c.back} id="skills" kind="Playlist" title="Skills"><By {...c} /> • strung together by what they do</Head>
-    <div className="body strings"><div>{SKILLS.map(([g, list]) => <section key={g}><h2 className="h">{g}</h2><div className="string">{list.map((k, i) =>
-      <button key={k.name} className={k === s ? "on" : ""} aria-pressed={k === s} onClick={() => set(k)}><Bead c={k.code} style={{ rotate: `${[-7, 5, -3, 8][i]}deg` }} />{k.name}</button>)}</div></section>)}</div>
-      <aside className="box" aria-live="polite"><h2>{s.name}</h2><h3>Where I used it</h3>{s.used.map((id) => <button key={id} className="mini" onClick={() => c.go(id)}><Cover id={id} /><span><b>{project(id)!.title}</b><small><Txt>{project(id)!.sub}</Txt></small></span></button>)}<h3>How I used it</h3><p><Txt>[One or two honest lines]</Txt></p></aside>
+  const [s, set] = useState<Skill>(SKILLS[0][2][0]);
+  return <div className="page"><Head back={c.back} id="skills" kind="Playlist" title="Skills"><By {...c} /> • {SKILLS.reduce((n, g) => n + g[2].length, 0)} skills, strung together by what they do</Head>
+    <div className="body strings"><div>{SKILLS.map(([g, sub, list]) => <section key={g}><h2 className="h">{g} <small>{sub}</small></h2><div className="string">{list.map((k, i) => <Fragment key={k.name}>
+      <button className={k === s ? "on" : ""} aria-pressed={k === s} onClick={() => set(k)}><Bead c={k.code} style={{ rotate: `${[-7, 5, -3, 8][i % 4]}deg` }} />{k.name}</button>
+      {k === s && <div className="box s-in"><SkillCard s={k} go={c.go} /></div>}</Fragment>)}</div></section>)}</div>
+      <aside className="box" aria-live="polite"><SkillCard s={s} go={c.go} /></aside>
     </div></div>;
 }
 
