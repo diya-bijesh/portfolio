@@ -287,3 +287,6 @@ button.fl-n:hover{background:#ffffff14}button.fl-n:hover .bead{scale:1.08}.fl-n.
 @container (min-width:761px) and (max-width:1000px){.meet.mini-loop{--b:28px}.meet.mini-loop .up:nth-of-type(2) .fl-t,.meet.mini-loop .up:nth-of-type(4) .fl-t{display:none}.meet.mini-loop .fl-t{max-width:70px}.meet.mini-loop .low .fl-t b{font-size:10px!important}.meet.mini-loop .low .fl-t{max-width:44px}}
 @container (min-width:761px) and (max-width:1000px){.meet.mini-loop .mt-f{scale:1.300 1}.meet.mini-loop .low:nth-of-type(6){translate:-30% 0}.meet.mini-loop .low:nth-of-type(8){translate:30% 0}}
 .lead2{font-size:16px;line-height:1.5;color:#c4c4c4;margin-bottom:14px}
+.head{position:relative}.head .back{position:absolute;left:24px;top:18px;width:40px;height:40px;background:#0007;color:#fff}.head .back:hover{background:#000a;scale:1.05}
+.why{font-size:14px}.why b,em.why{color:var(--green);font-style:normal;font-weight:500}
+@media (max-width:760px){.head .back{left:16px;top:16px}}

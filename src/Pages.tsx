@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Eq, Heart, type Ctx } from "./App";
 import { GITHUB, LIBRARY, SKILLS, project, type Skill } from "./data";
+import { find } from "./search";
 import { art, Bead, Cover, Icon, Txt } from "./ui";
 
 const PlayBtn = ({ id, play, isPlaying, big }: { id: string; big?: boolean } & Ctx) =>
@@ -32,17 +33,16 @@ export function Search({ q, ...c }: Ctx & { q: string }) {
   const k = q.trim().toLowerCase();
   if (!k) return <div className="page plain"><h1 className="h">Browse all</h1><div className="browse">{([["projects", "Projects"], ["experience", "Experience"], ["skills", "Skills"], ["achievements", "Achievements"], ["profile", "About Diya"], ["liked", "Liked"]] as const).map(([id, t]) =>
     <button key={id} className={`tile t-${id}`} onClick={() => c.go(id)}><b>{t}</b><Cover id={id} /></button>)}</div></div>;
-  const hay = (id: string) => { const p = project(id); return p ? [p.title, p.line, ...p.tech].join(" ") : id === "skills" ? SKILLS.flatMap(([, s]) => s.map((x) => x.name)).join(" ") : ""; };
-  const hits = LIBRARY.filter((l) => `${l.title} ${l.sub} ${hay(l.id)}`.toLowerCase().includes(k))
-    .sort((a, b) => +b.title.toLowerCase().includes(k) - +a.title.toLowerCase().includes(k) || +!!project(b.id) - +!!project(a.id));
-  if (!hits.length) return <div className="page plain empty"><h1 className="h">No results for “{q}”</h1><p>Try a project name, a company, or a tool such as FastAPI.</p></div>;
-  const [top, ...rest] = hits;
-  return <div className="page plain results"><section><h1 className="h">Top result</h1><div className="topres"><button className="hit" onClick={() => c.go(top.id)} aria-label={top.title} /><Cover id={top.id} round={top.kind === "Artist"} /><h2>{top.title}</h2><p>{top.sub}</p>{project(top.id) && <PlayBtn id={top.id} {...c} />}</div></section>
-    {rest.length > 0 && <section><h2 className="h">More</h2>{rest.slice(0, 6).map((l) => <button key={l.id} className="mini" onClick={() => c.go(l.id)}><Cover id={l.id} round={l.kind === "Artist"} /><span><b>{l.title}</b><small>{l.sub}</small></span></button>)}</section>}</div>;
+  const hits = find(k);
+  if (!hits.length) return <div className="page plain empty"><h1 className="h">No results for “{q}”</h1><p>Try a project, a skill, a company, or something like hackathon, AI or LinkedIn.</p></div>;
+  const [{ item: top, why }, ...rest] = hits;
+  return <div className="page plain results"><section><h1 className="h">Top result</h1><div className="topres"><button className="hit" onClick={() => c.go(top.id)} aria-label={top.title} /><Cover id={top.id} round={top.kind === "Artist"} /><h2>{top.title}</h2><p>{project(top.id)?.sub ?? top.sub}</p>{why && <p className="why">Matches <b>{why}</b></p>}{project(top.id) && <PlayBtn id={top.id} {...c} />}</div></section>
+    {rest.length > 0 && <section><h2 className="h">More results</h2>{rest.map(({ item: l, why: w }) => <button key={l.id} className="mini" onClick={() => c.go(l.id)}><Cover id={l.id} round={l.kind === "Artist"} /><span><b>{l.title}</b><small>{w ? <>Matches <em className="why">{w}</em></> : l.sub}</small></span></button>)}</section>}</div>;
 }
 
-export const Head = ({ id, kind, title, children }: { id: string; kind: string; title: string; children: ReactNode }) =>
-  <header className="head"><Cover id={id} round={id === "profile"} /><div><small>{kind}</small><h1 className={title.length > 22 ? "xs" : title.length > 11 ? "sm" : ""}>{title}</h1><p>{children}</p></div></header>;
+/** Every page has a way back: companies go to Work Experience, everything else to Home. */
+export const Head = ({ id, kind, title, go, children }: { id: string; kind: string; title: string; children: ReactNode } & Pick<Ctx, "go">) =>
+  <header className="head"><button className="round back" onClick={() => go(id === "ebay" || id === "upsmart" ? "experience" : "home")} aria-label="Back" title="Back"><Icon n="left" /></button><Cover id={id} round={id === "profile"} /><div><small>{kind}</small><h1 className={title.length > 22 ? "xs" : title.length > 11 ? "sm" : ""}>{title}</h1><p>{children}</p></div></header>;
 
 const By = ({ go }: Pick<Ctx, "go">) => <button className="by" onClick={() => go("profile")}><i>D</i><b>Diya Bijesh</b></button>;
 
@@ -59,17 +59,17 @@ function Tracks({ ids, ...c }: Ctx & { ids: string[] }) {
 }
 
 export function Projects(c: Ctx) {
-  return <div className="page"><Head id="projects" kind="Album" title="Projects"><By {...c} /> • 2 projects</Head>
+  return <div className="page"><Head go={c.go} id="projects" kind="Album" title="Projects"><By {...c} /> • 2 projects</Head>
     <div className="body"><div className="act"><PlayBtn id="projects" big {...c} /></div><Tracks {...c} ids={["shiftmate", "insider-threat"]} /></div></div>;
 }
 export function Liked(c: Ctx) {
   const ids = c.liked.filter(project);
-  return <div className="page"><Head id="liked" kind="Playlist" title="Liked Projects">{ids.length} saved in this browser</Head>
+  return <div className="page"><Head go={c.go} id="liked" kind="Playlist" title="Liked Projects">{ids.length} saved in this browser</Head>
     <div className="body">{ids.length ? <><div className="act"><PlayBtn id="liked" big {...c} /></div><Tracks {...c} ids={ids} /></> : <p className="none">Nothing here yet. Tap the heart on any project to save it.</p>}</div></div>;
 }
 
 export function Experience(c: Ctx) {
-  return <div className="page"><Head id="experience" kind="Album" title="Work Experience"><By {...c} /> • 2 internships</Head>
+  return <div className="page"><Head go={c.go} id="experience" kind="Album" title="Work Experience"><By {...c} /> • 2 internships</Head>
     <div className="body">
       <h2 className="h">Featured</h2>
       <div className="feat"><button className="hit" onClick={() => c.go("ebay")} aria-label="Open eBay" /><Cover id="ebay" /><div><h3>eBay</h3><p className="when">AI Engineering Intern • May to June 2026</p><p>Built an invoice extraction agent, and worked on a Hub Page draft automation agent.</p><div className="tags"><i>Glean Enterprise AI</i><i>Python</i><i>Pydantic</i></div></div><PlayBtn id="ebay" big {...c} /></div>
@@ -79,13 +79,13 @@ export function Experience(c: Ctx) {
 }
 
 export function Company({ id, ...c }: Ctx & { id: string }) {
-  if (id === "ebay") return <div className="page"><Head id="ebay" kind="AI Engineering Intern" title="eBay"><By {...c} /> • May to June 2026</Head>
+  if (id === "ebay") return <div className="page"><Head go={c.go} id="ebay" kind="AI Engineering Intern" title="eBay"><By {...c} /> • May to June 2026</Head>
     <div className="body"><div className="act"><PlayBtn id="invoice" big {...c} /></div>
       <div className="two"><p className="lead">eBay gave me hands-on experience in Glean Enterprise AI, and I worked on two projects there. My main project was an invoice extraction agent, and I also worked on a Hub Page draft automation agent.</p>
         <div><h2 className="h">What I learned</h2><div className="tags">{["Glean Enterprise AI", "AI agents", "Prompt engineering", "LLMs", "Python", "FastAPI", "Pydantic", "XML", "HTML"].map((x) => <i key={x}>{x}</i>)}</div></div></div>
       <Tracks {...c} ids={["invoice", "hub-page"]} />
     </div></div>;
-  return <div className="page"><Head id="upsmart" kind="Full Stack Developer Intern" title="UpSmart"><By {...c} /> • May to July 2025</Head>
+  return <div className="page"><Head go={c.go} id="upsmart" kind="Full Stack Developer Intern" title="UpSmart"><By {...c} /> • May to July 2025</Head>
     <div className="body"><div className="act"><PlayBtn id="forkd" big {...c} /></div>
       <div className="two"><div><p className="lead">This is the internship where I got complete creative freedom. I was involved in everything, from the group discussions to deciding the tech stack and finally building the actual product.</p>
           <p className="lead2">It gave me exposure to React Native and Supabase, and the opportunity to integrate Razorpay into a real app. I also learned how to work with people in different time zones.</p></div>
@@ -95,7 +95,7 @@ export function Company({ id, ...c }: Ctx & { id: string }) {
 }
 
 export function Achievements(c: Ctx) {
-  return <div className="page"><Head id="achievements" kind="Album" title="Achievements"><By {...c} /></Head>
+  return <div className="page"><Head go={c.go} id="achievements" kind="Album" title="Achievements"><By {...c} /></Head>
     <div className="body"><div className="wall">
       <div className="plaque"><button className="hit" onClick={() => c.go("shiftmate")} aria-label="Open ShiftMate" /><img src={art("heart")} alt="" /><div><h2>Runner-up</h2><p>Caterpillar Hackathon, 2026</p><b>ShiftMate, built by a team of three</b></div></div>
       {[["[Next award]", "[Event, year]"], ["[Certificate]", "[Issuer, year]"], ["[Publication or talk]", "[Where, year]"]].map(([a, b]) => <div className="slot" key={a}><b><Txt>{a}</Txt></b><p><Txt>{b}</Txt></p></div>)}
@@ -104,7 +104,7 @@ export function Achievements(c: Ctx) {
 
 export function Skills(c: Ctx) {
   const [s, set] = useState<Skill>(SKILLS[0][1][2]);
-  return <div className="page"><Head id="skills" kind="Playlist" title="Skills"><By {...c} /> • strung together by what they do</Head>
+  return <div className="page"><Head go={c.go} id="skills" kind="Playlist" title="Skills"><By {...c} /> • strung together by what they do</Head>
     <div className="body strings"><div>{SKILLS.map(([g, list]) => <section key={g}><h2 className="h">{g}</h2><div className="string">{list.map((k, i) =>
       <button key={k.name} className={k === s ? "on" : ""} aria-pressed={k === s} onClick={() => set(k)}><Bead c={k.code} style={{ rotate: `${[-7, 5, -3, 8][i]}deg` }} />{k.name}</button>)}</div></section>)}</div>
       <aside className="box" aria-live="polite"><h2>{s.name}</h2><h3>Where I used it</h3>{s.used.map((id) => <button key={id} className="mini" onClick={() => c.go(id)}><Cover id={id} /><span><b>{project(id)!.title}</b><small><Txt>{project(id)!.sub}</Txt></small></span></button>)}<h3>How I used it</h3><p><Txt>[One or two honest lines]</Txt></p></aside>
@@ -112,7 +112,7 @@ export function Skills(c: Ctx) {
 }
 
 export function Profile(c: Ctx) {
-  return <div className="page"><Head id="profile" kind="Artist" title="Diya Bijesh">Student, builder, former AI Engineering Intern at eBay</Head>
+  return <div className="page"><Head go={c.go} id="profile" kind="Artist" title="Diya Bijesh">Student, builder, former AI Engineering Intern at eBay</Head>
     <div className="body prof"><div><h2 className="h">About me</h2><p className="lead"><Txt>[Three or four sentences in your own voice: what you like building, what you’re curious about, and one thing that isn’t on your resume]</Txt></p>
       <h2 className="h">Education</h2><div className="box edu"><b>B.Tech, Computer Science and Engineering (Data Science)</b><p>VIT, Tamil Nadu • 2023 to 2027</p></div>
       <h2 className="h">Resume</h2><div className="box edu"><p><Txt>[Add your latest PDF and it will open from here]</Txt></p></div></div>
