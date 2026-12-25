@@ -52,14 +52,14 @@ const Menu = (() => {
     tech: list => `<div class="bag">${list.map(t => `<button type="button" class="node">${icon(INFO[t].icon)}<span>${t}</span></button>`).join('')}</div><p class="info" aria-live="polite"></p>`
   };
 
-  let ui = null, live = false, list = null, job = -1, home = '';
+  let ui = null, live = false, list = null, job = -1, home = '', origin = null; /* origin: the skill that led here */
 
   function show(html, title, sub) {
     ui.title.textContent = title; ui.body.innerHTML = (sub ? `<p class="sub">${sub}</p>` : '') + html; ui.scroll.scrollTop = 0; ui.panel.classList.toggle('deep', job >= 0);
-    ui.back.textContent = job >= 0 ? 'Back to ' + home.toLowerCase() : 'Back to the pitch'; ui.next.hidden = job >= 0; if (job < 0) ui.reset();
+    ui.back.textContent = job >= 0 ? 'Back to ' + (origin ? origin.name : home).toLowerCase() : 'Back to the pitch'; ui.next.hidden = job >= 0; if (job < 0) ui.reset();
   }
   function jobs(from) {
-    job = -1; ui.panel.classList.toggle('tall', list.length > 1); show(`<div class="jobs${list.length > 1 ? ' many' : ''}">${list.map((j, i) => `<button type="button" class="job" data-job="${i}">${emblem(j.art)}<span class="who"><b>${j.name}</b><span>${j.role}</span>${j.when ? `<small>${j.when}</small>` : ''}</span></button>`).join('')}</div>`, home);
+    job = -1; origin = null; ui.panel.classList.toggle('tall', list.length > 1); show(`<div class="jobs${list.length > 1 ? ' many' : ''}">${list.map((j, i) => `<button type="button" class="job" data-job="${i}">${emblem(j.art)}<span class="who"><b>${j.name}</b><span>${j.role}</span>${j.when ? `<small>${j.when}</small>` : ''}</span></button>`).join('')}</div>`, home);
     if (from >= 0) ui.body.querySelector(`[data-job="${from}"]`).focus({ preventScroll: true });
   }
   function open(i) {
@@ -119,13 +119,16 @@ const Menu = (() => {
   return {
     init(o) {
       ui = o; addEventListener('keydown', arrows); addEventListener('resize', () => list && job >= 0 && wire());
-      o.body.addEventListener('click', e => { const b = e.target.closest('[data-job],[data-row],[data-skill],[data-go-to]'); if (!b) return; if (b.dataset.skill) return skill(b.dataset.skill); if (b.dataset.goTo) return ui.go(b.dataset.goTo, +b.dataset.entry); b.dataset.job ? open(+b.dataset.job) : unfold(+b.dataset.row, b.dataset.go); });
+      o.body.addEventListener('click', e => { const b = e.target.closest('[data-job],[data-row],[data-skill],[data-go-to]'); if (!b) return; if (b.dataset.skill) return skill(b.dataset.skill); if (b.dataset.goTo) return ui.go(b.dataset.goTo, +b.dataset.entry, { id: 'skills', name: ui.title.textContent, skill: ui.body.querySelector('.chip.on').dataset.skill }); b.dataset.job ? open(+b.dataset.job) : unfold(+b.dataset.row, b.dataset.go); });
     },
     open(title, entries) { live = true; home = title; list = entries; jobs(); },
     page(kind, title) { live = true; ui.title.textContent = title; ui.panel.classList.add('tall', kind); PAGES[kind](); },
-    pick(i) { if (list && list[i]) open(i); },
-    close() { live = false; list = null; job = -1; ui.panel.classList.remove('deep', 'tall', 'skills', 'education', 'about'); ui.next.hidden = false; ui.back.textContent = 'Back to the pitch'; },
-    /* one step up; false when there is nowhere left to go but the pitch */
-    up() { if (!list || job < 0) return false; jobs(job); return true; }
+    pick(i, from) {
+      if (typeof i === 'string') { skill(i); return ui.body.querySelector('.chip.on').focus({ preventScroll: true }); }
+      if (list && list[i]) { origin = from || null; open(i); }
+    },
+    close() { live = false; list = null; job = -1; origin = null; ui.panel.classList.remove('deep', 'tall', 'skills', 'education', 'about'); ui.next.hidden = false; ui.back.textContent = 'Back to the pitch'; },
+    /* one step up (back to the skill, if that is what opened this entry); false when there is nowhere left to go but the pitch */
+    up() { if (!list || job < 0) return false; if (origin) { ui.go(origin.id, origin.skill); return true; } jobs(job); return true; }
   };
 })();

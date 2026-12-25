@@ -65,6 +65,7 @@ function buildStadium(scene) {
   }
 
   /* goals */
+  let goalNet, crowdT = 9, lastT = 0;
   const white = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .4 });
   const net = makeTexture(64, 64, g => { g.strokeStyle = '#fff'; g.lineWidth = 5; g.strokeRect(0, 0, 64, 64); });
   net.wrapS = net.wrapT = THREE.RepeatWrapping;
@@ -77,7 +78,13 @@ function buildStadium(scene) {
       geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, ru, 0, ru, rv, 0, rv], 2)); geo.setIndex([0, 1, 2, 0, 2, 3]); geo.computeVertexNormals();
       grp.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: net, transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false })));
     };
-    sheet([[1.9, 0, -3], [1.9, 0, 3], [.9, 3.6, 3], [.9, 3.6, -3]], 20, 12);
+    if (s < 0) sheet([[1.9, 0, -3], [1.9, 0, 3], [.9, 3.6, 3], [.9, 3.6, -3]], 20, 12);
+    else { /* the net he scores in: a fine sheet, so it can bulge */
+      const geo = new THREE.PlaneGeometry(6, 1, 30, 18), p = geo.attributes.position, uv = geo.attributes.uv;
+      for (let i = 0; i < p.count; i++) { const v = p.getY(i) + .5; uv.setXY(i, uv.getX(i) * 20, v * 12); p.setXYZ(i, 1.9 - v, v * 3.6, p.getX(i)); }
+      goalNet = { geo, rest: p.array.slice(), y: 0, z: 0, t: 9 };
+      grp.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: net, transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false })));
+    }
     sheet([[0, 3.6, -3], [0, 3.6, 3], [.9, 3.6, 3], [.9, 3.6, -3]], 20, 3);
     for (const z of [-3, 3]) sheet([[0, 0, z], [1.9, 0, z], [.9, 3.6, z], [0, 3.6, z]], 5, 12);
   }
@@ -220,7 +227,16 @@ function buildStadium(scene) {
 
   return {
     sky, blades, plantGrass,
+    /* the ball hits the back of the net at this height and place, and the crowd jumps */
+    score(y, z) { Object.assign(goalNet, { y, z, t: 0 }); crowdT = 0; },
     wave(t) {
+      const dt = Math.max(0, t - lastT); lastT = t;
+      if (goalNet.t < 2.5) {
+        goalNet.t += dt; const { geo, rest, y, z } = goalNet, k = goalNet.t, p = geo.attributes.position, push = k >= 2.5 ? 0 : .95 * Math.min(1, k / .07) * Math.exp(-k * 2.6) * Math.cos(k * 7);
+        for (let i = 0; i < p.count; i++) { const a = rest[i * 3 + 1], b = rest[i * 3 + 2], pin = Math.min(1, a / .5, (3.6 - a) / .5, (3 - Math.abs(b)) / .5); p.setX(i, rest[i * 3] + push * pin * Math.exp(-((a - y) ** 2 + (b - z) ** 2) / 1.6)); }
+        p.needsUpdate = true;
+      }
+      if (crowdT < 4) { crowdT += dt; const f = Math.max(0, 1 - crowdT / 4); bodies.position.y = heads.position.y = Math.abs(Math.sin(crowdT * 8)) * .22 * f; cheer.position.y = Math.abs(Math.sin(crowdT * 8 + .5)) * .4 * f; }
       for (const { f, geo, tilt, ph } of flags) {
         f.rotation.z = tilt + Math.sin(t * 1.7 + ph) * .16; const p = geo.attributes.position;
         for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(t * 6 + ph - p.getX(i) * 2.6) * .16 * p.getX(i));
