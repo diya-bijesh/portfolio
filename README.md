@@ -1,6 +1,6 @@
 # Agathian Balasubramanian: portfolio
 
-A portfolio that plays like a football game. The ball bounces onto a black screen, writes the name, then falls onto the centre spot of a floodlit pitch seen from the top. Every player is a section, and the goal is About me: click it and the striker scores. Click one and the ball is passed to them while the camera swings down to a close-up beside the details panel.
+A portfolio that plays like a football game. The ball bounces onto a black screen, writes the name, then falls onto the centre spot of a floodlit pitch seen from the top. Every player is a section, and the goal is About me: click it and the striker scores. The stadium scoreboard starts at 0-0 and goes up with every goal. Click one and the ball is passed to them while the camera swings down to a close-up beside the details panel.
 
 There is nothing to install or build. Open `index.html`, or serve the folder with any static host (GitHub Pages works as is).
 

@@ -32,12 +32,12 @@
   const TAN = Math.tan(16 * Math.PI / 180);
   const fit = (w, h) => Math.max(h / 2 / TAN, w / 2 / (TAN * W / H));
   const topView = () => tall
-    ? { x: 0, y: 0, z: 0, r: fit(33, 52), p: .16, a: Math.PI / 2, f: 32, sx: 0, sy: .01 }
+    ? { x: 0, y: 0, z: 0, r: fit(33, H / W < 1.95 ? 78 : 68), p: .16, a: Math.PI / 2, f: 32, sx: 0, sy: .01 }
     : { x: 0, y: 0, z: 0, r: fit(48, 34.5), p: .24, a: 0, f: 32, sx: 0, sy: 0 };
   /* after a goal the scorer runs here and turns to the camera, with the goal behind him and the ball in the net */
   const HERO = { x: 17.2, z: .1 }, NET = { x: 23, z: -2 };
   const closeView = s => s.goal
-    ? { x: HERO.x, y: 1.55, z: HERO.z, r: tall ? 10.4 : 6.3, p: 1.53, a: s.turn, f: 34, sx: tall ? 0 : .2, sy: tall ? .205 : 0 }
+    ? { x: HERO.x, y: 1.75, z: HERO.z, r: tall ? 11.4 : 6.3, p: 1.57, a: s.turn, f: 34, sx: tall ? 0 : .2, sy: tall ? .18 : 0 }
     : s.look.ball === 'feet' /* whole figure when the ball is under his boot, thighs up when he holds it */
     ? { x: s.x, y: tall ? 1.5 : 1.5, z: s.z, r: tall ? 10.4 : 5.9, p: 1.555, a: s.turn, f: 34, sx: tall ? 0 : .21, sy: tall ? .205 : 0 }
     : { x: s.x, y: tall ? 2.0 : 2.04, z: s.z, r: tall ? 5.9 : 3.75, p: 1.54, a: s.turn, f: 34, sx: tall ? 0 : .21, sy: tall ? .2 : 0 };
@@ -160,7 +160,7 @@
 
   async function intro() {
     const me = fresh(), on = () => me === run;
-    setMode('intro'); lineUp(false); st.at = null; st.focus = [0, 0]; st.drift = 0; $('panel').hidden = true;
+    setMode('intro'); lineUp(false); st.at = null; st.focus = [0, 0]; st.drift = 0; $('panel').hidden = true; stadium.newMatch();
     dark(0); title.fade(0);
     if (calm) { await wait(.05); return on() && kickOff(true); }
 
@@ -271,7 +271,7 @@
     const me = fresh(), on = () => me === run, g = spots[i], s = g.home, p = squad.find(q => q.home.id === s.scorer), h = p.home, wasClose = st.mode === 'close', from = st.at, close = closeView(s), face = s.turn + .1;
     setMode('pass'); tidy(); st.at = g; st.star = p; st.face = null; st.hover = null; st.drift = 0; fillPanel(i); stadium.plantGrass(HERO.x, HERO.z);
     const pose = { hold: 0, feet: 0, run: 0, close: 1 };
-    if (calm) { p.dest = null; p.root.position.set(HERO.x, 0, HERO.z); Object.assign(p.goal, pose); Object.assign(p.pose, pose); p.yaw = p.wantYaw = face; Object.assign(rig, close); placeBall(NET.x, 0, NET.z); others.find(q => q.keeper).root.position.z = 3; return arrive(); }
+    if (calm) { p.dest = null; p.root.position.set(HERO.x, 0, HERO.z); Object.assign(p.goal, pose); Object.assign(p.pose, pose); p.yaw = p.wantYaw = face; Object.assign(rig, close); placeBall(NET.x, 0, NET.z); stadium.count(); others.find(q => q.keeper).root.position.z = 3; return arrive(); }
     if (wasClose) { await rise(from); if (!on()) return; }
 
     /* the lay-off */
@@ -359,7 +359,7 @@ p.root.rotation.y = p.yaw;
     if (st.mode !== 'intro') { const y = ball.position.y - ball.scale.x; ball.scale.setScalar(mix(ball.scale.x, (st.hold || st.mode === 'close' ? .185 : BALL * mix(1, tall ? 2.4 : 1.9, high)), 1 - Math.exp(-dt * 9))); ball.position.y = y + ball.scale.x; }
     if (st.hold) { st.hold.root.updateMatrixWorld(true); st.hold.holdPoint(ball.position); }
     roll(dt);
-    stadium.wave(now); stadium.blades.visible = rig.r < 24; stadium.aimSun(rig.x, rig.z, Math.min(32, Math.max(5, rig.r * .75)));
+    stadium.placeBoards(camera, high, tall); stadium.wave(now); stadium.blades.visible = rig.r < 24; stadium.aimSun(rig.x, rig.z, Math.min(32, Math.max(5, rig.r * .75)));
 
     if (st.mode === 'play') for (const p of spots) { /* hang each name tag just below its player */
       const o = p.home.goal ? tall ? TAG.tall : TAG.wide : p.root.position; v.set(o.x, 0, o.z).project(camera);

@@ -94,6 +94,25 @@ function buildStadium(scene) {
     scene.add(pole, flag);
   }
 
+  /* the scoreboard: one on posts behind the goal he scores in, one that faces the top view */
+  const score = { home: 0, away: 0, t: 9, shown: '' };
+  const face = makeTexture(640, 160, () => {}), lit = new THREE.MeshBasicMaterial({ map: face, fog: false, color: new THREE.Color(1.25, 1.25, 1.25) });
+  function paintScore() {
+    const goal = score.t < 1.3, blink = !goal && score.t < 3.1 && Math.floor(score.t * 7) % 2 === 0, now = [score.home, score.away, goal, blink].join(); if (now === score.shown) return; score.shown = now;
+    const g = face.image.getContext('2d'), font = px => px + 'px "Jersey 15", Saira, sans-serif';
+    g.fillStyle = '#070b14'; g.fillRect(0, 0, 640, 160); g.strokeStyle = '#ffd51c'; g.lineWidth = 8; g.strokeRect(4, 4, 632, 152); g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (goal) { g.fillStyle = '#ffd51c'; g.font = font(150); g.fillText('GOAL!', 320, 82); }
+    else {
+      for (const [x, name, bg, fg] of [[18, 'HOME', '#ffd51c', '#0b1410'], [462, 'AWAY', '#c3202c', '#ffffff']]) { g.fillStyle = bg; g.fillRect(x, 18, 160, 124); g.fillStyle = fg; g.font = '800 58px Saira, sans-serif'; g.fillText(name, x + 80, 84, 148); }
+      const size = score.home > 99 ? 84 : score.home > 9 ? 112 : 150; g.font = font(size);
+      g.fillStyle = blink ? '#ffd51c' : '#ffffff'; g.fillText(score.home, 246, 82); g.fillStyle = '#ffffff'; g.fillText(score.away, 394, 82); g.fillRect(306, 74, 28, 12);
+    }
+    face.needsUpdate = true;
+  }
+  const rear = new THREE.MeshLambertMaterial({ color: '#1a2238' }), makeBoard = () => { const m = new THREE.Mesh(new THREE.BoxGeometry(7.6, 1.9, .2), [rear, rear, rear, rear, lit, rear]); scene.add(m); return m; };
+  const goalBoard = new THREE.Group(), topBoard = makeBoard(), sign = makeBoard(); goalBoard.add(sign); goalBoard.rotation.y = -Math.PI / 2; scene.add(goalBoard); sign.castShadow = true;
+  for (const x of [-2.6, 2.6]) { const post = new THREE.Mesh(new THREE.BoxGeometry(.16, 6, .16), rear); post.position.set(x, -3, -.14); goalBoard.add(post); }
+
   /* advertising boards */
   const board = makeTexture(3072, 128, (g, w, h) => {
     const p = w / SPONSORS.length; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -228,9 +247,16 @@ function buildStadium(scene) {
   return {
     sky, blades, plantGrass,
     /* the ball hits the back of the net at this height and place, and the crowd jumps */
-    score(y, z) { Object.assign(goalNet, { y, z, t: 0 }); crowdT = 0; },
+    score(y, z) { Object.assign(goalNet, { y, z, t: 0 }); crowdT = 0; score.home++; score.t = 0; },
+    count() { score.home++; score.t = 9; }, /* a goal with no animation */
+    newMatch() { score.home = 0; score.t = 9; },
+    /* high: 1 overhead, 0 at eye level */
+    placeBoards(camera, high, tall) {
+      goalBoard.visible = high < .9; goalBoard.scale.setScalar(tall ? .53 : .8); goalBoard.position.set(26.4, tall ? 4.72 : 5.35, tall ? -.95 : -1.45);
+      topBoard.visible = high > .75; topBoard.quaternion.copy(camera.quaternion); topBoard.scale.setScalar(tall ? 2.5 : 1.35); if (tall) topBoard.position.set(-24.8, 13, 0); else topBoard.position.set(0, 3, -15.6);
+    },
     wave(t) {
-      const dt = Math.max(0, t - lastT); lastT = t;
+      const dt = Math.max(0, t - lastT); lastT = t; score.t += dt; paintScore();
       if (goalNet.t < 2.5) {
         goalNet.t += dt; const { geo, rest, y, z } = goalNet, k = goalNet.t, p = geo.attributes.position, push = k >= 2.5 ? 0 : .95 * Math.min(1, k / .07) * Math.exp(-k * 2.6) * Math.cos(k * 7);
         for (let i = 0; i < p.count; i++) { const a = rest[i * 3 + 1], b = rest[i * 3 + 2], pin = Math.min(1, a / .5, (3.6 - a) / .5, (3 - Math.abs(b)) / .5); p.setX(i, rest[i * 3] + push * pin * Math.exp(-((a - y) ** 2 + (b - z) ** 2) / 1.6)); }
