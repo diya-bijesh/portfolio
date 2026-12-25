@@ -6,7 +6,7 @@
    look : hair is swept, spiky or tied (mirror combs it the other way). ball is 'hand' (held at the hip) or 'feet' (under his boot).
           smile, grin and wide (eyes) go from 0 to 1. skin tints the model, so white is the palest.
    goal : this section is the goal itself. Clicking it passes to the scorer (another section's id), who shoots. */
-const INTRO_NAME = ['AGATHIAN', 'BALASUBRAMANIAM']; /* the two lines the ball writes on the black screen */
+const INTRO_NAME = ['AGATHIAN', 'BALASUBRAMANIAN']; /* the two lines the ball writes on the black screen */
 
 const TODO = '<p>Coming soon.</p>';
 
