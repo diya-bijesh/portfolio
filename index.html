@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agathian Balasubramaniam</title>
+<meta name="claude:search" content="Portfolio website styled as a football video game. A ball flies in and paints the name on the grass, the camera rises to a top view of a pitch, and each player is a section such as work experience, projects, achievements and skills. Clicking a player passes the ball to them and swings the camera down to a close-up beside a dark see-through details panel.">
+<meta name="description" content="The portfolio of Agathian Balasubramaniam, played as a football match.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game" aria-hidden="true"></canvas>
+
+<header id="bug">
+  <h1>Agathian Balasubramaniam</h1>
+</header>
+
+<nav id="squad" aria-label="Sections"></nav>
+
+<p id="hint">Pick a player to pass them the ball</p>
+
+<section id="panel" aria-labelledby="panel-title" hidden>
+  <div id="panel-body">
+    <h2 id="panel-title" tabindex="-1"></h2>
+    <div id="panel-content"></div>
+  </div>
+  <div id="panel-actions">
+    <button id="back" type="button">Back to the pitch</button>
+    <button id="next" type="button"></button>
+  </div>
+</section>
+
+<button id="skip" type="button">Skip intro</button>
+<button id="replay" type="button" hidden>Replay intro</button>
+<p id="fallback" hidden>This page needs WebGL to draw the pitch. Turn on hardware acceleration in your browser settings, or open the page in another browser.</p>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/content.js"></script>
+<script src="js/stadium.js"></script>
+<script src="js/players.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
