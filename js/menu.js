@@ -1,76 +1,68 @@
-/* The game menus inside the details panel: blocks, then four tiles, then one tile opened up. */
+/* The game menus inside the details panel: company boxes first, then a stack of rows with one open at a time. */
 const Menu = (() => {
-  /* pixel icons, drawn as text: # is filled */
+  /* pixel icons for the skills, drawn as text: # is filled */
   const ART = {
-    doc: '.#######...|.#.....##..|.#.....###.|.#.......#.|.#.####..#.|.#.......#.|.#.#####.#.|.#.......#.|.#.#####.#.|.#.......#.|.#########.',
     gear: '....###....|.#..###..#.|.#########.|..#######..|####...####|###.....###|####...####|..#######..|.#########.|.#..###..#.|....###....',
     data: '..#######..|.#########.|.#########.|..#######..|.#.......#.|.#########.|..#######..|.#.......#.|.#########.|.#########.|..#######..',
-    person: '...#####...|..#######..|..#######..|..#######..|...#####...|...........|..#######..|.#########.|###########|###########|###########',
     plug: '..##...##..|..##...##..|..##...##..|.#########.|.#########.|.#########.|..#######..|...#####...|....###....|....###....|....###....',
     find: '..#####....|.##...##...|##.....##..|#.......#..|#.......#..|##.....##..|.##...###..|..#######..|.......###.|........###|.........##',
-    chat: '.#########.|###########|##.##.##.##|##.##.##.##|###########|###########|.#########.|..###......|..##.......|..#........|...........',
     chip: '..#..#..#..|..#..#..#..|###########|..#.....#..|..#.###.#..|###.###.###|..#.###.#..|..#.....#..|###########|..#..#..#..|..#..#..#..',
     rank: '....###....|....###....|....###....|....###....|###.###....|###.###....|###.###....|###.###.###|###.###.###|###.###.###|###.###.###',
-    case: '...#####...|...#...#...|###########|###########|###########|####...####|.....#.....|####...####|###########|###########|###########',
-    date: '..#.....#..|..#.....#..|###########|###########|#.........#|#.##.##.#.#|#.........#|#.##.##.#.#|#.........#|#.........#|###########',
-    alert: '.....#.....|....###....|....#.#....|...##.##...|...##.##...|..###.###..|..###.###..|.#########.|.####.####.|###########|...........',
-    bulb: '...#####...|..#######..|.#########.|.#########.|.#########.|..#######..|...#####...|...#####...|...........|...#####...|....###....',
-    tree: '....###....|....###....|....###....|.....#.....|.#########.|.#...#...#.|.#...#...#.|###.###.###|###.###.###|###.###.###|...........',
-    star: '.....#.....|....###....|....###....|###########|.#########.|..#######..|..#######..|.#########.|.####.####.|.##.....##.|...........',
     book: '.....#.....|####.#.####|#...###...#|#.##.#.##.#|#....#....#|#.##.#.##.#|#....#....#|#.##.#.##.#|#....#....#|#######.###|.....#.....',
     link: '.....#####.|....##...##|....#.....#|..###....##|.##.##.###.|##...###...|.###.##.##.|##....###..|#.....#....|##...##....|.#####.....'
   };
   const icon = k => { const r = ART[k].split('|'); let d = ''; r.forEach((l, y) => l.replace(/#+/g, (m, x) => { d += `M${x} ${y}h${m.length}v1h-${m.length}z`; })); return `<svg class="px" viewBox="0 0 11 11" aria-hidden="true" shape-rendering="crispEdges"><path d="${d}"/></svg>`; };
-  /* words appear one after another, like a line of dialogue */
-  const say = t => `<p class="say">${t.split(' ').map((w, i) => `<span style="--n:${i}">${w}</span>`).join(' ')}</p>`;
 
-  const PARTS = [['problem', 'Problem statement', 'alert', 'problem'], ['solution', 'Solution', 'bulb', 'solution'], ['stack', 'Tech stack', 'tree', 'tech stack'], ['skills', 'Skills learned', 'star', 'skills']];
-  const PAGE = {
-    problem: p => say(p.text) + `<h3>${p.label}</h3><ul class="loot">${p.list.map(([k, t]) => `<li>${icon(k)}${t}</li>`).join('')}</ul>`,
-    solution: p => say(p.text) + `<h3>${p.label}</h3><ol class="moves">${p.steps.map(([k, t, d]) => `<li>${icon(k)}<div><b>${t}</b><span>${d}</span></div></li>`).join('')}</ol>`,
-    stack: p => `<p class="key">${p.key.map(k => `<span>${k}</span>`).join('')}</p><div class="board"><i class="token"></i>${p.nodes.map(([k, t], i) => `<button type="button" class="node n${i + 1}" data-i="${i}">${icon(k)}<span>${t}</span></button>`).join('')}</div><p class="info" aria-live="polite"></p>`,
-    skills: p => `<div class="bag">${p.list.map(([k, t], i) => `<button type="button" class="node" data-i="${i}">${icon(k)}<span>${t}</span></button>`).join('')}</div><p class="info" aria-live="polite"></p>`
+  /* the emblem on a company box: a processor with a neural network firing inside it */
+  const NET = (() => {
+    const L = [[23, [27, 40, 53]], [40, [22, 34, 46, 58]], [57, [33, 47]]]; let wires = '', dots = '', pins = '', n = 0;
+    L.slice(0, 2).forEach(([x, ys], l) => ys.forEach(y => L[l + 1][1].forEach(z => { const d = `M${x} ${y}L${L[l + 1][0]} ${z}`; wires += `<path class="wire" d="${d}"/>`; if (n++ % 3 === 0) wires += `<path class="pulse" style="--d:${(l * .55 + (n % 4) * .3).toFixed(2)}s" pathLength="100" d="${d}"/>`; })));
+    L.forEach(([x, ys], l) => ys.forEach((y, k) => { dots += `<circle class="l${l}" cx="${x}" cy="${y}" r="4" style="--d:${(l * .55 + k * .3).toFixed(2)}s"/>`; }));
+    for (const p of [26, 40, 54]) pins += `M${p} 3V11M${p} 69V77M3 ${p}H11M69 ${p}H77`;
+    return `<svg class="net" viewBox="0 0 80 80" aria-hidden="true"><path class="pins" d="${pins}"/><path class="case" d="M18 11H62L69 18V62L62 69H18L11 62V18Z"/>${wires}${dots}</svg>`;
+  })();
+
+  const ROWS = [['problem', 'Problem statement'], ['solution', 'Solution'], ['stack', 'Tech stack'], ['skills', 'Skills learned']];
+  const BODY = {
+    problem: t => `<p>${t}</p>`, solution: t => `<p>${t}</p>`,
+    stack: lanes => `<div class="flow"><svg class="wires" aria-hidden="true"><defs>${['blue', 'green'].map(c => `<marker id="tip-${c}" viewBox="0 0 8 8" refX="7.500" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path class="${c}" d="M0 .5L8 4L0 7.500Z"/></marker>`).join('')}</defs><g></g></svg>${lanes.map(l => `<section class="lane ${l.tone}"><h4>${l.title}</h4><div class="grid">${l.nodes.map(n => `<div class="unit ${n.shape}" data-id="${n.id}"><b>${n.name}</b><span>${n.note}</span></div>`).join('')}</div></section>`).join('')}</div>`,
+    skills: list => `<div class="bag">${list.map(([k, t]) => `<button type="button" class="node">${icon(k)}<span>${t}</span></button>`).join('')}</div><p class="info" aria-live="polite"></p>`
   };
 
-  let ui = null, list = null, at = { job: -1, part: -1 }, home = '';
-  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let ui = null, list = null, job = -1, home = '';
 
-  function show(html, title, sub, from) {
-    ui.title.textContent = title; ui.body.innerHTML = (sub ? `<p class="sub">${sub}</p>` : '') + html; ui.scroll.scrollTop = 0;
-    ui.panel.classList.toggle('deep', at.job >= 0); ui.panel.classList.toggle('open', at.part >= 0);
-    if (from && !calm) { /* the tile you pressed grows into the page */
-      const a = from, b = ui.scroll.getBoundingClientRect(), px = v => Math.max(0, v) + 'px';
-      ui.scroll.animate([{ clipPath: `inset(${px(a.top - b.top)} ${px(b.right - a.right)} ${px(b.bottom - a.bottom)} ${px(a.left - b.left)})`, background: 'rgb(255 213 28 / .95)' }, { clipPath: 'inset(0)', background: 'rgb(255 213 28 / 0)' }], { duration: 420, easing: 'steps(9)' });
+  function show(html, title, sub) {
+    ui.title.textContent = title; ui.body.innerHTML = (sub ? `<p class="sub">${sub}</p>` : '') + html; ui.scroll.scrollTop = 0; ui.panel.classList.toggle('deep', job >= 0);
+    ui.back.textContent = job >= 0 ? 'Back to ' + home.toLowerCase() : 'Back to the pitch'; ui.next.hidden = job >= 0; if (job < 0) ui.reset();
+  }
+  function jobs(from) {
+    job = -1; show(`<div class="jobs">${list.map((j, i) => `<button type="button" class="job" data-job="${i}">${NET}<span class="who"><b>${j.name}</b><span>${j.role}</span><small>${j.when}</small></span></button>`).join('')}</div>`, home);
+    if (from >= 0) ui.body.querySelector(`[data-job="${from}"]`).focus({ preventScroll: true });
+  }
+  function open(i) {
+    job = i; const j = list[i];
+    show(`<div class="rows">${ROWS.map(([k, t], n) => `<section class="row"><h3><button type="button" id="row-${k}" aria-controls="body-${k}" data-row="${n}">${t}</button></h3><div class="fold"><div class="inner" id="body-${k}" role="region" aria-labelledby="row-${k}">${BODY[k](j[k])}${ROWS[n + 1] ? `<button type="button" class="on-next" data-row="${n + 1}" data-go="1">Next: ${ROWS[n + 1][1].toLowerCase()}</button>` : ''}</div></div></section>`).join('')}</div>`, j.name, `${j.role}, ${j.when}`);
+    const info = ui.body.querySelector('.info'), nodes = [...ui.body.querySelectorAll('.node')];
+    const pick = n => { nodes.forEach((b, k) => { b.classList.toggle('on', k === n); b.setAttribute('aria-pressed', k === n); }); info.innerHTML = `<b>${j.skills[n][1]}</b> ${j.skills[n][2]}`; };
+    nodes.forEach((b, n) => { b.onclick = b.onfocus = b.onpointerenter = () => pick(n); }); pick(0);
+    unfold(0); ui.body.querySelector('[data-row="0"]').focus({ preventScroll: true });
+  }
+  /* open one row and close the rest */
+  function unfold(n, move) {
+    const rows = [...ui.body.querySelectorAll('.row')];
+    rows.forEach((r, k) => { const is = k === n; r.classList.toggle('is', is); r.querySelector('h3 button').setAttribute('aria-expanded', is); r.querySelector('.inner').inert = !is; });
+    if (move) rows[n].querySelector('h3 button').focus({ preventScroll: true });
+    wire(); setTimeout(() => { if (list && rows[n].isConnected) { wire(); const s = ui.scroll.getBoundingClientRect(), r = rows[n].getBoundingClientRect(); if (r.bottom > s.bottom || r.top < s.top) ui.scroll.scrollTo({ top: ui.scroll.scrollTop + r.top - s.top - 8, behavior: 'smooth' }); } }, 340);
+  }
+  /* draw the connectors between the boxes, wherever the layout has put them */
+  function wire() {
+    const f = ui.body.querySelector('.flow'); if (!f || !f.offsetWidth) return; const o = f.getBoundingClientRect(), at = {}; let d = '';
+    f.querySelectorAll('.unit').forEach(u => { const r = u.getBoundingClientRect(); at[u.dataset.id] = { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top, x: (r.left + r.right) / 2 - o.left, y: (r.top + r.bottom) / 2 - o.top }; });
+    for (const lane of list[job].stack) for (const n of lane.nodes) for (const t of n.to) {
+      const a = at[n.id], b = at[t], flat = Math.abs(a.y - b.y) < 6;
+      d += `<path class="${lane.tone}" marker-end="url(#tip-${lane.tone})" d="${flat ? (a.x < b.x ? `M${a.r} ${a.y}H${b.l - 1}` : `M${a.l} ${a.y}H${b.r + 1}`) : `M${a.x} ${a.b}V${b.t - 1}`}"/>`;
     }
-    buttons();
-  }
-  function buttons() {
-    ui.back.textContent = at.part >= 0 ? 'Back to ' + list[at.job].name : at.job >= 0 ? 'Back to ' + home.toLowerCase() : 'Back to the pitch';
-    if (at.part >= 0) { const n = (at.part + 1) % PARTS.length; ui.next.textContent = 'Next: ' + PARTS[n][3]; ui.next.onclick = () => part(n, null); ui.next.hidden = false; }
-    else if (at.job >= 0) ui.next.hidden = true;
-    else { ui.next.hidden = false; ui.reset(); }
-  }
-  const focus = q => { const b = ui.body.querySelector(q); if (b) b.focus({ preventScroll: true }); };
-
-  function jobs(back) {
-    const was = at.job; at = { job: -1, part: -1 };
-    show(`<div class="jobs">${list.map((j, i) => `<button type="button" class="job" data-job="${i}">${icon(j.icon)}<span class="who"><b>${j.name}</b><span>${j.role}</span><small>${j.when}</small></span></button>`).join('')}</div>`, home);
-    if (back) focus(`[data-job="${was}"]`);
-  }
-  function job(i, from, back) {
-    const was = at.part; at = { job: i, part: -1 }; const j = list[i];
-    show(`<div class="tiles">${PARTS.map(([, t, k], n) => `<button type="button" class="tile" data-part="${n}">${icon(k)}<span>${t}</span></button>`).join('')}</div>`, j.name, `${j.role}, ${j.when}`, from);
-    focus(`[data-part="${back ? was : 0}"]`);
-  }
-  function part(n, from) {
-    at.part = n; const [key, title] = PARTS[n], data = list[at.job][key];
-    show(PAGE[key](data), title, '', from);
-    const items = data.nodes || (key === 'skills' && data.list);
-    if (items) {
-      const info = ui.body.querySelector('.info'), nodes = [...ui.body.querySelectorAll('.node')];
-      const pick = i => { nodes.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); }); info.innerHTML = `<b>${items[i][1]}</b> ${items[i][2]}`; };
-      nodes.forEach((b, i) => { b.onclick = b.onfocus = b.onpointerenter = () => pick(i); }); pick(0); if (from) nodes[0].focus({ preventScroll: true });
-    } else ui.title.focus({ preventScroll: true });
+    f.querySelector('.wires g').innerHTML = d;
   }
 
   /* arrow keys move between the blocks, as in any game menu */
@@ -85,12 +77,12 @@ const Menu = (() => {
 
   return {
     init(o) {
-      ui = o; addEventListener('keydown', arrows);
-      o.body.addEventListener('click', e => { const b = e.target.closest('[data-job],[data-part]'); if (!b) return; const r = b.getBoundingClientRect(); b.dataset.job ? job(+b.dataset.job, r) : part(+b.dataset.part, r); });
+      ui = o; addEventListener('keydown', arrows); addEventListener('resize', () => list && job >= 0 && wire());
+      o.body.addEventListener('click', e => { const b = e.target.closest('[data-job],[data-row]'); if (!b) return; b.dataset.job ? open(+b.dataset.job) : unfold(+b.dataset.row, b.dataset.go); });
     },
-    open(title, entries) { home = title; list = entries; at = { job: -1, part: -1 }; jobs(); },
-    close() { list = null; at = { job: -1, part: -1 }; ui.panel.classList.remove('deep', 'open'); ui.next.hidden = false; ui.back.textContent = 'Back to the pitch'; },
+    open(title, entries) { home = title; list = entries; jobs(); },
+    close() { list = null; job = -1; ui.panel.classList.remove('deep'); ui.next.hidden = false; ui.back.textContent = 'Back to the pitch'; },
     /* one step up; false when there is nowhere left to go but the pitch */
-    up() { if (!list || at.job < 0) return false; at.part >= 0 ? job(at.job, null, true) : jobs(true); return true; }
+    up() { if (!list || job < 0) return false; jobs(job); return true; }
   };
 })();
