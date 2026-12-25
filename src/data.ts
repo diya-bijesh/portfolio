@@ -6,10 +6,13 @@ export type Project = {
   nodes: NodeT[]; edges: [number, number][]; credits: [string, string][];
   /** Optional plain-language version, used instead of the numbered steps, the three problem columns and the node graph. */
   story?: string[]; pitch?: string; note?: string; features?: Feature[];
+  /** For projects that run in order: steps before the models, the models side by side, then the steps after. */
+  flow?: { before: Step[]; models: Step[]; after: Step[] };
   /** Names for the middle box and the input on the feature map. */
   map?: { hub: string; hubSub: string; icon: string; src: string; srcSub: string };
 };
 /** One thing the product does: short line for the map, longer line for the solution, and what is behind it. */
+export type Step = { icon?: string; code?: string; name: string; sub?: string; points: string[]; tech: string[] };
 export type Feature = { icon: string; name: string; tag: string; short: string; long: string; points: string[]; tech: string[] };
 
 const blankProblem = ["[Who does this affect?]", "[What goes wrong for them today?]", "[Why was it worth solving?]"];
@@ -78,7 +81,25 @@ export const PROJECTS: Project[] = [
     ],
     pitch: "A system that spots unusual behaviour at work, and explains why it raised the flag.",
     note: "A flag is a reason to look closer, not proof. We used CMU CERT, a public dataset of simulated employee activity.",
-    map: { hub: "Our system", hubSub: "Learns, flags, explains", icon: "laptop", src: "Activity logs", srcSub: "Logins, USB, web, email" },
+    flow: {
+      before: [
+        { icon: "data", name: "CMU CERT r4.2", sub: "The dataset", points: ["A public dataset of simulated employee activity.", "1,000 users and about 384,000 sessions.", "Has logins, USB use, web visits, emails and files.", "Only 0.43% of it is a threat, so rare cases count for more in training."], tech: ["CMU CERT r4.2"] },
+        { icon: "pulse", name: "Behaviour signals", sub: "18 signals", points: ["Cleans the raw activity and groups it into sessions.", "Turns each session into 18 signals about behaviour.", "For example: late logins, extra USB use, or a sudden jump in web visits."], tech: ["Python"] },
+        { icon: "filter", name: "Feature selection", sub: "Keeps what helps", points: ["Checks how closely each signal is linked to a threat.", "Checks how much it helps a model decide.", "Drops signals that say the same thing twice."], tech: ["Mutual Information", "Random Forest", "Pearson Correlation"] },
+      ],
+      models: [
+        { code: "LR", name: "Logistic Regression", points: ["Our simple starting point.", "Shows if the bigger models are really doing better.", "Easy to see how it makes a decision."], tech: ["Machine learning"] },
+        { code: "RF", name: "Random Forest", points: ["Asks many small decision trees and combines their answers.", "Works well with table-style data like ours.", "Less likely to be thrown off by one odd detail."], tech: ["Machine learning"] },
+        { code: "XG", name: "XGBoost", points: ["Builds trees one after another, each fixing the last one’s mistakes.", "Very strong on table-style data.", "Can give rare threats more importance."], tech: ["Machine learning"] },
+        { code: "ML", name: "MLP", points: ["A basic neural network.", "Finds links between signals that simpler models can miss.", "Lets us compare neural networks with tree models."], tech: ["Deep learning"] },
+        { code: "CN", name: "1D-CNN", points: ["Scans the data for small, local patterns.", "Learns which patterns matter by itself.", "Sees the data differently from an MLP."], tech: ["Deep learning"] },
+        { code: "LS", name: "LSTM", points: ["Made to remember what came before.", "Threats can build up slowly over time.", "Helps catch behaviour that changes bit by bit."], tech: ["Deep learning"] },
+      ],
+      after: [
+        { icon: "sliders", name: "Adaptive weighting", sub: "Six into one", points: ["Combines all six predictions into one score.", "Models that perform better get a bigger say.", "The final answer is normal or suspicious."], tech: ["Weighted ensemble"] },
+        { icon: "search", name: "Explainable AI", sub: "SHAP and LIME", points: ["SHAP shows which signals raised or lowered the risk.", "LIME explains why one particular case was flagged.", "So a person can check the reason before doing anything."], tech: ["SHAP", "LIME"] },
+      ],
+    },
     features: [
       { icon: "pulse", name: "Behaviour Tracking", tag: "Behaviour", short: "Turns daily activity into signals", long: "It turns everyday activity like logins, USB use and web visits into 18 signals.",
         points: ["Reads logins, USB use, web visits, emails and file activity.", "Groups everything into sessions, about 384,000 of them.", "Turns each session into 18 signals, like late logins or extra USB use."], tech: ["Python"] },

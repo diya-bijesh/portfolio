@@ -237,3 +237,24 @@ a{color:inherit;text-decoration:none}i,em{font-style:normal}
 
 .tr .du{white-space:nowrap}
 .mini .fhub b{white-space:normal;overflow:visible;line-height:1.15}
+
+/* ---------- the path graph */
+.fpath{flex:1;display:flex;align-items:center;min-height:0;margin:14px 0 4px}
+.fl-n{display:grid;justify-items:center;gap:8px;width:88px;flex:none;text-align:center;padding:8px 2px;border-radius:14px;transition:opacity .2s,background .2s}.fl-n .bead{width:56px;transition:scale .2s}.fl-n b{display:block;font-size:14px;line-height:1.2}.fl-n small{display:block;color:var(--sub);font-size:12.500px;line-height:1.25;margin-top:3px}
+button.fl-n:hover{background:#ffffff14}button.fl-n:hover .bead{scale:1.08}.fl-n.dim{opacity:.5}.fl-n.sel{background:#ffffff1a}.fl-n.sel .fl-t b{color:var(--green)}
+.fl-l{flex:1 1 16px;min-width:12px;height:2px;background:#d6d2c8;transition:background .2s}.fl-l.on{background:var(--green)}
+.fl-f{flex:2 1 40px;min-width:26px;align-self:stretch;height:auto;overflow:visible}.fl-f path{fill:none;stroke:#d6d2c8;stroke-width:2;vector-effect:non-scaling-stroke;transition:stroke .2s}.fl-f .v{display:none}.fl-f .on path{stroke:var(--green);stroke-width:3.500}.fl-f .dim path{opacity:.25}
+.fl-ms{align-self:stretch;flex:none;width:136px;display:grid;grid-auto-rows:minmax(0,1fr);align-items:center}.fl-m{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:5px 8px 5px 0;border-radius:32px}.fl-m .bead{width:42px;flex:none}.fl-m b{font-size:14px}
+.fl-n:not(.fl-m){position:relative;background:none!important}.fl-n:not(.fl-m) .fl-t{position:absolute;left:0;top:calc(100% + 2px);width:100%}.fl-n.sel:not(.fl-m) .bead{box-shadow:0 0 0 3px #2a2a2a,0 0 0 5px var(--green);border-radius:50%}
+.is-open.o-tech:has(.fpath){grid-template-rows:minmax(410px,auto) 176px}
+.mini-path{flex-direction:column;align-items:center;min-height:0}.mini-path .fl-n:not(.fl-m){width:44px;flex:none;position:relative;padding:0;background:none!important}.mini-path .fl-n:not(.fl-m) .bead{width:44px}.mini-path .fl-n:not(.fl-m) .fl-t{position:absolute;left:calc(100% + 12px);top:50%;translate:0 -50%;text-align:left;width:max-content}
+.mini-path .fl-l{flex:none;width:2px;height:20px;min-width:0}.mini-path .fl-f{flex:none;width:100%;height:46px}.mini-path .fl-f .h{display:none}.mini-path .fl-f .v{display:block}
+.mini-path .fl-ms{align-self:stretch;width:100%;height:auto;display:grid;grid-template:auto/repeat(6,minmax(0,1fr))}.mini-path .fl-m{justify-content:center;padding:2px;background:none!important}.mini-path .fl-m .bead{width:min(40px,100%)}.mini-path .fl-m .fl-t{display:none}
+.mini-path{pointer-events:none}.mini-path .fl-n:not(.fl-m),.mini-path .fl-n:not(.fl-m) .bead{width:32px}.mini-path .fl-l{height:9px}.mini-path .fl-f{height:28px;min-height:20px}.mini-path .fl-m .bead{width:min(30px,100%)}.mini-path .fl-n small{display:none}.mini-path .fl-n b{font-size:13px}.mini-path .fl-n:not(.fl-m) .fl-t{left:calc(100% + 8px)}
+@container (min-width:940px) and (max-width:1080px){.t-flow{grid-template-columns:minmax(0,1fr) 205px!important;gap:16px!important}.fpath:not(.mini-path) .fl-n:not(.fl-m){width:80px}.fpath:not(.mini-path) .fl-n b{font-size:13px}.fpath:not(.mini-path) .fl-ms{width:122px}.fpath:not(.mini-path) .fl-m .bead{width:36px}}
+@container (min-width:761px) and (max-width:939px){.t-flow{grid-template-columns:1fr!important}.t-flow .fpath{min-height:330px}.t-flow aside{border-left:0;border-top:1px solid #ffffff2e;padding:16px 0 0;min-height:190px}}
+@container (max-width:760px){
+.fpath:not(.mini-path){flex-direction:column;align-items:center;min-height:0}.fpath:not(.mini-path) .fl-n:not(.fl-m){width:44px;flex:none;position:relative;padding:0;background:none!important}.fpath:not(.mini-path) .fl-n:not(.fl-m) .bead{width:44px}.fpath:not(.mini-path) .fl-n:not(.fl-m) .fl-t{position:absolute;left:calc(100% + 12px);top:50%;translate:0 -50%;text-align:left;width:max-content}
+.fpath:not(.mini-path) .fl-l{flex:none;width:2px;height:20px;min-width:0}.fpath:not(.mini-path) .fl-f{flex:none;width:100%;height:46px}.fpath:not(.mini-path) .fl-f .h{display:none}.fpath:not(.mini-path) .fl-f .v{display:block}
+.fpath:not(.mini-path) .fl-ms{align-self:stretch;width:100%;height:auto;display:grid;grid-template:auto/repeat(6,minmax(0,1fr))}.fpath:not(.mini-path) .fl-m{justify-content:center;padding:2px;background:none!important}.fpath:not(.mini-path) .fl-m .bead{width:min(40px,100%)}.fpath:not(.mini-path) .fl-m .fl-t{display:none}
+}
