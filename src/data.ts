@@ -7,7 +7,7 @@ export type Project = {
   /** Optional plain-language version, used instead of the numbered steps, the three problem columns and the node graph. */
   story?: string[]; pitch?: string; note?: string; features?: Feature[];
   /** For projects that run in order: steps before the models, the models side by side, then the steps after. */
-  flow?: { before: Step[]; models: Step[]; after: Step[] };
+  flow?: { before: Step[]; models: Step[]; after: Step[]; why?: string };
   /** Names for the middle box and the input on the feature map. */
   map?: { hub: string; hubSub: string; icon: string; src: string; srcSub: string };
 };
@@ -15,7 +15,6 @@ export type Project = {
 export type Step = { icon?: string; code?: string; name: string; sub?: string; points: string[]; tech: string[] };
 export type Feature = { icon: string; name: string; tag: string; short: string; long: string; points: string[]; tech: string[] };
 
-const blankProblem = ["[Who does this affect?]", "[What goes wrong for them today?]", "[Why was it worth solving?]"];
 
 export const PROJECTS: Project[] = [
   {
@@ -53,22 +52,70 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "invoice", title: "AI Invoice Extraction Agent", sub: "Built at eBay", from: "ebay",
-    tech: ["Glean agent", "FastAPI", "LLM extraction", "Pydantic", "cXML", "SAP Ariba"],
-    line: "Agents, FastAPI, Pydantic", problem: blankProblem, hint: "Why did invoices need this?",
-    steps: [
-      ["Read", "The agent picks up an invoice."],
-      ["Extract", "A language model pulls out the fields."],
-      ["Validate", "A Python layer checks every field before it moves on."],
+    tech: ["Glean Enterprise AI", "LLM", "Python", "FastAPI", "PyMuPDF", "Pydantic", "cXML"],
+    line: "Glean, Python, Pydantic", problem: [], hint: "No two invoices look the same",
+    story: [
+      "Companies get invoices from lots of vendors, and no two look the same. The language changes, the layout changes, and even the words for the same thing change.",
+      "Tools that expect one fixed layout struggle with that, and typing it all in by hand is slow and easy to get wrong. So I built an agent that can read them and pull out what matters.",
     ],
-    links: [],
-    nodes: [
-      { code: "Gl", name: "Glean agent", x: 14, y: 24, does: "Starts the job and passes the invoice along.", sits: "The entry point." },
-      { code: "Fa", name: "FastAPI", x: 48, y: 24, does: "Receives the invoice and runs each step in order.", sits: "Between the agent and the model." },
-      { code: "AI", name: "LLM extraction", x: 83, y: 24, does: "Reads the invoice text and returns named fields.", sits: "After the API, before any checks." },
-      { code: "Pd", name: "Pydantic validation", x: 83, y: 72, does: "Checks each field against a strict schema and rejects what doesn’t fit.", sits: "The gate between extraction and output." },
-      { code: "cX", name: "cXML for SAP Ariba", x: 40, y: 72, does: "Packages the checked data in the format the purchasing system reads.", sits: "The final output." },
+    pitch: "An AI agent that reads an invoice, finds the important details, and checks them before passing them on.",
+    note: "The AI does the reading, and Python does the checking.",
+    flow: {
+      before: [],
+      models: [
+        { icon: "chat", name: "Different languages", points: ["Vendors don’t all write in the same language.", "The agent looks at what a word means, not just how it’s spelled."], tech: ["LLM"] },
+        { icon: "layout", name: "Different layouts", points: ["One invoice is a neat table, the next looks nothing like it.", "So the agent can’t rely on where things sit on the page."], tech: ["LLM"] },
+        { icon: "tag", name: "Different words", points: ["One says Invoice Number, another says Bill No.", "They mean the same thing, and the agent treats them that way."], tech: ["LLM"] },
+      ],
+      after: [
+        { icon: "robot", name: "Glean agent", sub: "Reads the invoice", points: ["The invoice PDF goes to the agent.", "It reads the document and starts the whole process."], tech: ["Glean Enterprise AI"] },
+        { icon: "link", name: "FastAPI", sub: "Connects it all", points: ["Connects the agent to the Python side.", "Takes the invoice in and sends the result back."], tech: ["Python", "FastAPI"] },
+        { icon: "search", name: "AI extraction", sub: "Finds the details", points: ["An LLM finds details like the invoice number, vendor, date and total.", "Works even when the wording or layout changes."], tech: ["LLM"] },
+        { icon: "tools", name: "Python checks", sub: "Catches mistakes", points: ["AI can miss things, so nothing is trusted right away.", "Checks for missing fields, wrong dates and bad amounts.", "Keeps track of where text came from in the PDF."], tech: ["Pydantic", "PyMuPDF"] },
+        { icon: "file", name: "Clean output", sub: "Ready to use", points: ["Turns the checked details into one standard format.", "Every invoice comes out in the same shape."], tech: ["Pydantic-XML", "cXML"] },
+      ],
+    },
+    features: [
+      { icon: "layout", name: "Handles messy invoices", tag: "Handles messy invoices", short: "Different layouts and languages", long: "It works with invoices in different languages and layouts, instead of expecting one fixed format.", points: [], tech: [] },
+      { icon: "search", name: "Finds what matters", tag: "Finds what matters", short: "Number, vendor, date and total", long: "An LLM picks out the important details, even when each vendor words them differently.", points: [], tech: [] },
+      { icon: "tools", name: "Checks the AI", tag: "Checks the AI", short: "Python looks for mistakes", long: "A Python layer checks every detail, so missing fields or wrong dates get caught.", points: [], tech: [] },
+      { icon: "file", name: "Clean output", tag: "Clean output", short: "Same format every time", long: "The checked details come out in one standard format that other systems can read.", points: [], tech: [] },
     ],
-    edges: [[0, 1], [1, 2], [2, 3], [3, 4]],
+    links: [], steps: [], nodes: [], edges: [],
+    credits: [["Diya Bijesh", "AI Engineering Intern"]],
+  },
+  {
+    id: "hub-page", title: "Hub Page Draft Agent", sub: "Built at eBay", from: "ebay",
+    tech: ["Glean Enterprise AI", "LLM", "Prompt engineering", "AI workflows", "HTML"],
+    line: "Glean, prompts, HTML", problem: [], hint: "The same page work, again and again",
+    story: [
+      "An eBay Hub Page brings together everything about one topic, like vintage cameras.",
+      "Making one by hand means reading a website, picking out what matters, writing the content and fitting it into the right HTML. Doing that again and again is slow, and the pages don’t always turn out the same. So I built an agent that does the first draft.",
+    ],
+    pitch: "An AI agent that takes a website link and turns it into a first draft of a Hub Page.",
+    note: "It only writes the first draft. A person still checks it before it’s used.",
+    flow: {
+      before: [
+        { icon: "link", name: "Website link", sub: "Where it starts", points: ["You give the agent a link to a website.", "That’s all it needs to get started."], tech: ["URL input"] },
+        { icon: "robot", name: "Glean agent", sub: "Runs the steps", points: ["Takes the link and runs the whole process.", "Built as a workflow, so every draft follows the same steps."], tech: ["Glean Enterprise AI"] },
+      ],
+      models: [
+        { icon: "search", name: "Content", points: ["Works out what the website is about.", "Picks the useful parts instead of copying everything."], tech: ["LLM"] },
+        { icon: "chat", name: "Prompts", points: ["My instructions tell the AI what to do and what to leave out.", "Clear prompts keep the drafts on topic."], tech: ["Prompt engineering"] },
+        { icon: "layout", name: "HTML template", points: ["A ready-made page layout that the AI fills in.", "Keeps every page looking the same."], tech: ["HTML"] },
+      ],
+      after: [
+        { icon: "file", name: "Page draft", sub: "Content in the layout", points: ["The content and the template come together as one page.", "The result is an HTML draft."], tech: ["HTML"] },
+        { icon: "user", name: "Human check", sub: "A person decides", points: ["Someone reads the draft and fixes what’s needed.", "Nothing gets published on its own."], tech: ["Review"] },
+      ],
+    },
+    features: [
+      { icon: "link", name: "Starts from a link", tag: "Starts from a link", short: "Just paste a website", long: "You give it a website link, and it takes care of the first draft.", points: [], tech: [] },
+      { icon: "search", name: "Picks what matters", tag: "Picks what matters", short: "Not a copy and paste", long: "It works out what the site is about and keeps only the useful parts.", points: [], tech: [] },
+      { icon: "layout", name: "Same layout every time", tag: "Same layout every time", short: "Fills in a ready template", long: "It fills in a ready-made HTML template, so the pages stay consistent.", points: [], tech: [] },
+      { icon: "user", name: "A person checks it", tag: "A person checks it", short: "It’s a draft, not the final page", long: "Someone reviews the draft before it’s used.", points: [], tech: [] },
+    ],
+    links: [], steps: [], nodes: [], edges: [],
     credits: [["Diya Bijesh", "AI Engineering Intern"]],
   },
   {
@@ -82,6 +129,7 @@ export const PROJECTS: Project[] = [
     pitch: "A system that spots unusual behaviour at work, and explains why it raised the flag.",
     note: "A flag is a reason to look closer, not proof. We used CMU CERT, a public dataset of simulated employee activity.",
     flow: {
+      why: "Why we used it",
       before: [
         { icon: "data", name: "CMU CERT r4.2", sub: "The dataset", points: ["A public dataset of simulated employee activity.", "1,000 users and about 384,000 sessions.", "Has logins, USB use, web visits, emails and files.", "Only 0.43% of it is a threat, so rare cases count for more in training."], tech: ["CMU CERT r4.2"] },
         { icon: "pulse", name: "Behaviour signals", sub: "18 signals", points: ["Cleans the raw activity and groups it into sessions.", "Turns each session into 18 signals about behaviour.", "For example: late logins, extra USB use, or a sudden jump in web visits."], tech: ["Python"] },
@@ -136,6 +184,7 @@ export const LIBRARY: LibItem[] = [
   { id: "ebay", title: "eBay", sub: "In Work Experience", kind: "Albums", inside: "experience" },
   { id: "upsmart", title: "UpSmart Solutions", sub: "In Work Experience", kind: "Albums", inside: "experience" },
   { id: "invoice", title: "AI Invoice Extraction Agent", sub: "In Work Experience, eBay", kind: "Albums", inside: "experience" },
+  { id: "hub-page", title: "Hub Page Draft Agent", sub: "In Work Experience, eBay", kind: "Albums", inside: "experience" },
 ];
 export const albumOf = (id: string) => LIBRARY.find((l) => l.id === id)?.inside ?? id;
 

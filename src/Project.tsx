@@ -67,10 +67,10 @@ function FlowMap({ flow: { before, models, after }, sel, pick }: { flow: NonNull
     const at = ((i + 0.5) / m) * 100, c = sel === null ? "" : sel === b + i || sel === end ? "on" : "dim";
     return <g key={x.name} className={c}><path className="h" d={out ? `M0 50C55 50 45 ${at} 100 ${at}` : `M0 ${at}C55 ${at} 45 50 100 50`} /><path className="v" d={out ? `M50 0C50 55 ${at} 45 ${at} 100` : `M${at} 0C${at} 55 50 45 50 100`} /></g>;
   })}</svg>;
-  return <div className={`fpath ${pick ? "" : "mini-path"}`}>
+  return <div className={`fpath ${pick ? "" : "mini-path"} ${m < 5 ? "few" : ""}`}>
     {before.flatMap((s, i) => [i > 0 && line(`b${i}`, sel === i || sel === i - 1), node(s, i)])}
-    {fan(true, b - 1)}
-    <div className="fl-ms">{models.map((s, i) => node(s, b + i, true))}</div>
+    {b > 0 && fan(true, b - 1)}
+    <div className="fl-ms" style={{ "--n": m } as React.CSSProperties}>{models.map((s, i) => node(s, b + i, true))}</div>
     {fan(false, b + m)}
     {after.flatMap((s, i) => [i > 0 && line(`a${i}`, sel === b + m + i || sel === b + m + i - 1), node(s, b + m + i)])}
   </div>;
@@ -96,7 +96,7 @@ export default function ProjectPage({ p, open, setOpen, ...c }: Ctx & { p: Proje
   const f = p.features ? (p as Project & { features: Feature[] }) : null;
   const all = p.flow ? [...p.flow.before, ...p.flow.models, ...p.flow.after] : [];
   const step = sel === null ? undefined : all[sel];
-  const isModel = !!p.flow && sel !== null && p.flow.models.includes(all[sel]);
+  const isModel = !!p.flow?.why && sel !== null && p.flow!.models.includes(all[sel]);
   const list = (k: "short" | "long") => <ul className="feats">{p.features!.map((x, i) => <li key={x.name}><IconBead n={x.icon} tone={i} /><div><b>{x.name}</b><p>{x[k]}</p></div></li>)}</ul>;
 
   return <div className="page proj">
@@ -109,7 +109,7 @@ export default function ProjectPage({ p, open, setOpen, ...c }: Ctx & { p: Proje
     <div className={`bento ${open ? `is-open o-${open}` : ""}`}>
       {open !== "problem" && panel("problem", "Problem statement", p.hint)}
       {open !== "solution" && panel("solution", "Our solution", p.pitch ?? "Our approach, step by step", !open && (f ? list("short") : steps))}
-      {open !== "tech" && panel("tech", "How it works", p.flow ? "From the data to the final answer" : f ? "Tap to see what’s behind each part" : "Follow the threads", !open && (p.flow ? <FlowMap flow={p.flow} sel={null} /> : f ? <FeatureMap p={f} sel={null} /> : <Graph p={p} sel={null} />))}
+      {open !== "tech" && panel("tech", "How it works", p.flow ? (p.flow.why ? "From the data to the final answer" : "Tap to follow the steps") : f ? "Tap to see what’s behind each part" : "Follow the threads", !open && (p.flow ? <FlowMap flow={p.flow} sel={null} /> : f ? <FeatureMap p={f} sel={null} /> : <Graph p={p} sel={null} />))}
       <figure className="pic"><Cover id={p.id} /></figure>
       <section className="used"><h2>Relevant tech used</h2><div className="tags">{p.tech.map((t) => <i key={t}><Txt>{t}</Txt></i>)}</div>
         {p.links.length > 0 && <button className="pill" onClick={() => setOpen(open === "research" ? null : "research")}>{open === "research" ? "Close research" : "Research and links"}</button>}</section>
@@ -120,8 +120,8 @@ export default function ProjectPage({ p, open, setOpen, ...c }: Ctx & { p: Proje
         {open === "solution" && <><h2>Our solution</h2>{f ? <><p className="pitch">{p.pitch}</p>{list("long")}</> : steps}</>}
         {open === "research" && <><h2>Research and links</h2><ul className="rl">{p.links.map(([a, b]) => <li key={a}><Icon n="link" /><span><b><Txt>{a}</Txt></b><small><Txt>{b}</Txt></small></span></li>)}</ul></>}
         {open === "tech" && p.flow && <><h2>How it works</h2><div className="tech t-flow"><FlowMap flow={p.flow} sel={sel} pick={pickFeature} />
-          <aside ref={info} aria-live="polite">{step ? <><h3 className="g">{step.name}</h3>{isModel && <h4>Why we used it</h4>}<ul className="pts">{step.points.map((x) => <li key={x}>{x}</li>)}</ul><h4>{isModel ? "Type" : "Tech behind it"}</h4><div className="tags">{step.tech.map((t) => <i key={t}>{t}</i>)}</div></>
-            : <><h3>Tap a bead</h3><p>Follow the path from the data to the final answer.</p>{p.note && <p>{p.note}</p>}</>}</aside></div></>}
+          <aside ref={info} aria-live="polite">{step ? <><h3 className="g">{step.name}</h3>{isModel && <h4>{p.flow.why}</h4>}<ul className="pts">{step.points.map((x) => <li key={x}>{x}</li>)}</ul><h4>{isModel ? "Type" : "Tech behind it"}</h4><div className="tags">{step.tech.map((t) => <i key={t}>{t}</i>)}</div></>
+            : <><h3>Tap a bead</h3><p>Follow the path from start to finish.</p>{p.note && <p>{p.note}</p>}</>}</aside></div></>}
         {open === "tech" && f && !p.flow && <><h2>How it works</h2><div className="tech"><FeatureMap p={f} sel={sel} pick={pickFeature} />
           <aside ref={info} aria-live="polite">{sel !== null ? <><h3 className="g">{f.features[sel].name}</h3><ul className="pts">{f.features[sel].points.map((x) => <li key={x}>{x}</li>)}</ul><h4>Tech behind it</h4><div className="tags">{f.features[sel].tech.map((t) => <i key={t}>{t}</i>)}</div></>
             : <><h3>Tap a bead</h3><p>Each one is something {p.title} does.</p>{p.note && <p>{p.note}</p>}</>}</aside></div></>}

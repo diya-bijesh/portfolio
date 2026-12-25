@@ -27,7 +27,7 @@ export default function App() {
   const [route, setRoute] = useState(readHash);
   const [phase, setPhase] = useState<"intro" | "leaving" | "app">(readHash() ? "app" : "intro");
   const seen = useRef(false);
-  const [liked, setLiked] = useState(() => load("diya-liked", ["shiftmate"]));
+  const [liked, setLiked] = useState(() => load("diya-liked-2", ["shiftmate", "invoice"]));
   const [recent, setRecent] = useState(() => load("diya-albums", ["projects", "experience", "skills"]));
   const [filter, setFilter] = useState<string | null>(null);
   const [slim, setSlim] = useState(false);
@@ -83,7 +83,7 @@ export default function App() {
     const pid = project(id) ? id : id === "ebay" || id === "experience" ? "invoice" : id === "insider" ? "insider-threat" : id === "liked" ? liked[0] ?? "shiftmate" : "shiftmate";
     if (route === pid) seek((at + 1) % (parts.length + 1)); else show(pid, "problem");
   };
-  const like = (id: string) => setLiked((l) => { const n = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; save("diya-liked", n); return n; });
+  const like = (id: string) => setLiked((l) => { const n = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; save("diya-liked-2", n); return n; });
   const ctx: Ctx = { go, play, isPlaying: () => false, liked, like, recent };
 
   const next = PROJECTS[(PROJECTS.findIndex((p) => p.id === now) + 1) % PROJECTS.length];

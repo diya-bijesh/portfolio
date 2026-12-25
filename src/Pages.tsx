@@ -72,7 +72,7 @@ export function Experience(c: Ctx) {
   return <div className="page"><Head id="experience" kind="Album" title="Work Experience"><By {...c} /> • 2 internships</Head>
     <div className="body">
       <h2 className="h">Featured</h2>
-      <div className="feat"><button className="hit" onClick={() => c.go("ebay")} aria-label="Open eBay" /><Cover id="ebay" /><div><h3>AI Engineering Intern</h3><p className="when">eBay • May to June 2026</p><p>Built an agent that reads invoices, and the validation layer that checks its work.</p><div className="tags"><i>Agents</i><i>FastAPI</i><i>Pydantic</i></div></div><PlayBtn id="ebay" big {...c} /></div>
+      <div className="feat"><button className="hit" onClick={() => c.go("ebay")} aria-label="Open eBay" /><Cover id="ebay" /><div><h3>AI Engineering Intern</h3><p className="when">eBay • May to June 2026</p><p>Built two AI agents: one reads invoices, and one drafts eBay Hub Pages.</p><div className="tags"><i>Glean Enterprise AI</i><i>Python</i><i>Pydantic</i></div></div><PlayBtn id="ebay" big {...c} /></div>
       <h2 className="h">Also on this album</h2>
       <button className="exp" onClick={() => c.go("upsmart")}><Cover id="upsmart" /><span><b>UpSmart Solutions</b><small>Full Stack Developer Intern</small></span><em>2025</em><Icon n="right" /></button>
     </div></div>;
@@ -81,11 +81,9 @@ export function Experience(c: Ctx) {
 export function Company({ id, ...c }: Ctx & { id: string }) {
   if (id === "ebay") return <div className="page"><Head id="ebay" kind="AI Engineering Intern" title="eBay"><By {...c} /> • May to June 2026</Head>
     <div className="body"><div className="act"><PlayBtn id="invoice" big {...c} /></div>
-      <div className="two"><div><p className="lead">I built an AI agent that reads invoices, pulls out the fields and checks them before they move on.</p><p><Txt>[One line on your team and what you learned]</Txt></p></div>
-        <div><h2 className="h">How the work flows</h2><ol className="flow">{["Glean agent", "FastAPI", "LLM extraction", "Pydantic checks", "cXML for SAP Ariba"].map((s) => <li key={s}>{s}</li>)}</ol></div></div>
-      <h2 className="h">Featured work</h2>
-      <div className="works"><div className="work"><button className="hit" onClick={() => c.go("invoice")} aria-label="Open AI Invoice Extraction Agent" /><Cover id="invoice" /><div><h3>AI Invoice Extraction Agent</h3><p>Turns invoices into structured data a purchasing system can use.</p></div></div>
-        <div className="work part"><button className="hit" onClick={() => c.go("invoice")} aria-label="Open Python Validation Layer" /><div><small>Inside this project</small><h3>Python Validation Layer</h3><p>Checks every extracted field against a strict schema, so bad data stops here.</p><div className="tags"><i>Python</i><i>Pydantic</i></div></div></div></div>
+      <div className="two"><p className="lead">At eBay, I learned to build AI agents with Glean Enterprise AI and Python. I built two: one that reads invoices and checks the details, and one that turns a website link into a draft Hub Page.</p>
+        <div><h2 className="h">What I learned</h2><div className="tags">{["Glean Enterprise AI", "AI agents", "Prompt engineering", "LLMs", "Python", "FastAPI", "Pydantic", "PyMuPDF", "cXML", "HTML"].map((x) => <i key={x}>{x}</i>)}</div></div></div>
+      <Tracks {...c} ids={["invoice", "hub-page"]} />
     </div></div>;
   return <div className="page"><Head id="upsmart" kind="Full Stack Developer Intern" title="UpSmart"><By {...c} /> • 2025</Head>
     <div className="body"><div className="two"><div><p className="lead"><Txt>[Two sentences: what UpSmart does and what you were responsible for]</Txt></p></div><div><h2 className="h">Tech I used</h2><div className="tags">{["[Frontend]", "[Backend]", "[Database]"].map((x) => <i key={x}><Txt>{x}</Txt></i>)}</div></div></div>
