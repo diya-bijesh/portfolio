@@ -31,28 +31,52 @@ const TECH = {
 /* Each entry is one box, and opens into four rows.
    art   : net, flood, shield, brain or ball
    stack : the diagram. Lanes of boxes, three to a row; null leaves a gap.
-           shape is doc, box, store or end. "to" names the boxes each one feeds, in the same row or column. */
+           shape is doc, box, store or end. "to" names the boxes each one feeds, in the same row or column.
+           about (optional): what the box does. It makes the box clickable.
+   where : (optional) for each name in tech, where this project uses it. */
 const WORK = [
   {
     name: 'RITES Ltd', role: 'Chatbot Developer Intern', when: 'May 2026 to June 2026', art: 'net',
     problem: 'Vacancies, eligibility rules and selection schedules were spread across recruitment PDFs. Finding one answer meant searching them by hand.',
     solution: 'A chatbot that answers recruitment questions straight from those PDFs. It finds the right passages with semantic search and reranking, then a local Ollama model replies.',
     stack: [
-      { title: 'Preparing documents', tone: 'blue', nodes: [
-        { id: 'pdf', shape: 'doc', name: 'Recruitment PDFs', note: 'Source files', to: ['pipe'] },
-        { id: 'pipe', shape: 'box', name: 'Processing pipeline', note: 'Automated', to: ['store'] },
-        { id: 'store', shape: 'store', name: 'pgvector', note: 'Vector store', to: ['search'] }
+      { title: 'Preparing the documents', tone: 'blue', nodes: [
+        { id: 'scrape', shape: 'box', name: 'Web scraper', note: 'RITES Career page', to: ['read'], about: 'Opens the RITES Career page in a headless browser with Playwright, reads the vacancy table and downloads each advertisement PDF. Selection schedules and results are collected too.' },
+        { id: 'read', shape: 'box', name: 'Text extraction', note: 'PDF text and OCR', to: ['chunk'], about: 'Pulls the text out of each PDF with pdfplumber, and falls back to PyMuPDF if that fails. Scanned PDFs with no text go through EasyOCR, which keeps table columns apart.' },
+        { id: 'chunk', shape: 'box', name: 'Chunks, embeddings', note: 'Split, then encoded', to: ['store'], about: 'Splits each PDF by headings, tables and bullet lists. Every piece is tagged with its vacancy number, section and page, then turned into a 768-number vector by a BGE model.' },
+        { id: 'watch', shape: 'box', name: 'Daily monitor', note: 'Runs at 8 am', to: ['scrape'], about: 'A scheduled task runs the scraper every morning and compares the site with the last run, so new vacancies, schedules and results are spotted.' },
+        null,
+        { id: 'store', shape: 'store', name: 'PostgreSQL', note: 'With pgvector', to: ['filter'], about: 'Holds the vacancy records, schedules, results and every text chunk with its vector, so normal queries and vector search run in the same database.' }
       ] },
-      { title: 'Answering questions, with LangChain', tone: 'green', nodes: [
-        { id: 'ask', shape: 'end', name: 'Question', note: 'From the user', to: ['api'] },
-        { id: 'api', shape: 'box', name: 'FastAPI', note: 'Backend API', to: ['search'] },
-        { id: 'search', shape: 'box', name: 'Semantic search', note: 'Dense retrieval', to: ['rank'] },
-        { id: 'reply', shape: 'end', name: 'Answer', note: 'To the user', to: [] },
-        { id: 'llm', shape: 'box', name: 'Ollama', note: 'Local LLM', to: ['reply'] },
-        { id: 'rank', shape: 'box', name: 'Reranking', note: 'Best match first', to: ['llm'] }
+      { title: 'Answering a question', tone: 'green', nodes: [
+        { id: 'ask', shape: 'end', name: 'Question', note: 'From the user', to: ['api'], about: 'A question in plain English, such as the qualification needed for a post or how to apply for it.' },
+        { id: 'api', shape: 'box', name: 'FastAPI', note: 'Backend API', to: ['filter'], about: 'The backend of the chatbot. It takes the question in and sends the finished answer back.' },
+        { id: 'filter', shape: 'box', name: 'Vacancy filter', note: 'Finds the right post', to: ['search'], about: 'Looks for a vacancy number or post name in the question and keeps only the chunks for that vacancy, so details from two different posts are not mixed up.' },
+        { id: 'llm', shape: 'box', name: 'Ollama', note: 'Local LLM', to: ['check'], about: 'Runs a Qwen 2.5 model locally. It is told to answer only from the retrieved chunks, for one vacancy at a time.' },
+        { id: 'rank', shape: 'box', name: 'Reranking', note: 'Best match first', to: ['llm'], about: 'A BGE cross-encoder reads the question together with each result and scores the match. Sections on salary, eligibility or how to apply get a boost when the question is about them.' },
+        { id: 'search', shape: 'box', name: 'Hybrid search', note: 'Meaning and keywords', to: ['rank'], about: 'Runs two searches: pgvector finds the 20 closest chunks by meaning, and BM25 finds the top 20 by keyword. Both sets are merged for reranking.' },
+        { id: 'check', shape: 'box', name: 'Fact check', note: 'Compares with source', to: ['reply'], about: 'Checks the dates, amounts and deadlines in the draft against the retrieved text. If too few match, the bot says it could not find the information instead of guessing.' },
+        { id: 'reply', shape: 'end', name: 'Answer', note: 'With source PDF', to: [], about: 'A formatted reply with the vacancy number and a link to the source PDF, so the user can verify it.' },
+        null
       ] }
     ],
-    tech: ['Python', 'FastAPI', 'LangChain', 'RAG', 'Hybrid retrieval', 'Semantic search', 'Embeddings', 'Reranking', 'PostgreSQL', 'pgvector', 'Ollama', 'Document processing']
+    tech: ['Python', 'FastAPI', 'LangChain', 'RAG', 'Hybrid retrieval', 'Semantic search', 'BM25', 'Embeddings', 'Reranking', 'PostgreSQL', 'pgvector', 'SQL', 'Ollama', 'Document processing'],
+    where: {
+      'Python': 'The whole system: the scrapers, PDF processing, retrieval and the chatbot agent.',
+      'FastAPI': 'The backend that receives questions and returns the answers.',
+      'LangChain': 'Connects the parts. The custom retriever, the Ollama chat model and the embedding model all plug in through it.',
+      'RAG': 'The core of the chatbot. It retrieves the matching parts of the recruitment PDFs first, and the model answers only from those.',
+      'Hybrid retrieval': 'Merges the vector search and keyword search results before reranking, so exact vacancy numbers and loosely worded questions both work.',
+      'Semantic search': 'Finds the 20 chunks closest in meaning to the question, even when the PDF uses different words.',
+      'BM25': 'The keyword half of the search. It finds the 20 chunks that best match the exact words in the question.',
+      'Embeddings': 'The BGE base model turns every PDF chunk, and every question, into a vector of 768 numbers.',
+      'Reranking': 'The BGE reranker rescores the merged results. Usually the best 3 chunks go to the model, and up to 18 for questions on how to apply.',
+      'PostgreSQL': 'Stores vacancies, selection schedules, results, text chunks and a log of each scrape.',
+      'pgvector': 'Stores the chunk vectors inside PostgreSQL and compares them with the question by cosine distance.',
+      'SQL': 'The query that ranks chunks by vector similarity, limited to the vacancy being asked about.',
+      'Ollama': 'Runs the Qwen 2.5 model that writes the answers, on a local machine instead of a paid API.',
+      'Document processing': 'Downloads the PDFs, extracts text and tables, runs OCR on scans, and pulls out fields such as qualification, salary and dates.'
+    }
   }
 ];
 
@@ -63,20 +87,26 @@ const PROJECTS = [
     solution: 'A system that simulates the flood and recommends safe, feasible evacuations. A human operator can approve or override each one, and every decision can be audited.',
     stack: [
       { title: 'Modelling the flood', tone: 'blue', nodes: [
-        { id: 'osm', shape: 'store', name: 'OpenStreetMap', note: 'Road data', to: ['route'] },
-        { id: 'route', shape: 'box', name: 'Safe routing', note: 'Avoids hazards', to: ['plan'] },
-        { id: 'sim', shape: 'box', name: 'Flood simulator', note: 'People, shelters, roads', to: ['route'] }
+        { id: 'osm', shape: 'store', name: 'OpenStreetMap', note: 'Road data', to: ['route'], about: 'Supplies the real road network that evacuation routes are planned on.' },
+        { id: 'route', shape: 'box', name: 'Safe routing', note: 'Avoids hazards', to: ['plan'], about: 'Finds routes over the road network while taking flood hazards and closed roads into account. The travel cost of each route goes to the planner.' },
+        { id: 'sim', shape: 'box', name: 'Flood simulator', note: 'People, shelters, roads', to: ['route'], about: 'Models how the situation changes over time: how the flood spreads, how people move, how full the shelters are and which roads close.' }
       ] },
       { title: 'Deciding what to do', tone: 'green', nodes: [
-        { id: 'rules', shape: 'box', name: 'Safety rules', note: 'Fixed limits', to: ['plan'] },
-        { id: 'plan', shape: 'box', name: 'Risk-Greedy planner', note: 'Picks dispatches', to: ['human'] },
+        { id: 'rules', shape: 'box', name: 'Safety rules', note: 'Fixed limits', to: ['plan'], about: 'Deterministic constraints that every plan has to satisfy, so an unsafe or impossible dispatch is not recommended.' },
+        { id: 'plan', shape: 'box', name: 'Risk-Greedy planner', note: 'Picks dispatches', to: ['human'], about: 'Recommends which dispatches to make by weighing hazard level, travel cost, urgency and the shelter space that is left.' },
         null,
-        { id: 'rag', shape: 'box', name: 'RAG guidance', note: 'Disaster advice', to: ['human'] },
-        { id: 'human', shape: 'end', name: 'Operator', note: 'Approve or override', to: ['log'] },
-        { id: 'log', shape: 'store', name: 'Decision log', note: 'Can be audited', to: [] }
+        { id: 'rag', shape: 'box', name: 'RAG guidance', note: 'Disaster advice', to: ['human'], about: 'Retrieves relevant disaster guidance and shows it to the operator next to the recommendation.' },
+        { id: 'human', shape: 'end', name: 'Operator', note: 'Approve or override', to: ['log'], about: 'A person stays in charge. The operator reviews each recommendation, then approves it or overrides it.' },
+        { id: 'log', shape: 'store', name: 'Decision log', note: 'Can be audited', to: [], about: 'Keeps a record of the decisions, so they can be reviewed later.' }
       ] }
     ],
-    tech: ['Python', 'RAG', 'MaskablePPO', 'OpenStreetMap']
+    tech: ['Python', 'RAG', 'MaskablePPO', 'OpenStreetMap'],
+    where: {
+      'Python': 'The language the simulator, the planner and the routing are built in.',
+      'RAG': 'Powers the disaster guidance shown to the operator alongside each recommendation.',
+      'MaskablePPO': 'Reinforcement learning for evacuation decisions. Masking rules out actions that are not possible at that moment.',
+      'OpenStreetMap': 'Provides the road map behind the hazard-aware routing.'
+    }
   },
   {
     name: 'AI Agent Firewall', role: 'Security platform for AI agents', art: 'shield',
@@ -120,18 +150,35 @@ const PROJECTS = [
     solution: 'A full-stack club system with role-based logins. A built-in AI assistant answers everyday questions about player statistics and injury histories.',
     stack: [
       { title: 'Club system', tone: 'blue', nodes: [
-        { id: 'user', shape: 'end', name: 'User', note: 'Logs in', to: ['jwt'] },
-        { id: 'jwt', shape: 'box', name: 'JWT login', note: 'Role-based access', to: ['node'] },
-        { id: 'node', shape: 'box', name: 'Node.js, Express', note: 'Backend', to: ['mongo'] }
+        { id: 'jwt', shape: 'box', name: 'JWT login', note: 'Signs users in', to: ['role'], about: 'Checks the password against its bcrypt hash, then issues two signed tokens: a short-lived access token and a refresh token that lasts a day.' },
+        { id: 'role', shape: 'box', name: 'Role check', note: 'Who can do what', to: ['api'], about: 'Middleware that verifies the token on every player request and reads the role inside it. Coaches and managers can add players, and only managers can delete them.' },
+        { id: 'api', shape: 'box', name: 'Player API', note: 'Node.js, Express', to: ['mongo'], about: 'REST endpoints to view, add, update and delete players by jersey number. Passwords are hashed before they are saved.' },
+        null,
+        { id: 'embed', shape: 'box', name: 'Player summaries', note: 'Made searchable', to: ['mongo'], about: 'A script writes a one-line summary of each player (name, age, position, nationality, jersey number), turns it into a vector with Cohere and saves both on the player record.' },
+        { id: 'mongo', shape: 'store', name: 'MongoDB', note: 'Club records', to: ['find'], about: 'Stores players, their details and their injuries in separate collections. The summary vectors sit on the player records.' }
       ] },
       { title: 'AI assistant', tone: 'green', nodes: [
-        { id: 'bot', shape: 'box', name: 'LangChain, Cohere', note: 'Writes the reply', to: ['out'] },
-        { id: 'vec', shape: 'box', name: 'Vector search', note: 'Stats and injuries', to: ['bot'] },
-        { id: 'mongo', shape: 'store', name: 'MongoDB', note: 'Club records', to: ['vec'] },
-        { id: 'out', shape: 'end', name: 'Answer', note: 'To the user', to: [] }, null, null
+        { id: 'ask', shape: 'end', name: 'Question', note: 'In plain English', to: ['agent'], about: 'A normal question about the club, such as a player\'s position or injury history.' },
+        { id: 'agent', shape: 'box', name: 'LangGraph agent', note: 'Decides the next step', to: ['find'], about: 'Runs the conversation as a loop. It asks the model what to do, and calls the player lookup tool whenever club data is needed.' },
+        { id: 'find', shape: 'box', name: 'Player lookup', note: 'Vector search', to: ['join'], about: 'Turns the question into a vector and uses MongoDB Atlas Vector Search to find the closest players, 10 by default.' },
+        { id: 'out', shape: 'end', name: 'Answer', note: 'To the user', to: [], about: 'A short, direct reply in plain language.' },
+        { id: 'llm', shape: 'box', name: 'Cohere model', note: 'Writes the reply', to: ['out'], about: 'Cohere\'s Command R+ reads the question and the looked-up records, then writes the answer. The temperature is 0 to keep replies consistent.' },
+        { id: 'join', shape: 'box', name: 'Details, injuries', note: 'Added to each player', to: ['llm'], about: 'Adds each matching player\'s details and injury records to the search result, so the model sees the full picture.' }
       ] }
     ],
-    tech: ['Node.js', 'Express', 'MongoDB', 'JWT', 'LangChain', 'Cohere', 'Semantic search']
+    tech: ['Node.js', 'Express', 'REST APIs', 'MongoDB', 'JWT', 'LangChain', 'LangGraph', 'Cohere', 'Embeddings', 'Semantic search'],
+    where: {
+      'Node.js': 'Runs the whole backend: the server, the embedding script and the AI agent.',
+      'Express': 'Handles the routes for registering, logging in and managing players, with the token check placed in front of the player routes.',
+      'REST APIs': 'Player records are read, added, updated and deleted through GET, POST, PUT and DELETE requests.',
+      'MongoDB': 'Stores players, details and injuries. Its Atlas Vector Search also powers the assistant\'s player lookup.',
+      'JWT': 'Carries the username and role after login, so each request can be checked without logging in again.',
+      'LangChain': 'Connects the Cohere models and MongoDB vector search, and defines the player lookup tool the agent can call.',
+      'LangGraph': 'Controls the agent\'s loop between the model and the lookup tool until it has an answer.',
+      'Cohere': 'Used twice: Command R+ writes the replies, and an Embed v3 model creates the vectors.',
+      'Embeddings': 'Each player\'s summary is stored as a vector, and each question is turned into one to compare against them.',
+      'Semantic search': 'Finds players that match the meaning of a question, not only an exact name.'
+    }
   }
 ];
 

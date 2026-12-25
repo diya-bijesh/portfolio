@@ -46,9 +46,10 @@ const Menu = (() => {
 
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const ROWS = [['problem', 'Problem statement'], ['solution', 'Solution'], ['stack', 'Architecture'], ['tech', 'Tech stack used']];
+  const told = lanes => lanes.some(l => l.nodes.some(n => n && n.about));
   const BODY = {
     problem: t => `<p>${t}</p>`, solution: t => `<p>${t}</p>`,
-    stack: lanes => `<div class="flow"><svg class="wires" aria-hidden="true"><defs>${['blue', 'green'].map(c => `<marker id="tip-${c}" viewBox="0 0 8 8" refX="7.500" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path class="${c}" d="M0 .5L8 4L0 7.500Z"/></marker>`).join('')}</defs><g></g></svg>${lanes.map(l => `<section class="lane ${l.tone}"><h4>${l.title}</h4><div class="grid">${l.nodes.map(n => !n ? '<i></i>' : `<div class="unit ${n.shape}" data-id="${n.id}"><b>${n.name}</b><span>${n.note}</span></div>`).join('')}</div></section>`).join('')}</div>`,
+    stack: lanes => `${told(lanes) ? '<p class="tip">Pick a box to see what it does.</p>' : ''}<div class="flow"><svg class="wires" aria-hidden="true"><defs>${['blue', 'green'].map(c => `<marker id="tip-${c}" viewBox="0 0 8 8" refX="7.500" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path class="${c}" d="M0 .5L8 4L0 7.500Z"/></marker>`).join('')}</defs><g></g></svg>${lanes.map(l => `<section class="lane ${l.tone}"><h4>${l.title}</h4><div class="grid">${l.nodes.map(n => !n ? '<i></i>' : `<${n.about ? 'button type="button"' : 'div'} class="unit ${n.shape}" data-id="${n.id}"><b>${n.name}</b><span>${n.note}</span></${n.about ? 'button' : 'div'}>`).join('')}</div></section>`).join('')}</div>${told(lanes) ? '<p class="info part" aria-live="polite"></p>' : ''}`,
     tech: list => `<div class="bag">${list.map(t => `<button type="button" class="node">${icon(INFO[t].icon)}<span>${t}</span></button>`).join('')}</div><p class="info" aria-live="polite"></p>`
   };
 
@@ -65,9 +66,13 @@ const Menu = (() => {
   function open(i) {
     job = i; const j = list[i];
     show(`<div class="rows">${ROWS.map(([k, t], n) => `<section class="row"><h3><button type="button" id="row-${k}" aria-controls="body-${k}" data-row="${n}">${t}</button></h3><div class="fold"><div class="inner" id="body-${k}" role="region" aria-labelledby="row-${k}">${BODY[k](j[k])}${ROWS[n + 1] ? `<button type="button" class="on-next" data-row="${n + 1}" data-go="1">Next: ${ROWS[n + 1][1].toLowerCase()}</button>` : ''}</div></div></section>`).join('')}</div>`, j.name, [j.role, j.when].filter(Boolean).join(', '));
-    const info = ui.body.querySelector('.info'), nodes = [...ui.body.querySelectorAll('.node')];
-    const pick = n => { nodes.forEach((b, k) => { b.classList.toggle('on', k === n); b.setAttribute('aria-pressed', k === n); }); info.innerHTML = `<b>${j.tech[n]}</b> ${INFO[j.tech[n]].about}`; };
-    nodes.forEach((b, n) => { b.onclick = b.onfocus = b.onpointerenter = () => pick(n); }); pick(0);
+    const info = ui.body.querySelector('.info:not(.part)'), nodes = [...ui.body.querySelectorAll('.node')];
+    const pick = n => { nodes.forEach((b, k) => { b.classList.toggle('on', k === n); b.setAttribute('aria-pressed', k === n); }); const t = j.tech[n], here = j.where && j.where[t]; info.innerHTML = `<b>${t}</b> ${here ? `<small>${INFO[t].about}</small>${here}` : INFO[t].about}`; };
+    nodes.forEach((b, n) => { b.onfocus = b.onpointerenter = () => pick(n); b.onclick = () => { pick(n); info.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }; }); pick(0);
+    /* the diagram: pick a box to read what it does */
+    const part = ui.body.querySelector('.part'), all = j.stack.flatMap(l => l.nodes).filter(n => n && n.about), units = [...ui.body.querySelectorAll('button.unit')];
+    const tell = (n, move) => { units.forEach(u => { const on = u.dataset.id === n.id; u.classList.toggle('on', on); u.setAttribute('aria-pressed', on); }); part.innerHTML = `<b>${n.name}</b> ${n.about}`; if (move) part.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); };
+    if (part) { units.forEach(u => { const n = all.find(x => x.id === u.dataset.id); u.onclick = () => tell(n, true); u.onfocus = () => tell(n); }); tell(all[0]); }
     unfold(0); ui.body.querySelector('[data-row="0"]').focus({ preventScroll: true });
   }
   /* open one row and close the rest */
@@ -83,7 +88,7 @@ const Menu = (() => {
     f.querySelectorAll('.unit').forEach(u => { const r = u.getBoundingClientRect(); at[u.dataset.id] = { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top, x: (r.left + r.right) / 2 - o.left, y: (r.top + r.bottom) / 2 - o.top }; });
     for (const lane of list[job].stack) for (const n of lane.nodes.filter(Boolean)) for (const t of n.to) {
       const a = at[n.id], b = at[t], flat = Math.abs(a.y - b.y) < 6;
-      d += `<path class="${lane.tone}" marker-end="url(#tip-${lane.tone})" d="${flat ? (a.x < b.x ? `M${a.r} ${a.y}H${b.l - 1}` : `M${a.l} ${a.y}H${b.r + 1}`) : `M${a.x} ${a.b}V${b.t - 1}`}"/>`;
+      d += `<path class="${lane.tone}" marker-end="url(#tip-${lane.tone})" d="${flat ? (a.x < b.x ? `M${a.r} ${a.y}H${b.l - 1}` : `M${a.l} ${a.y}H${b.r + 1}`) : a.y < b.y ? `M${a.x} ${a.b}V${b.t - 1}` : `M${a.x} ${a.t}V${b.b + 1}`}"/>`;
     }
     f.querySelector('.wires g').innerHTML = d;
   }
