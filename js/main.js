@@ -10,7 +10,7 @@
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog('#f3dcb6', 60, 220);
   const camera = new THREE.PerspectiveCamera(32, 1, .3, 700);
   const BALL = .22;
-  let stadium, ball, squad = [], others = [], words = [], W = 1, H = 1, tall = false, now = 0;
+  let stadium, ball, squad = [], others = [], title, veil, W = 1, H = 1, tall = false, now = 0;
 
   /* The camera orbits a target. p: 0 looks straight down, 1.5 is eye level. sx, sy push the subject off centre. */
   const rig = { x: 0, y: 0, z: 0, r: 60, p: .2, a: 0, f: 32, sx: 0, sy: 0 };
@@ -51,26 +51,44 @@
     return [p.root.position.x + lx * Math.cos(yaw) + lz * Math.sin(yaw), p.root.position.z - lx * Math.sin(yaw) + lz * Math.cos(yaw)];
   };
 
-  /* ---------- the name, painted on the grass one line at a time ---------- */
-  function buildWords() {
-    const rows = [{ text: NAME[0], z: -2.1 }, { text: NAME[1], z: 2.1 }];
-    words = rows.map(({ text, z }) => {
-      const w = 26, h = 4.1, cw = 2048, ch = Math.round(cw * h / w), r = seeded(text.length * 77);
-      let ink = 1;
-      const tex = makeTexture(cw, ch, g => {
-        g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '300px "Saira Stencil One", sans-serif';
-        const m = g.measureText(text).width, sx = Math.min((cw - 24) / m, 1.12); ink = m * sx / cw;
-        g.save(); g.translate(cw / 2, ch / 2 + 16); g.scale(sx, 1); g.fillText(text, 0, 0); g.restore();
-        g.globalCompositeOperation = 'destination-out'; /* grass showing through the paint */
-        for (let i = 0; i < 9000; i++) { g.globalAlpha = r() * .5; g.fillRect(r() * cw, r() * ch, 1 + r() * 2, 2 + r() * 7); }
-      });
-      const geo = new THREE.PlaneGeometry(w, h); geo.rotateX(-Math.PI / 2); geo.translate(w / 2, 0, 0);
-      const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex, transparent: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
-      mesh.position.set(-w / 2, .02, z); mesh.receiveShadow = true; scene.add(mesh);
-      const half = w * ink / 2;
-      return { mesh, z, x0: -half, x1: half, show(p) { const u = Math.max(.0001, (mix(-half, half, p) + w / 2) / w); mesh.visible = p > 0; mesh.scale.x = u; tex.repeat.x = u; }, fade(o) { mesh.material.opacity = o; mesh.visible = o > 0; } };
+  /* ---------- the dark opening: a see-through black sheet over the stadium, with the name on top ----------
+     Layer 1 is drawn after everything else, so the ball and the name stay bright while the ground is dark. */
+  function buildTitle() {
+    veil = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      blending: THREE.CustomBlending, depthTest: false, depthWrite: false, uniforms: { o: { value: 0 }, full: { value: 0 } },
+      vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      /* darkest in a soft band behind the name, thinner above and below */
+      fragmentShader: 'varying vec2 u;uniform float o,full;void main(){float b=exp(-pow(abs(u.y-.5)/.27,4.));float a=mix(mix(.7,.93,b),1.,full);gl_FragColor=vec4(.006,.022,.014,a*o);}'
+    }));
+    veil.frustumCulled = false; veil.renderOrder = -1; /* first, so the ball lands on top of it */ veil.visible = false; veil.layers.set(1); scene.add(veil);
+
+    const cw = 2048, ch = 512, r = seeded(77); let ink = 1, cap = 1;
+    const tex = makeTexture(cw, ch, g => {
+      g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = '100px "Saira Stencil One", sans-serif';
+      const size = Math.min(380, 100 * (cw - 130) / g.measureText(INTRO_NAME).width); g.font = g.font.replace(/[\d.]+px/, size + 'px');
+      const m = g.measureText(INTRO_NAME), up = m.actualBoundingBoxAscent, y = ch / 2 + up / 2; ink = m.width / cw; cap = up / ch;
+      const fill = g.createLinearGradient(0, y - up, 0, y); fill.addColorStop(0, '#ffffff'); fill.addColorStop(.55, '#f4fff7'); fill.addColorStop(1, '#b4e8c4');
+      g.fillStyle = fill; g.shadowColor = 'rgba(64,200,120,.55)'; g.shadowBlur = 34; g.fillText(INTRO_NAME, cw / 2, y);
+      g.shadowBlur = 0; g.fillText(INTRO_NAME, cw / 2, y);
+      g.globalCompositeOperation = 'destination-out'; /* light wear in the paint */
+      for (let i = 0; i < 4500; i++) { g.globalAlpha = r() * .3; g.fillRect(r() * cw, r() * ch, 1 + r() * 2, 2 + r() * 6); }
     });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, ch / cw).translate(.5, 0, 0), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, fog: false }));
+    const holder = new THREE.Group(); holder.add(mesh); scene.add(holder); mesh.layers.set(1); mesh.renderOrder = 2; mesh.visible = false;
+    title = {
+      far: 8, x0: 0, x1: 0, h: 1, mesh,
+      place() { /* square to the camera, sized to the screen */
+        const vh = 2 * this.far * Math.tan(rig.f * Math.PI / 360), w = Math.min(vh * W / H * (tall ? .76 : .74), vh * 1.7) / ink;
+        aimCamera(); holder.position.copy(camera.position); holder.quaternion.copy(camera.quaternion); holder.translateZ(-this.far); holder.scale.setScalar(w); mesh.position.x = -.5;
+        this.x0 = -w * ink / 2; this.x1 = -this.x0; this.h = w * ch / cw * cap; holder.updateMatrixWorld();
+        this.show(0); mesh.material.opacity = 1;
+      },
+      at(x, y, near) { return holder.position.clone().add(new THREE.Vector3(x, y, near).applyQuaternion(holder.quaternion)); },
+      show(p) { const u = Math.max(.0001, .5 + ink * (p - .5)); mesh.visible = p > 0; mesh.scale.x = u; tex.repeat.x = u; },
+      fade(o) { mesh.material.opacity = o; if (o <= 0) mesh.visible = false; }
+    };
   }
+  const dark = (o, full = 0) => { veil.material.uniforms.o.value = o; veil.material.uniforms.full.value = full; veil.visible = o > 0; };
 
   /* ---------- sequences ---------- */
   function setMode(m) { st.mode = m; root.classList.toggle('play', m === 'play'); root.classList.toggle('close', m === 'close'); $('skip').hidden = m !== 'intro'; $('replay').hidden = m === 'intro'; }
@@ -80,51 +98,52 @@
   async function intro() {
     const me = fresh(), on = () => me === run;
     setMode('intro'); lineUp(false); st.at = null; st.focus = [0, 0]; st.drift = 0; $('panel').hidden = true;
-    words.forEach(w => { w.show(0); w.fade(1); w.mesh.visible = false; });
+    dark(0); title.fade(0);
     if (calm) { await wait(.05); return on() && kickOff(true); }
 
-    /* 1. the ball comes at you */
-    ball.scale.setScalar(.42); st.spin = null; stadium.plantGrass(0, 5);
+    /* 1. out of the dark, the ball comes at you */
+    st.spin = null; stadium.plantGrass(0, 5);
     Object.assign(rig, { x: 0, y: 1.25, z: 5, r: 6.2, p: 1.53, a: 0, f: 38, sx: 0, sy: 0 });
-    const hop = [[-5, 9, -30], [1.6, 0, -9], [.7, 0, -.5], [0, .62, tall ? 7.9 : 9.2]], peak = [5.5, 3.1, 1.3], secs = [.95, .7, .62];
+    title.place(); const big = .42, small = Math.min(.42, title.h * .36); ball.scale.setScalar(big);
+    dark(1, 1); tween(1.3, t => dark(1, 1 - t), ease.sine);
+    const hop = [[-5, 9, -30], [1.6, 0, -9], [.7, 0, -.5], [0, .75, tall ? 7.6 : 8.9]], peak = [5.5, 3.1, 1.3], secs = [.95, .7, .62];
     placeBall(...hop[0]); last.copy(ball.position);
     for (let i = 0; i < 3; i++) {
       const [x0, y0, z0] = hop[i], [x1, y1, z1] = hop[i + 1];
       await tween(secs[i], t => placeBall(mix(x0, x1, t), mix(y0, y1, t) + 4 * t * (1 - t) * peak[i] * (i ? 1 : .35), mix(z0, z1, t)), ease.lin);
     }
     st.spin = { axis: new THREE.Vector3(.25, 1, 0).normalize(), speed: 5 };
-    const y1 = .62; moveRig({ r: 5.8 }, .9, ease.out);
-    await tween(.8, t => placeBall(0, y1 + Math.sin(Math.PI * t) * .12, hop[3][2]), ease.lin);
+    await tween(.8, t => placeBall(0, hop[3][1] + Math.sin(Math.PI * t) * .1, hop[3][2]), ease.lin);
 
-    /* 2. it rolls across the grass and writes the name */
+    /* 2. it swings to the left edge and writes the name across the screen */
     st.spin = null;
-    const [a, b] = words, nameR = tall ? fit(29, 20) : fit(33, 17);
-    moveRig({ x: 0, y: 0, z: 0, r: nameR, p: .3, f: 32 }, 1.35);
-    const s = [ball.position.x, ball.position.z];
-    await tween(1.05, t => { const q = 1 - t; ball.scale.setScalar(mix(.42, .55, t)); placeBall(q * q * s[0] + 2 * q * t * -13 + t * t * a.x0, y1 * q * q, q * q * s[1] + 2 * q * t * 7 + t * t * a.z); }, ease.sine);
-    const write = w => tween(w === a ? .85 : 1.2, t => { w.show(t); placeBall(mix(w.x0, w.x1, t), 0, w.z + Math.sin(t * 22) * .5); }, ease.sine);
-    await write(a);
-    await tween(.6, t => { const q = 1 - t; placeBall(q * q * q * a.x1 + 3 * q * q * t * (a.x1 + 5) + 3 * q * t * t * (b.x0 - 5) + t * t * t * b.x0, Math.sin(Math.PI * t) * 2.2, mix(a.z, b.z, t)); }, ease.sine);
-    await write(b);
+    const s = ball.position.clone(), start = title.at(title.x0 - small, 0, small), bend = title.at(title.x0 * 1.25, -title.h * .9, 2.2);
+    await tween(.85, t => { const q = 1 - t; ball.scale.setScalar(mix(big, small, t)); ball.position.set(0, 0, 0).addScaledVector(s, q * q).addScaledVector(bend, 2 * q * t).addScaledVector(start, t * t); }, ease.sine);
+    await tween(1.55, t => { title.show(t); ball.position.copy(title.at(mix(title.x0, title.x1, t), Math.sin(t * 25) * title.h * .3 * Math.sin(Math.PI * t) ** .5, small)); }, ease.sine);
+    title.show(1);
+    const off = ball.position.clone(), rest = title.at(title.x1 + small * 1.7, -title.h / 2 + small, small);
+    await tween(.4, t => ball.position.lerpVectors(off, rest, t), ease.out);
+    await wait(.75);
 
-    /* 3. it comes back to the centre spot and spins */
-    const e = [ball.position.x, ball.position.z];
-    await tween(.8, t => placeBall(mix(e[0], 0, t), Math.sin(Math.PI * t) * 1.6, mix(e[1], 0, t) + Math.sin(Math.PI * t) * 6), ease.sine);
+    /* 3. the black slowly lifts while the ball drops to the centre spot */
+    const e = ball.position.clone(), r1 = small;
+    moveRig({ x: 0, y: 0, z: 0, r: tall ? fit(20, 26) : fit(33, 19), p: .42, f: 32 }, 2.6, ease.sine);
+    tween(.9, t => title.fade(1 - t), ease.sine); tween(2.5, t => dark(1 - t), ease.sine);
+    await tween(2.1, t => { ball.scale.setScalar(mix(r1, .5, t)); const y = mix(e.y, .5, t) + Math.sin(Math.PI * t) * 2.6; ball.position.set(mix(e.x, 0, t), y, mix(e.z, 0, t)); }, ease.sine);
     st.spin = { axis: new THREE.Vector3(0, 1, 0), speed: 13 };
-    await wait(.7);
+    await wait(.75);
     if (on()) kickOff();
   }
 
   /* camera lifts to the top view while both teams run on */
   async function kickOff(cut) {
     const me = fresh(); lineUp(true); st.at = null;
-    words.forEach(w => { if (!w.mesh.visible) w.fade(0); });
+    dark(0); title.fade(0);
     const top = topView();
-    if (cut) { Object.assign(rig, top); words.forEach(w => w.fade(0)); placeBall(0, 0, 0); last.copy(ball.position); st.spin = null; return setMode('play'); }
+    if (cut) { Object.assign(rig, top); placeBall(0, 0, 0); last.copy(ball.position); st.spin = null; return setMode('play'); }
     const from = ball.position.clone(); st.spin = st.spin || { axis: new THREE.Vector3(0, 1, 0), speed: 13 };
     tween(.7, t => placeBall(mix(from.x, 0, t), Math.sin(Math.PI * t) * (from.length() > 1 ? 1.5 : 0), mix(from.z, 0, t)), ease.sine);
     moveRig(top, 2.1);
-    const o0 = words[0].mesh.visible ? words[0].mesh.material.opacity : 0; tween(1.1, t => words.forEach(w => w.fade(o0 * (1 - t))));
     everyone().forEach((p, i) => {
       const side = i % 2 ? 1 : -1, x = p.home.x * .55, z = side * 19, d = 1.5 + (i % 4) * .13;
       p.root.position.set(x, 0, z); p.yaw = p.wantYaw = Math.atan2(p.home.x - x, p.home.z - z); p.goal.run = p.pose.run = 1;
@@ -136,7 +155,7 @@
   }
 
   function tidy() { /* leave nobody half way through a run-on */
-    st.spin = null; words.forEach(w => w.fade(0));
+    st.spin = null; dark(0); title.fade(0);
     for (const p of everyone()) { p.root.visible = true; p.root.position.set(p.home.x, 0, p.home.z); p.goal.run = 0; p.goal.onBall = p.goal.arms = 0; }
   }
   const angleTo = (p, x, z) => Math.atan2(x - p.root.position.x, z - p.root.position.z);
@@ -195,6 +214,11 @@
 
   /* ---------- frame ---------- */
   const v = V();
+  function aimCamera(a = rig.a) {
+    v.set(Math.sin(rig.p) * Math.sin(a), Math.cos(rig.p), Math.sin(rig.p) * Math.cos(a)).multiplyScalar(rig.r);
+    camera.position.set(rig.x + v.x, rig.y + v.y, rig.z + v.z); camera.lookAt(rig.x, rig.y, rig.z);
+    camera.fov = rig.f; camera.aspect = W / H; camera.setViewOffset(W, H, rig.sx * W, rig.sy * H, W, H); camera.updateMatrixWorld();
+  }
   function frame(dt) {
     now += dt;
     for (const j of [...jobs]) { if (!jobs.includes(j)) continue; j.t = Math.min(1, j.t + dt / j.dur); j.fn(j.e(j.t)); if (j.t >= 1) { jobs = jobs.filter(k => k !== j); j.done(); } }
@@ -202,9 +226,7 @@
     if (st.mode === 'close' && !calm) st.drift += dt;
     const a = rig.a + Math.sin(st.drift * .35) * .09;
 
-    v.set(Math.sin(rig.p) * Math.sin(a), Math.cos(rig.p), Math.sin(rig.p) * Math.cos(a)).multiplyScalar(rig.r);
-    camera.position.set(rig.x + v.x, rig.y + v.y, rig.z + v.z); camera.lookAt(rig.x, rig.y, rig.z);
-    camera.fov = rig.f; camera.aspect = W / H; camera.setViewOffset(W, H, rig.sx * W, rig.sy * H, W, H); camera.updateMatrixWorld();
+    aimCamera(a);
     scene.fog.near = rig.r + mix(9, 25, high); scene.fog.far = rig.r + mix(78, 230, high); stadium.sky.position.copy(camera.position);
 
     const grow = tall ? 1.75 : 1.45;
@@ -224,7 +246,15 @@
       const px = (v.x + 1) / 2 * W, py = (1 - v.y) / 2 * H, off = (tall ? 1.35 : 1.45) * H / (2 * TAN * rig.r), w = p.tag.offsetWidth;
       p.tag.style.transform = `translate(${Math.min(W - w - 4, Math.max(4, px - w / 2)).toFixed(1)}px,${(py + off - 6).toFixed(1)}px)`;
     }
+    draw();
+  }
+
+  function draw() {
+    camera.layers.set(0); renderer.render(scene, camera);
+    if (!veil.visible) return;
+    renderer.autoClear = false; renderer.clearDepth(); renderer.shadowMap.autoUpdate = false; camera.layers.set(1);
     renderer.render(scene, camera);
+    renderer.autoClear = true; renderer.shadowMap.autoUpdate = true; camera.layers.set(0);
   }
 
   function resize() {
@@ -237,7 +267,8 @@
   async function boot() {
     const fonts = document.fonts ? Promise.all(['300px "Saira Stencil One"', '800 80px Saira'].map(f => document.fonts.load(f))) : 0;
     await Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).catch(() => {});
-    stadium = buildStadium(scene); ball = makeBall(); ball.scale.setScalar(BALL); scene.add(ball); buildWords();
+    stadium = buildStadium(scene); ball = makeBall(); ball.scale.setScalar(BALL); scene.add(ball); buildTitle();
+    ball.layers.enable(1); scene.traverse(o => { if (o.isLight) o.layers.enable(1); });
 
     const add = (o, home) => { const p = new Player(o); p.home = home; scene.add(p.root); return p; };
     squad = SECTIONS.map((s, i) => {
