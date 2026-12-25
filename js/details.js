@@ -10,7 +10,7 @@ const TECH = {
   ],
   'AI and language models': [
     ['book', 'RAG', 'Getting a language model to answer from real documents.'], ['link', 'LangChain', 'Connects search, tools and language models.'], ['link', 'LangGraph', 'Builds AI agents as a graph of steps.'],
-    ['chip', 'Ollama', 'Runs language models locally.'], ['chip', 'Cohere', 'Hosted language models.'], ['chip', 'MaskablePPO', 'Reinforcement learning that rules out invalid actions.']
+    ['chip', 'Ollama', 'Runs language models locally.'], ['chip', 'Cohere', 'Hosted language models.'], ['rank', 'Risk-Greedy planning', 'Picks the most urgent safe action at each step.']
   ],
   'Search and retrieval': [
     ['find', 'Semantic search', 'Searches by meaning instead of exact words.'], ['find', 'Hybrid retrieval', 'Combines more than one way of searching.'], ['rank', 'Reranking', 'Puts the best search results on top.'],
@@ -83,29 +83,29 @@ const WORK = [
 const PROJECTS = [
   {
     name: 'Sentinel-Agent', role: 'Flood evacuation decision support', art: 'flood',
-    problem: 'During a flood, water levels, road closures and shelter space keep changing. Someone still has to decide who to move first, and where.',
-    solution: 'A system that simulates the flood and recommends safe, feasible evacuations. A human operator can approve or override each one, and every decision can be audited.',
+    problem: 'During a flood, water levels, road closures and shelter space keep changing. Someone still has to decide who to move first, where to send them and which roads are safe.',
+    solution: 'A decision support system that simulates the flood and uses a Risk-Greedy planner to recommend safe, feasible dispatches. A human operator approves or overrides each one, and every decision can be audited.',
     stack: [
       { title: 'Modelling the flood', tone: 'blue', nodes: [
-        { id: 'osm', shape: 'store', name: 'OpenStreetMap', note: 'Road data', to: ['route'], about: 'Supplies the real road network that evacuation routes are planned on.' },
-        { id: 'route', shape: 'box', name: 'Safe routing', note: 'Avoids hazards', to: ['plan'], about: 'Finds routes over the road network while taking flood hazards and closed roads into account. The travel cost of each route goes to the planner.' },
-        { id: 'sim', shape: 'box', name: 'Flood simulator', note: 'People, shelters, roads', to: ['route'], about: 'Models how the situation changes over time: how the flood spreads, how people move, how full the shelters are and which roads close.' }
+        { id: 'osm', shape: 'store', name: 'OpenStreetMap', note: 'Road data', to: ['route'], about: 'Supplies the real road network. Evacuation routes are planned on actual roads instead of straight lines on a map.' },
+        { id: 'route', shape: 'box', name: 'Safe routing', note: 'Avoids hazards', to: ['plan'], about: 'Finds routes that keep away from flooded areas and closed roads. The travel cost of each route goes to the planner, so a longer safe road can be compared with a shorter risky one.' },
+        { id: 'sim', shape: 'box', name: 'Flood simulator', note: 'People, shelters, roads', to: ['route'], about: 'A dynamic model of the emergency. It simulates how the flood spreads, how people move, how full each shelter is and which roads close, so the plan works from a changing situation.' }
       ] },
       { title: 'Deciding what to do', tone: 'green', nodes: [
-        { id: 'rules', shape: 'box', name: 'Safety rules', note: 'Fixed limits', to: ['plan'], about: 'Deterministic constraints that every plan has to satisfy, so an unsafe or impossible dispatch is not recommended.' },
-        { id: 'plan', shape: 'box', name: 'Risk-Greedy planner', note: 'Picks dispatches', to: ['human'], about: 'Recommends which dispatches to make by weighing hazard level, travel cost, urgency and the shelter space that is left.' },
+        { id: 'rules', shape: 'box', name: 'Safety rules', note: 'Fixed limits', to: ['plan'], about: 'Deterministic safety constraints that every plan has to satisfy. They are fixed rules, not learned ones, so the same unsafe or infeasible dispatch is ruled out every time.' },
+        { id: 'plan', shape: 'box', name: 'Risk-Greedy planner', note: 'Picks dispatches', to: ['human'], about: 'The agent that makes the recommendations. It weighs four things for each possible dispatch: hazard level, travel cost, urgency and shelter availability. It then recommends the feasible ones that matter most.' },
         null,
-        { id: 'rag', shape: 'box', name: 'RAG guidance', note: 'Disaster advice', to: ['human'], about: 'Retrieves relevant disaster guidance and shows it to the operator next to the recommendation.' },
-        { id: 'human', shape: 'end', name: 'Operator', note: 'Approve or override', to: ['log'], about: 'A person stays in charge. The operator reviews each recommendation, then approves it or overrides it.' },
-        { id: 'log', shape: 'store', name: 'Decision log', note: 'Can be audited', to: [], about: 'Keeps a record of the decisions, so they can be reviewed later.' }
+        { id: 'rag', shape: 'box', name: 'RAG guidance', note: 'Disaster advice', to: ['human'], about: 'Retrieves disaster guidance related to the situation and shows it in the same interface, so the operator has something to check the recommendation against.' },
+        { id: 'human', shape: 'end', name: 'Operator', note: 'Approve or override', to: ['log'], about: 'A person makes the final call. In the interface, the operator reviews each recommended dispatch and either approves it or overrides it.' },
+        { id: 'log', shape: 'store', name: 'Decision log', note: 'Can be audited', to: [], about: 'Records the recommendations, approvals and overrides, so every decision can be traced and reviewed afterwards.' }
       ] }
     ],
-    tech: ['Python', 'RAG', 'MaskablePPO', 'OpenStreetMap'],
+    tech: ['Python', 'Risk-Greedy planning', 'RAG', 'OpenStreetMap'],
     where: {
-      'Python': 'The language the simulator, the planner and the routing are built in.',
-      'RAG': 'Powers the disaster guidance shown to the operator alongside each recommendation.',
-      'MaskablePPO': 'Reinforcement learning for evacuation decisions. Masking rules out actions that are not possible at that moment.',
-      'OpenStreetMap': 'Provides the road map behind the hazard-aware routing.'
+      'Python': 'The simulator, the planner, the routing and the guidance system are all built in Python.',
+      'Risk-Greedy planning': 'The decision-making agent. It ranks possible dispatches by hazard level, travel cost, urgency and shelter space, within the fixed safety rules.',
+      'RAG': 'Powers the disaster guidance. Relevant advice is retrieved and shown to the operator next to each recommendation.',
+      'OpenStreetMap': 'Provides the road network for hazard-aware routing, so routes can avoid flooded and closed roads.'
     }
   },
   {
