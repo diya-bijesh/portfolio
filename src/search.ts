@@ -4,10 +4,11 @@ import { LIBRARY, project, SKILLS, type LibItem } from "./data";
 const WORDS: Record<string, string[]> = {
   shiftmate: ["Project", "Hackathon", "Caterpillar", "Runner-up", "Award", "AI", "ML", "Machine learning", "Computer vision", "Full stack", "Web app", "Chatbot", "Voice assistant", "Team project"],
   "insider-threat": ["Project", "AI", "ML", "Machine learning", "Deep learning", "Explainable AI", "XAI", "Neural networks", "Cybersecurity", "Security", "Anomaly detection", "Research", "Data science", "College project", "Team project"],
+  "plant-disease": ["Project", "AI", "ML", "Machine learning", "Deep learning", "Computer vision", "Image classification", "Neural networks", "CNN", "Transfer learning", "Explainable AI", "XAI", "Agriculture", "Farming", "Crops", "Web app", "Data science", "College project", "Team project"],
   invoice: ["Project", "AI", "AI agent", "Generative AI", "GenAI", "Automation", "eBay", "Internship", "Document extraction", "Backend", "API"],
   "hub-page": ["Project", "AI", "AI agent", "Generative AI", "GenAI", "Automation", "eBay", "Internship", "Google Sheets"],
   forkd: ["Project", "Mobile app", "Android", "iOS", "Full stack", "Food delivery", "Payments", "UpSmart", "Internship", "Database", "Startup"],
-  projects: ["Projects", "Portfolio", "ShiftMate", "Insider Threat Detection"],
+  projects: ["Projects", "Portfolio", "ShiftMate", "Insider Threat Detection", "Plant Leaf Disease Detection"],
   experience: ["Work experience", "Internship", "Job", "Career", "eBay", "UpSmart", "AI Engineering Intern", "Full Stack Developer Intern"],
   harvard: ["Harvard", "HarvardX", "edX", "Course", "Certificate", "Certification", "Achievement", "R", "ggplot2", "Data visualization", "Data science", "Exploratory data analysis", "Statistics", "Charts", "Graphs", "Patterns", "Insights", "Critical evaluation", "Communicating insights", "Business decisions", "95%"],
   ebay: ["Internship", "Work experience", "AI Engineering Intern", "AI", "AI agents", "Glean Enterprise AI", "Prompt engineering", "LLMs", "Python", "FastAPI", "Pydantic", "XML", "HTML", "2026"],

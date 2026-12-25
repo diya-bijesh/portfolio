@@ -54,6 +54,7 @@ a{color:inherit;text-decoration:none}i,em{font-style:normal}
 .cv-beads{display:grid;grid-template-columns:repeat(3,25cqw);gap:3cqw}
 .cv-hazard{position:absolute;inset:auto 0 0;height:14cqw;background:repeating-linear-gradient(-45deg,#161616 0 8cqw,#0000 8cqw 16cqw)}
 .cv-check{position:absolute;inset:auto 0 0;height:14cqw;background:repeating-conic-gradient(#17352b 0 25%,#0000 0 50%) 0 0/14cqw 14cqw}
+.cv-gingham{position:absolute;inset:auto 0 0;height:16cqw;background:linear-gradient(90deg,#d9356f80 50%,#0000 0) 0 0/8cqw 100%,linear-gradient(#d9356f80 50%,#0000 0) 0 0/100% 8cqw,#fff}
 .cv-pin{width:20%!important;translate:12cqw -9cqw;rotate:10deg}
 
 /* ---------- app shell ---------- */
@@ -292,6 +293,17 @@ button.fl-n:hover{background:#ffffff14}button.fl-n:hover .bead{scale:1.08}.fl-n.
 .head{position:relative}.head .back{position:absolute;left:24px;top:18px;width:40px;height:40px;background:#0007;color:#fff}.head .back:hover{background:#000a;scale:1.05}
 .why{font-size:14px}.why b,em.why{color:var(--green);font-style:normal;font-weight:500}
 @media (max-width:760px){.head .back{left:16px;top:16px}}
+
+/* growing plant map */
+.grow{flex:1;position:relative;min-height:330px;margin:4px 0 14px}.grow svg:not(.bead svg){overflow:visible}.grow>svg{position:absolute;inset:0;width:100%;height:100%}.grow>.gv{display:none}.grow>svg path{fill:none;stroke:#8fbf7f;stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke;transition:stroke .2s,opacity .2s}.grow>svg .on{stroke:var(--green);stroke-width:4}.grow>svg .dim{opacity:.35}
+.gw{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%}.gw .fl-n{padding:0;width:56px;gap:0}.gw .fl-n:not(.fl-m) .fl-t{left:50%;translate:-50% 0;width:104px;top:calc(100% + 5px)}.gw .fl-n.dim{opacity:1}.gw .fl-n.dim .bead{filter:brightness(.55)}.gw .fl-n.dim .fl-t{opacity:.5}
+.gw-leaf{position:absolute;left:var(--x);top:50%;width:20px;height:20px;background:#6fa862;border-radius:0 90% 0 90%;translate:0 -100%;rotate:-20deg;transform-origin:0 100%;scale:-1 1}.gw-leaf.b{translate:0 0;rotate:20deg;transform-origin:0 0;border-radius:90% 0 90% 0}
+.is-open.o-tech:has(.grow){grid-template-rows:minmax(440px,auto) 176px}
+.used .try{display:inline-block;margin-top:14px;background:var(--green);color:#000;border-color:var(--green)}
+.mini-grow>.gh{display:none}.mini-grow>.gv{display:block}.mini-grow .gw{left:var(--vx);top:var(--vy)}.mini-grow .gw-leaf{left:50%;top:var(--y);translate:0 -100%;rotate:20deg}.mini-grow .gw-leaf.b{translate:-100% -100%;rotate:-110deg}.mini-grow .gw:not(.mid) .fl-t{left:calc(100% + 10px)!important;top:50%!important;translate:0 -50%;text-align:left;width:max-content!important}
+.mini-grow{pointer-events:none;min-height:250px}.mini-grow .gw .fl-n,.mini-grow .gw .bead{width:34px}.mini-grow small{display:none}.mini-grow .fl-t b{font-size:12px!important}.mini-grow .gw-leaf{width:13px;height:13px}.mini-grow .gw.mid .fl-t{width:80px!important}
+@container (min-width:761px) and (max-width:939px){.t-flow .grow{min-height:350px}}
+@container (max-width:760px){.grow:not(.mini-grow){min-height:560px;margin-bottom:24px}.grow:not(.mini-grow)>.gh{display:none}.grow:not(.mini-grow)>.gv{display:block}.grow:not(.mini-grow) .gw{left:var(--vx);top:var(--vy)}.grow:not(.mini-grow) .gw-leaf{left:50%;top:var(--y);translate:0 -100%;rotate:20deg}.grow:not(.mini-grow) .gw-leaf.b{translate:-100% -100%;rotate:-110deg}.grow:not(.mini-grow) .gw:not(.mid) .fl-t{left:calc(100% + 10px)!important;top:50%!important;translate:0 -50%;text-align:left;width:max-content!important}}
 
 /* ---------- course page */
 .course-page{--wine:#d58a94;--line:#ffffff17}.c-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.550fr);gap:12px}

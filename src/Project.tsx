@@ -96,8 +96,21 @@ function ForkMap({ path: { steps, yes, no }, sel, pick }: MapProps & { path: Non
   </div>;
 }
 
+/** A stem that grows from left to right (top to bottom when narrow). Three models branch off, and the winner carries on. */
+function GrowMap({ steps, sel, pick }: MapProps & { steps: Step[] }) {
+  const wide = [[9, 50], [28, 50], [51, 17], [51, 83], [51, 50], [73, 50], [91, 50]], tall = [[50, 6], [50, 23], [17, 41], [83, 41], [50, 59], [50, 77], [50, 94]];
+  const lines = [[0, 1], [1, 2], [1, 3], [1, 4], [4, 5], [5, 6]];
+  const cls = (a: number, b: number) => (sel === null ? "" : sel === a || sel === b ? "on" : "dim");
+  const path = (at: number[][], v: boolean) => ([a, b]: number[]) => { const [x, y] = at[a], [p, q] = at[b]; return v ? `M${x} ${y}C${x} ${(y + q) / 2} ${p} ${y} ${p} ${q}` : `M${x} ${y}C${(x + p) / 2} ${y} ${x} ${q} ${p} ${q}`; };
+  const svg = (at: number[][], v: boolean) => <svg className={v ? "gv" : "gh"} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{lines.map((l) => <path key={l.join()} className={cls(l[0], l[1])} d={path(at, v)(l)} />)}</svg>;
+  return <div className={`grow ${pick ? "" : "mini-grow"}`}>{svg(wide, false)}{svg(tall, true)}
+    {[[18.5, 16], [39.5, 43], [62, 69.5], [82, 87]].map(([x, y], i) => <i key={x} className={`gw-leaf ${i % 2 ? "b" : ""}`} style={{ "--x": `${x}%`, "--y": `${y}%` } as React.CSSProperties} />)}
+    {steps.map((s, i) => <span key={s.name} className={`gw ${i === 2 || i === 3 ? "mid" : ""}`} style={{ "--x": `${wide[i][0]}%`, "--y": `${wide[i][1]}%`, "--vx": `${tall[i][0]}%`, "--vy": `${tall[i][1]}%` } as React.CSSProperties}><StepNode s={s} i={i} sel={sel} pick={pick} /></span>)}
+  </div>;
+}
+
 /** Picks the right map for projects that run step by step. */
-const StepMap = ({ p, ...m }: MapProps & { p: Project }) => p.flow ? <FlowMap flow={p.flow} {...m} /> : p.path!.kind === "loop" ? <LoopMap steps={p.path!.steps} {...m} /> : p.path!.kind === "meet" ? <MeetMap steps={p.path!.steps} {...m} /> : <ForkMap path={p.path!} {...m} />;
+const StepMap = ({ p, ...m }: MapProps & { p: Project }) => p.flow ? <FlowMap flow={p.flow} {...m} /> : p.path!.kind === "loop" ? <LoopMap steps={p.path!.steps} {...m} /> : p.path!.kind === "grow" ? <GrowMap steps={p.path!.steps} {...m} /> : p.path!.kind === "meet" ? <MeetMap steps={p.path!.steps} {...m} /> : <ForkMap path={p.path!} {...m} />;
 
 /** For projects that run in order: a path that splits into the models and joins again. Turns vertical when there is little room. */
 function FlowMap({ flow: { before, models, after }, sel, pick }: { flow: NonNullable<Project["flow"]>; sel: number | null; pick?: (i: number | null) => void }) {
@@ -154,6 +167,7 @@ export default function ProjectPage({ p, open, setOpen, ...c }: Ctx & { p: Proje
       {open !== "tech" && panel("tech", "How it works", p.flow ? "From the data to the final answer" : p.path ? "Tap to follow the steps" : f ? "Tap to see what’s behind each part" : "Follow the threads", !open && (ordered ? <StepMap p={p} sel={null} /> : f ? <FeatureMap p={f} sel={null} /> : <Graph p={p} sel={null} />))}
       <figure className="pic"><Cover id={p.id} /></figure>
       <section className="used"><h2>Relevant tech used</h2><div className="tags">{p.tech.map((t) => <i key={t}><Txt>{t}</Txt></i>)}</div>
+        {p.app && <a className="pill try" href={p.app} target="_blank" rel="noreferrer">Try the app</a>}
         {p.links.length > 0 && <button className="pill" onClick={() => setOpen(open === "research" ? null : "research")}>{open === "research" ? "Close research" : "Research and links"}</button>}</section>
       {open && <section className={`pn big pn-${open}`} style={{ viewTransitionName: `pn-${open}` } as React.CSSProperties}>
         <button className="shut" onClick={() => { setSel(null); setOpen(null); }} aria-label="Close"><Icon n="close" /></button>

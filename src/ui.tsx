@@ -30,6 +30,7 @@ const I: Record<string, ReactNode> = {
   user: <><circle cx="12" cy="8" r="4" /><path d="M4.500 20c.8-4 3.800-6 7.500-6s6.700 2 7.500 6" /></>,
   laptop: <path d="M5 5h14v10H5zM2.500 19h19L19 15H5Z" />,
   digger: <><path d="M3 15.500h10V20H3zM4.500 15.500V10h5l2 5.500M9.500 11.500 15 4l4.500 5.500M19.500 9.500l1.500 4c-1.500 1.500-4 1.500-5 0Z" /></>,
+  leaf: <path d="M5 19C3.500 9.500 9.500 4 20 4c0 10.500-5.500 16.500-15 15Zm0 0 8.500-8.500" />,
   clock: <><circle cx="12" cy="12" r="8.500" /><path d="M12 7v5l3 2" /></>,
 };
 const F: Record<string, string> = {
@@ -66,6 +67,7 @@ export const COVERS: Record<string, C> = {
   profile: { bg: "#e9e4da", tint: "#57534b", img: "me", w: 62, r: -5 },
   shiftmate: { bg: "#f2c230", tint: "#7c6010", img: "digger", w: 80, y: -3, extra: <i className="cv-hazard" /> },
   "insider-threat": { bg: "#8fd8b8", tint: "#1f6a50", img: "laptop", w: 80, y: -4, extra: <i className="cv-check" /> },
+  "plant-disease": { bg: "#f9b7d0", tint: "#8a3b60", img: "plant", w: 74, y: -3, extra: <i className="cv-gingham" /> },
   invoice: { bg: "#9fd0ea", tint: "#2f6683", img: "envelope", w: 70, r: 7 },
   ebay: { bg: "#f3efe6", tint: "#6a6558", extra: <span className="cv-type">{[..."eBay"].map((c, i) => <span key={c} style={{ color: ["#e23b3b", "#3a72e0", "#efb21a", "#1ca75a"][i] }}>{c}</span>)}</span> },
   "hub-page": { bg: "#ffb78a", tint: "#8a4a22", img: "webpage", w: 74, r: 4 },
@@ -76,7 +78,7 @@ export const COVERS: Record<string, C> = {
 };
 export function Cover({ id, round }: { id: string; round?: boolean }) {
   const c = COVERS[id] ?? COVERS.empty;
-  const under = id === "shiftmate" || id === "insider-threat"; // floor strips sit behind the object
+  const under = ["shiftmate", "insider-threat", "plant-disease"].includes(id); // floor strips sit behind the object
   const type = c.ink ? "cv-type" : "cv-hand";
   return (
     <span className={`cover ${round ? "round" : ""}`} style={{ background: c.bg, color: c.ink }} aria-hidden="true">

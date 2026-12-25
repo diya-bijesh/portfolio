@@ -8,8 +8,10 @@ export type Project = {
   story?: string[]; pitch?: string; note?: string; features?: Feature[];
   /** For projects that run in order: steps before the models, the models side by side, then the steps after. */
   flow?: { before: Step[]; models: Step[]; after: Step[]; why?: string };
-  /** Loop: out along the top and back along the bottom (7 steps). Fork: 3 steps, a yes/no split, then 1 step or 3 steps. Meet: 5 steps in a row that meet in the middle, then 3 below. */
-  path?: { kind: "loop" | "fork" | "meet"; steps: Step[]; yes?: string; no?: string };
+  /** Loop: out along the top and back along the bottom (7 steps). Fork: 3 steps, a yes/no split, then 1 step or 3 steps. Meet: 5 steps in a row that meet in the middle, then 3 below. Grow: 2 steps, 3 branches (the third is the winner and carries on), then 2 more. */
+  path?: { kind: "loop" | "fork" | "meet" | "grow"; steps: Step[]; yes?: string; no?: string };
+  /** Link to a live version anyone can try. */
+  app?: string;
   /** Names for the middle box and the input on the feature map. */
   map?: { hub: string; hubSub: string; icon: string; src: string; srcSub: string };
 };
@@ -198,6 +200,39 @@ export const PROJECTS: Project[] = [
     links: [], steps: [], nodes: [], edges: [],
     credits: [["Diya Bijesh", "[Your part]"], ["Team of three", "College research project"]],
   },
+  {
+    id: "plant-disease", title: "Plant Leaf Disease Detection", sub: "Deep learning project", from: "projects",
+    tech: ["Python", "TensorFlow", "Keras", "ResNet50", "MobileNetV2", "CNN", "Grad-CAM", "scikit-learn", "Streamlit"],
+    line: "Deep learning, Grad-CAM, Streamlit", problem: [], hint: "What if a photo could spot the disease?",
+    app: "https://plant-disease-diya.streamlit.app",
+    story: [
+      "Pests and diseases ruin an estimated 17 to 30% of the world’s major crops every year. Most plant diseases can be treated if they’re caught early, but a lot of them look the same, and most farmers don’t have an expert nearby to ask.",
+      "What almost everyone does have is a phone with a camera. So we wanted to see if one photo of a leaf could be enough to find out what’s wrong with it.",
+    ],
+    pitch: "A web app where you upload a photo of a leaf. It tells you the plant, the disease, and shows where on the leaf it looked.",
+    note: "It was trained and tested on clean photos of single leaves. Photos from a real field would be harder.",
+    path: {
+      kind: "grow",
+      steps: [
+        { icon: "leaf", name: "Leaf photos", sub: "The dataset", points: ["More than 54,000 leaf photos from PlantVillage, a public dataset.", "38 classes across 14 crops, both sick and healthy.", "80% to learn from, 10% to check along the way, and 10% kept aside for the final test."], tech: ["PlantVillage"] },
+        { icon: "sliders", name: "Preparation", sub: "Resize and vary", points: ["Every photo is made the same size.", "Training photos are flipped, turned and zoomed a little.", "So the models learn the disease, not just the photos."], tech: ["TensorFlow", "tf.data"] },
+        { code: "CN", name: "Custom CNN", sub: "91.09%", points: ["A small model we built from scratch.", "Shows how far we could get without any help.", "Good for its size, but slower and less steady to train."], tech: ["Keras", "CNN"] },
+        { code: "MN", name: "MobileNetV2", sub: "92.08%", points: ["Already knows how to see, from millions of everyday photos.", "We only taught it the last part: leaves.", "About 10 times smaller than ResNet50, so it would suit a phone app."], tech: ["Keras", "Transfer learning"] },
+        { code: "RN", name: "ResNet50", sub: "94.55%, the winner", points: ["Also starts with what it learned from everyday photos.", "The most accurate of the three: 94.55% on 5,431 photos it had never seen.", "So this is the one that runs in the app."], tech: ["Keras", "Transfer learning"] },
+        { icon: "search", name: "Grad-CAM", sub: "Shows why", points: ["Makes a heatmap of where the model looked.", "The bright parts mattered most.", "So you can check it looked at the sick part of the leaf, not the background."], tech: ["Grad-CAM", "TensorFlow"] },
+        { icon: "phone", name: "Web app", sub: "Try it yourself", points: ["Upload a leaf photo from your phone or laptop.", "You get the plant, the disease and how sure the model is.", "Also shows the top three guesses and the heatmap.", "The app sleeps when nobody is using it, so it can take a minute to wake up."], tech: ["Streamlit"] },
+      ],
+    },
+    features: [
+      { icon: "leaf", name: "Names the disease", tag: "Names the disease", short: "From just one photo", long: "Upload a photo of a leaf and it tells you the plant and the disease, or that it’s healthy.", points: [], tech: [] },
+      { icon: "layers", name: "Best of three models", tag: "Best of three models", short: "The winner got 94.55%", long: "We trained three models and compared them. ResNet50 did best, with 94.55% on photos it had never seen.", points: [], tech: [] },
+      { icon: "search", name: "Shows where it looked", tag: "Shows where it looked", short: "A heatmap on the leaf", long: "A heatmap shows which part of the leaf led to the answer, so you don’t have to just trust it.", points: [], tech: [] },
+      { icon: "chart", name: "Top three guesses", tag: "Top three guesses", short: "And how sure it is", long: "Some diseases look alike, so it shows the three most likely ones and how sure it is.", points: [], tech: [] },
+      { icon: "phone", name: "Works in the browser", tag: "Works in the browser", short: "Nothing to install", long: "It’s a live web app, so it opens from a link on a phone or a laptop.", points: [], tech: [] },
+    ],
+    links: [], steps: [], nodes: [], edges: [],
+    credits: [["Diya Bijesh", "Deep learning project"], ["Team of two", "College project"]],
+  },
 ];
 export const project = (id: string) => PROJECTS.find((p) => p.id === id);
 
@@ -212,6 +247,7 @@ export const LIBRARY: LibItem[] = [
   { id: "profile", title: "Diya Bijesh", sub: "Artist", kind: "Artist" },
   { id: "shiftmate", title: "ShiftMate", sub: "In Projects", kind: "Albums", inside: "projects" },
   { id: "insider-threat", title: "Adaptive & Explainable Insider Threat Detection", sub: "In Projects", kind: "Albums", inside: "projects" },
+  { id: "plant-disease", title: "Plant Leaf Disease Detection", sub: "In Projects", kind: "Albums", inside: "projects" },
   { id: "harvard", title: "Data Science: Visualization", sub: "HarvardX course, in Achievements", kind: "Albums", inside: "achievements" },
   { id: "ebay", title: "eBay", sub: "In Work Experience", kind: "Albums", inside: "experience" },
   { id: "upsmart", title: "UpSmart Solutions", sub: "In Work Experience", kind: "Albums", inside: "experience" },
@@ -225,7 +261,7 @@ export const albumOf = (id: string) => LIBRARY.find((l) => l.id === id)?.inside 
 export type Skill = { code: string; name: string; note: string; used: string[]; course?: string };
 export const SKILLS: [string, string, Skill[]][] = [
   ["Build", "Apps and backends", [
-    { code: "Py", name: "Python", note: "Runs the backend in ShiftMate, the invoice checks at eBay, and the models in my research project.", used: ["shiftmate", "invoice", "insider-threat"] },
+    { code: "Py", name: "Python", note: "Runs the backend in ShiftMate, the invoice checks at eBay, and the models in my research and deep learning projects.", used: ["shiftmate", "invoice", "insider-threat", "plant-disease"] },
     { code: "Re", name: "React", note: "The operator screens and the supervisor dashboard in ShiftMate are built with it.", used: ["shiftmate"] },
     { code: "TS", name: "TypeScript", note: "The whole ShiftMate frontend is written in it.", used: ["shiftmate"] },
     { code: "JS", name: "JavaScript", note: "Used with React Native to build the Forkd app.", used: ["forkd"] },
@@ -233,6 +269,7 @@ export const SKILLS: [string, string, Skill[]][] = [
     { code: "Ht", name: "HTML", note: "The Hub Page agent creates its draft pages in HTML.", used: ["hub-page"] },
     { code: "Fa", name: "FastAPI", note: "Connects the Glean agent to the Python side at eBay, and runs the ShiftMate backend.", used: ["invoice", "shiftmate"] },
     { code: "AP", name: "REST APIs", note: "How the Forkd app talks to its backend, and how the invoice agent passes its data along.", used: ["forkd", "invoice"] },
+    { code: "St", name: "Streamlit", note: "Turned the plant disease model into a web app anyone can open.", used: ["plant-disease"] },
     { code: "Su", name: "Supabase", note: "The backend of Forkd. It keeps things like meals and orders.", used: ["forkd"] },
     { code: "Rz", name: "Razorpay", note: "Added online payments to Forkd. This was one of my main parts.", used: ["forkd"] },
   ]],
@@ -247,16 +284,20 @@ export const SKILLS: [string, string, Skill[]][] = [
     { code: "LS", name: "LSTM", note: "Looks at behaviour over time, since threats can build up slowly.", used: ["insider-threat"] },
     { code: "CN", name: "1D-CNN", note: "Scans the behaviour signals for small, local patterns.", used: ["insider-threat"] },
     { code: "ML", name: "MLP", note: "A basic neural network, used to compare deep learning with the tree models.", used: ["insider-threat"] },
+    { code: "TF", name: "TensorFlow and Keras", note: "Used to build and train the models that recognise plant diseases.", used: ["plant-disease"] },
+    { code: "TL", name: "Transfer Learning", note: "Took MobileNetV2 and ResNet50, which already know everyday photos, and taught them leaves.", used: ["plant-disease"] },
     { code: "Fe", name: "Feature Engineering", note: "Turned raw logins, USB use and web visits into 18 behaviour signals, then kept the ones that help.", used: ["insider-threat"] },
     { code: "R", name: "R and ggplot2", note: "Explored data and made visualizations with them in my HarvardX course.", used: ["harvard"] },
   ]],
   ["Trust", "Checking and explaining", [
     { code: "SH", name: "SHAP", note: "Shows which signals raised or lowered the risk in a prediction.", used: ["insider-threat"] },
     { code: "LI", name: "LIME", note: "Explains why one particular case was flagged.", used: ["insider-threat"] },
+    { code: "GC", name: "Grad-CAM", note: "Makes a heatmap that shows which part of the leaf the model looked at.", used: ["plant-disease"] },
     { code: "IF", name: "Isolation Forest", note: "Flags anything unusual in how the machine is running.", used: ["shiftmate"] },
+    { code: "Sk", name: "scikit-learn", note: "Measured how well the plant disease model does on each of the 38 classes.", used: ["plant-disease"] },
     { code: "Pd", name: "Pydantic", note: "Checks every invoice detail, and catches things like a missing field or a wrong date.", used: ["invoice"] },
     { code: "Px", name: "Pydantic-XML", note: "Turns the checked invoice details into XML, so every invoice comes out in the same shape.", used: ["invoice"] },
-    { code: "Me", name: "Model Evaluation", note: "Compared the models using precision, recall, F1-score and ROC-AUC.", used: ["insider-threat"] },
+    { code: "Me", name: "Model Evaluation", note: "Compared the models using precision, recall and F1-score, plus ROC-AUC for insider threats.", used: ["insider-threat", "plant-disease"] },
   ]],
   ["Tools", "Cloud, databases and design", [
     { code: "Gi", name: "Git and GitHub", note: "Where I keep my code and its history.", used: [], course: "My development projects" },

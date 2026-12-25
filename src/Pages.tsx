@@ -58,8 +58,8 @@ function Tracks({ ids, ...c }: Ctx & { ids: string[] }) {
 }
 
 export function Projects(c: Ctx) {
-  return <div className="page"><Head back={c.back} id="projects" kind="Album" title="Projects"><By {...c} /> • 2 projects</Head>
-    <div className="body"><div className="act"><PlayBtn id="projects" big {...c} /></div><Tracks {...c} ids={["shiftmate", "insider-threat"]} /></div></div>;
+  return <div className="page"><Head back={c.back} id="projects" kind="Album" title="Projects"><By {...c} /> • {LIBRARY.filter((l) => l.inside === "projects").length} projects</Head>
+    <div className="body"><div className="act"><PlayBtn id="projects" big {...c} /></div><Tracks {...c} ids={["shiftmate", "insider-threat", "plant-disease"]} /></div></div>;
 }
 export function Liked(c: Ctx) {
   const ids = c.liked.filter(project);
