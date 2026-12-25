@@ -49,12 +49,12 @@ const Anime = (() => {
         k*=a;
         float sock=1.-smoothstep(.452,.455,vRest.y);
         if(sock>.0){ vec3 s=b; if(vRest.y>.405&&vRest.y<.44) s=c; k=mix(k,s,sock); }
-        if(GLOVES==1&&abs(vRest.x)>.6) k=vec3(.97,.98,.95);
+        if(GLOVES==1&&abs(vRest.x)>.625) k=vec3(.97,.98,.95);
       #elif KIND==1 /* shirt */
         float f=mix(.72,1.,smoothstep(.15,.85,t.r)); k=a;
-        float reach=abs(vRest.x), end=GLOVES==1?.583:.313;
-        if(reach>end||vRest.y<.932||(vUv.x>.34&&vUv.x<.66&&vUv.y>.31&&vUv.y<.415)) k=b;
-        if(reach<.15){ bool front=vRest.z>0.; vec2 q=front?vec2(vRest.x/.17+.5,(vRest.y-1.135)/.17+.5):vec2(-vRest.x/.25+.5,(vRest.y-1.16)/.25+.5);
+        float reach=abs(vRest.x), end=GLOVES==1?.613:.331;
+        if(reach>end||vRest.y<.956||(vUv.x>.34&&vUv.x<.66&&vUv.y>.31&&vUv.y<.415)) k=b;
+        if(reach<.17){ bool front=vRest.z>0.; vec2 q=front?vec2(vRest.x/.17+.5,(vRest.y-1.135)/.17+.5):vec2(-vRest.x/.25+.5,(vRest.y-1.16)/.25+.5);
           if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.) k=mix(k,c,texture2D(num,q).a); }
         k*=mix(vec3(.80,.72,.80),vec3(1.),f*1.3-.3);
       #elif KIND==2 /* shorts, boots */
@@ -99,7 +99,7 @@ class Player {
     const root = this.root = new THREE.Group(), body = this.body = new THREE.Group(); root.add(body);
     const B = this.B = {}, list = A.D.bones.map(([n]) => { const b = new THREE.Bone(); b.name = n; B[n] = b; return b; });
     this.rest = {}; A.D.bones.forEach(([n, p, x, y, z], i) => { const q = p < 0 ? [0, 0, 0] : A.D.bones[p].slice(2); list[i].position.set(x - q[0], y - q[1], z - q[2]); this.rest[n] = new THREE.Vector3(x, y, z); (p < 0 ? body : list[p]).add(list[i]); });
-    B.head.scale.setScalar(1.13); this.hipY = B.hips.position.y;
+    B.head.scale.setScalar(1.05); this.hipY = B.hips.position.y;
     body.updateMatrixWorld(true); const skel = new THREE.Skeleton(list);
     const ink = A.inkMat(), id = new THREE.Matrix4();
     const add = (g, m, order = 0, line = true, shadow = true) => {
@@ -118,7 +118,7 @@ class Player {
     const fi = new THREE.SkinnedMesh(this.face.geometry, [ink]); /* ink only round the head itself, not each eyelash */
     fi.bind(skel, id); fi.frustumCulled = false; fi.layers.set(2); fi.morphTargetInfluences = this.face.morphTargetInfluences; body.add(fi);
 
-    this.pose = { hold: 0, arms: 0, run: 0, close: 0 }; this.goal = { hold: 0, arms: 0, run: 0, close: 0 };
+    this.pose = { hold: 0, feet: 0, run: 0, close: 0 }; this.goal = { hold: 0, feet: 0, run: 0, close: 0 }; this.feet = l.ball === 'feet';
     this.phase = (o.number || 3) * 1.7; this.yaw = this.wantYaw = 0; this.blink = 1 + Math.random() * 3; root.scale.setScalar(SIZE);
   }
   static flipped(g) { /* the same haircut combed the other way */
@@ -147,39 +147,34 @@ class Player {
     const s = side === 'left' ? -1 : 1, B = this.B;
     ['Thumb', 'Index', 'Middle', 'Ring', 'Little'].forEach((f, i) => ['Proximal', 'Intermediate', 'Distal'].forEach((j, n) => { const b = B[side + f + j], a = amounts[i]; if (i) b.rotation.set(0, 0, s * a * [1.35, 1.6, 1.1][n]); else b.rotation.set(0, s * -a * [.35, .5, .8][n], s * a * [.3, .2, .1][n]); }));
   }
-  holdPoint(out) { return out.set(-.262, 1.0 + this.breath * .004, .075).applyMatrix4(this.body.matrixWorld); }
+  /* where the ball sits: under his foot, or against his hip */
+  holdPoint(out) { return (this.feet ? out.set(-.125, .112, .315) : out.set(-.285, 1.0 + this.breath * .004, .07)).applyMatrix4(this.body.matrixWorld); }
   update(dt, t) {
     const p = this.pose, g = this.goal, B = this.B, k = 1 - Math.exp(-dt * 7), mix = (a, b, w) => a + (b - a) * w;
     for (const n in g) p[n] += (g[n] - p[n]) * k;
     let d = this.wantYaw - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * (1 - Math.exp(-dt * 6));
     this.phase += dt * (2 + 10 * p.run); const st = Math.sin(this.phase), run = p.run, idle = 1 - run, br = this.breath = Math.sin(t * 1.9 + (this.o.number || 0)), sway = Math.sin(t * .8 + (this.o.number || 0) * 2) * idle;
     this.body.position.set(0, Math.abs(Math.cos(this.phase)) * .05 * run, 0);
-    B.hips.position.y = this.hipY - .012 * idle - .03 * run; B.hips.position.x = .018 * idle * mix(sway, 1, p.close); B.hips.rotation.set(.16 * run, st * .18 * run, .03 * idle * mix(sway, 1, p.close));
-    B.spine.rotation.set(.05 * run, 0, -.03 * idle * mix(sway, 1, p.close)); B.chest.rotation.set(.02 + br * .01, -st * .3 * run, -.02 * p.close); B.upperChest.rotation.set(br * .008 - .03 * p.close, 0, 0);
-    B.neck.rotation.set(-.1 * run, st * .06 * run, .02 * p.close); B.head.rotation.set(-.06 * run + br * .012 + .03 * p.close, Math.sin(t * .5 + this.phase * 0) * .08 * idle, .07 * p.close * (this.o.look.lean || 1));
+    B.hips.position.y = this.hipY - .012 * idle - .03 * run; B.hips.position.x = .018 * idle * mix(sway, this.feet ? 1 : .35, p.close); B.hips.rotation.set(.16 * run, st * .18 * run, .03 * idle * mix(sway, this.feet ? 1 : .35, p.close));
+    B.spine.rotation.set(.05 * run, 0, -.03 * idle * mix(sway, this.feet ? 1 : .35, p.close)); B.chest.rotation.set(.02 + br * .01, -st * .3 * run, 0); B.upperChest.rotation.set(br * .008 - .06 * p.close, 0, 0);
+    B.neck.rotation.set(-.1 * run - .03 * p.close, st * .06 * run, 0); B.head.rotation.set(-.06 * run + br * .012 + .05 * p.close, Math.sin(t * .5) * .08 * idle, 0);
     for (const [side, s] of [['left', 1], ['right', -1]]) {
       const sw = st * s * run; /* arms swing against the legs */
-      B[side + 'Shoulder'].rotation.set(0, 0, -s * .06); B[side + 'UpperArm'].rotation.set(0, 0, 0); B[side + 'UpperArm'].rotation.order = 'XZY'; B[side + 'UpperArm'].rotation.set(sw * 1.0 + .06 * idle, 0, -s * (1.22 + br * .012 - .1 * run)); B[side + 'LowerArm'].rotation.set(0, -s * mix(.22, 1.55, run), 0); B[side + 'Hand'].rotation.set(0, 0, 0);
-      const c = mix(.22, .75, run); this.curl(side, [c * .6, c * .8, c, c, c]);
-      const lg = -st * s * run; B[side + 'UpperLeg'].rotation.set(lg * .95 - .12 * run, 0, s * mix(.045, 0, run)); B[side + 'LowerLeg'].rotation.set(Math.max(.02, .55 - lg * 1.15) * run + .02, 0, 0); B[side + 'Foot'].rotation.set(-lg * .25 * run, s * .16 * idle, -s * .045 * idle);
+      B[side + 'Shoulder'].rotation.set(0, 0, -s * .06); B[side + 'UpperArm'].rotation.set(0, 0, 0); B[side + 'UpperArm'].rotation.order = 'XZY'; B[side + 'UpperArm'].rotation.set(sw * 1.0 + .06 * idle, 0, -s * (1.24 + br * .012 - .1 * run - .10 * p.close)); B[side + 'LowerArm'].rotation.set(0, -s * mix(mix(.22, .42, p.close), 1.55, run), 0); B[side + 'Hand'].rotation.set(0, 0, 0);
+      const c = mix(mix(.22, .42, p.close), .75, run); this.curl(side, [c * .6, c * .8, c, c, c]);
+      const lg = -st * s * run; B[side + 'UpperLeg'].rotation.set(lg * .95 - .12 * run, 0, s * mix(mix(.045, .1, p.close), 0, run)); B[side + 'LowerLeg'].rotation.set(Math.max(.02, .55 - lg * 1.15) * run + .02, 0, 0); B[side + 'Foot'].rotation.set(-lg * .25 * run, s * .16 * idle, -s * mix(.045, .1, p.close) * idle);
     }
-    if (p.hold > .01) { this.reach('rightUpperArm', 'rightLowerArm', 'rightHand', -.385, .985, .175, -1, .0, -.6, p.hold); this.hand('right', [.93, -.3, .2], [.1, .1, -1], p.hold); if (p.hold > .5) this.curl('right', [.0, .16, .2, .24, .28]); }
-    if (p.arms > .01) this.gesture(this.o.look.pose, p.arms, t);
+    if (p.hold > .01) { this.reach('rightUpperArm', 'rightLowerArm', 'rightHand', -.41, .985, .17, -1, .0, -.6, p.hold); this.hand('right', [.93, -.3, .2], [.1, .1, -1], p.hold); if (p.hold > .5) this.curl('right', [.0, .16, .2, .24, .28]); }
+    if (p.feet > .01) { /* right foot resting on top of the ball */
+      this.reach('rightUpperLeg', 'rightLowerLeg', 'rightFoot', -.125, .335, .30, -.28, 0, 1, p.feet); const T = Player.T, f = B.rightFoot;
+      f.parent.updateWorldMatrix(true, false); T.n.copy(this.body.matrixWorld).invert().multiply(f.parent.matrixWorld); T.q.setFromRotationMatrix(T.o.extractRotation(T.n)).invert(); T.r.setFromEuler(T.u.set(-.12, -.18, 0)); f.quaternion.slerp(T.q.multiply(T.r), p.feet);
+    }
     /* face */
     this.blink -= dt; if (this.blink < -.16) this.blink = 1.6 + Math.random() * 3.4; const shut = this.blink < 0 ? Math.sin(-this.blink / .16 * Math.PI) : 0, m = this.face.morphTargetInfluences;
-    m[1] = mix(.5, this.o.look.smile ?? .9, p.close); m[2] = (this.o.look.grin || 0) * p.close; m[0] = shut; m[3] = (this.o.look.wide ?? .75) * (1 - shut);
-  }
-  gesture(kind, w, t) {
-    const L = 'left', arm = (x, y, z, px = 1, py = -.6, pz = -.5) => this.reach('leftUpperArm', 'leftLowerArm', 'leftHand', x, y, z, px, py, pz, w), up = Math.sin(t * 2.2) * .008;
-    if (kind === 'hip') { arm(.2, 1.03, .03, 1, .1, -.45); this.hand(L, [-.75, -.35, .5], [-.5, .1, -.9], w); if (w > .5) this.curl(L, [.2, .35, .4, .45, .5]); }
-    if (kind === 'peace') { arm(.27, 1.47 + up, .2); this.hand(L, [-.12, 1, .06], [0, 0, 1], w); if (w > .5) this.curl(L, [1, 0, 0, 1, 1]); }
-    if (kind === 'point') { arm(.34, 1.6 + up, .14, 1, -.4, -.2); this.hand(L, [-.05, 1, 0], [-.2, 0, 1], w); if (w > .5) this.curl(L, [1, 0, 1, 1, 1]); }
-    if (kind === 'thumb') { arm(.24, 1.27 + up, .3); this.hand(L, [-.75, .1, .65], [-.55, -.1, -.8], w); if (w > .5) this.curl(L, [0, 1, 1, 1, 1]); }
-    if (kind === 'wave') { arm(.36 + Math.sin(t * 6) * .025, 1.52, .16, 1, -.5, -.2); this.hand(L, [Math.sin(t * 6) * .3, 1, 0], [0, 0, 1], w); if (w > .5) this.curl(L, [.05, .04, 0, .04, .1]); }
-    if (kind === 'fist') { arm(.27, 1.38 + up, .24); this.hand(L, [-.2, 1, .1], [-.9, 0, -.25], w); if (w > .5) this.curl(L, [1, 1, 1, 1, 1]); }
+    m[1] = mix(.3, this.o.look.smile ?? .5, p.close); m[2] = (this.o.look.grin || 0) * p.close; m[0] = shut; m[3] = (this.o.look.wide ?? .5) * (1 - shut);
   }
 }
-{ const v = () => new THREE.Vector3(), m = () => new THREE.Matrix4(), q = () => new THREE.Quaternion(); Player.T = { a: v(), b: v(), c: v(), d: v(), e: v(), f: v(), g: v(), m: m(), n: m(), o: m(), q: q(), r: q() }; }
+{ const v = () => new THREE.Vector3(), m = () => new THREE.Matrix4(), q = () => new THREE.Quaternion(); Player.T = { a: v(), b: v(), c: v(), d: v(), e: v(), f: v(), g: v(), m: m(), n: m(), o: m(), q: q(), r: q(), u: new THREE.Euler() }; }
 
 /* A real 32-panel ball: each pixel belongs to its nearest pentagon or hexagon. */
 function makeBall() {

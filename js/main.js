@@ -34,7 +34,9 @@
   const topView = () => tall
     ? { x: 0, y: 0, z: 0, r: fit(33, 52), p: .16, a: Math.PI / 2, f: 32, sx: 0, sy: .01 }
     : { x: 0, y: 0, z: 0, r: fit(48, 34.5), p: .24, a: 0, f: 32, sx: 0, sy: 0 };
-  const closeView = s => ({ x: s.x, y: tall ? 2.0 : 2.04, z: s.z, r: tall ? 5.9 : 3.75, p: 1.54, a: s.turn, f: 34, sx: tall ? 0 : .21, sy: tall ? .2 : 0 });
+  const closeView = s => s.look.ball === 'feet' /* whole figure when the ball is under his boot, thighs up when he holds it */
+    ? { x: s.x, y: tall ? 1.5 : 1.5, z: s.z, r: tall ? 10.4 : 5.9, p: 1.555, a: s.turn, f: 34, sx: tall ? 0 : .21, sy: tall ? .205 : 0 }
+    : { x: s.x, y: tall ? 2.0 : 2.04, z: s.z, r: tall ? 5.9 : 3.75, p: 1.54, a: s.turn, f: 34, sx: tall ? 0 : .21, sy: tall ? .2 : 0 };
 
   /* ---------- ball ---------- */
   const last = V(), axis = V(), step = V();
@@ -86,9 +88,8 @@
   }
   const dark = (o, full = 0) => { veil.material.uniforms.o.value = o; veil.material.uniforms.full.value = full; veil.visible = o > 0; };
 
-  const REST = { hold: 0, arms: 0, run: 0, close: 0 }, STAR = { hold: 1, arms: 1, run: 0, close: 1 };
-  /* on the pitch everyone looks towards the ball, but never so far round that you lose their face */
-  const faceUp = (p, x, z) => { const base = tall ? Math.PI / 2 : 0; let d = Math.atan2(x - p.home.x, z - p.home.z) - base; d = Math.atan2(Math.sin(d), Math.cos(d)); return base + THREE.MathUtils.clamp(d, -.75, .75); };
+  const REST = { hold: 0, feet: 0, run: 0, close: 0 }, star = p => ({ hold: p.feet ? 0 : 1, feet: p.feet ? 1 : 0, run: 0, close: 1 });
+  const faceUp = (p, x, z) => Math.atan2(x - p.home.x, z - p.home.z); /* everyone watches the ball */
 
   /* ---------- sequences ---------- */
   function setMode(m) { ball.layers[m === 'intro' ? 'disable' : 'enable'](2); ball.material.emissiveIntensity = m === 'intro' ? 0 : .32; st.mode = m; root.classList.toggle('play', m === 'play'); root.classList.toggle('close', m === 'close'); $('skip').hidden = m !== 'intro'; $('replay').hidden = m === 'intro'; }
@@ -144,7 +145,7 @@
     tween(.7, t => placeBall(mix(from.x, 0, t), Math.sin(Math.PI * t) * (from.length() > 1 ? 1.5 : 0), mix(from.z, 0, t)), ease.sine);
     moveRig(top, 2.1);
     everyone().forEach((p, i) => {
-      const x = tall ? -27 : p.home.x * .7, z = tall ? p.home.z * .7 : -19, d = 1.5 + (i % 4) * .13; /* they run on from the far side, towards you */
+      const side = i % 2 ? 1 : -1, x = p.home.x * .55, z = side * 19, d = 1.5 + (i % 4) * .13;
       p.root.position.set(x, 0, z); p.yaw = p.wantYaw = Math.atan2(p.home.x - x, p.home.z - z); p.goal.run = p.pose.run = 1;
       tween(d, t => p.root.position.set(mix(x, p.home.x, t), 0, mix(z, p.home.z, t)), ease.out).then(() => { p.goal.run = 0; p.wantYaw = faceUp(p, 0, 0); });
     });
@@ -164,7 +165,7 @@
     setMode('pass'); tidy(); st.at = p; st.hover = null; st.drift = 0;
     fillPanel(i);
     const close = closeView(s), final = s.turn - .12;
-    if (calm) { Object.assign(p.goal, STAR); Object.assign(p.pose, STAR); p.yaw = p.wantYaw = final; Object.assign(rig, close); st.hold = p; return arrive(p); }
+    if (calm) { Object.assign(p.goal, star(p)); Object.assign(p.pose, star(p)); p.yaw = p.wantYaw = final; Object.assign(rig, close); st.hold = p; return arrive(p); }
     if (wasClose) { moveRig(topView(), 1.25); await wait(.95); if (!on()) return; }
     
 
@@ -182,9 +183,9 @@
 
     /* the swoop: distance closes faster than the tilt, so you turn round the player as you land */
     const r0 = { ...rig }, spin = s.turn > 0 ? 1 : -1, over = close.a - r0.a;
-    p.wantYaw = final; Object.assign(p.goal, STAR);
-    const f0 = ball.position.clone(), hand = V(); /* he flicks it up off the grass and catches it */
-    tween(1.05, t => { p.holdPoint(hand); ball.position.lerpVectors(f0, hand, t); ball.position.y += Math.sin(Math.PI * t) * 1.1; }, ease.sine).then(() => { st.hold = p; });
+    p.wantYaw = final; Object.assign(p.goal, star(p));
+    const f0 = ball.position.clone(), hand = V(); /* he traps it under his boot, or flicks it up and catches it */
+    tween(1.05, t => { p.holdPoint(hand); ball.position.lerpVectors(f0, hand, t); ball.position.y += Math.sin(Math.PI * t) * (p.feet ? .15 : 1.1); }, ease.sine).then(() => { st.hold = p; });
     tween(1.9, t => {
       const near = ease.out(Math.min(1, t * 1.02));
       for (const k of ['x', 'y', 'z']) rig[k] = mix(r0[k], close[k], near);
@@ -213,7 +214,7 @@
   }
 
   /* ---------- frame ---------- */
-  const v = V(), tiltAxis = V(), UP = new THREE.Vector3(0, 1, 0), turnQ = new THREE.Quaternion();
+  const v = V();
   function aimCamera(a = rig.a) {
     v.set(Math.sin(rig.p) * Math.sin(a), Math.cos(rig.p), Math.sin(rig.p) * Math.cos(a)).multiplyScalar(rig.r);
     camera.position.set(rig.x + v.x, rig.y + v.y, rig.z + v.z); camera.lookAt(rig.x, rig.y, rig.z);
@@ -229,13 +230,12 @@
     aimCamera(a);
     scene.fog.near = rig.r + mix(14, 40, high); scene.fog.far = rig.r + mix(95, 260, high); stadium.sky.position.copy(camera.position);
 
-    const grow = tall ? 2.1 : 1.95, lean = -.98 * high; tiltAxis.set(Math.cos(a), 0, -Math.sin(a));
+    const grow = tall ? 1.7 : 1.4;
     for (const p of squad) p.ring.visible = p.root.visible;
     for (const p of everyone()) if (p.root.visible) {
       const want = SIZE * mix(1, grow, high) * (p.lift = mix(p.lift || 1, p === st.hover ? 1.12 : 1, 1 - Math.exp(-dt * 12)));
       p.root.scale.setScalar(want); p.update(dt, now);
-      /* seen from above they lean back, so you see the whole character and not just the hair */
-      p.root.quaternion.setFromAxisAngle(tiltAxis, lean).multiply(turnQ.setFromAxisAngle(UP, p.yaw));
+p.root.rotation.y = p.yaw;
       p.body.visible = p === st.at || camera.position.distanceTo(p.root.position) > 4.6; /* never let anyone block the shot */
       if (p.ring) { const m = p.ring.material, hot = p === st.hover || p === st.at && st.mode === 'pass'; p.ring.position.set(p.root.position.x, .03, p.root.position.z); p.ring.scale.setScalar(want / SIZE * (hot ? 1.12 + Math.sin(now * 7) * .05 : 1)); m.opacity = high * (hot ? 1 : .8); p.ring.visible = m.opacity > .01; }
     }
@@ -322,7 +322,7 @@
       b.onclick = () => passTo(i); b.onpointerenter = b.onfocus = () => { st.hover = p; }; b.onpointerleave = b.onblur = () => { st.hover = null; }; $('squad').append(b);
       return p;
     });
-    const RIVALS = [['spiky', '#4a3a34', '#f3d2b3', 0], ['swept', '#1f2230', '#fff0e2', 1], ['tied', '#6d4a2c', '#e6b58e', 0], ['soft', '#3a3f55', '#f7dcc2', 0], ['spiky', '#a8622c', '#c98f66', 1], ['swept', '#d8b06a', '#fff3e8', 0]]
+    const RIVALS = [['spiky', '#4a3a34', '#f3d2b3', 0], ['swept', '#1f2230', '#fff0e2', 1], ['tied', '#6d4a2c', '#e6b58e', 0], ['swept', '#3a3f55', '#f7dcc2', 0], ['spiky', '#a8622c', '#c98f66', 1], ['swept', '#d8b06a', '#fff3e8', 0]]
       .map(([hair, hairColor, skin, mirror]) => ({ hair, hairColor, skin, mirror, eyes: '#6b7f9c', shine: '#dfe6f5', smile: .2 }));
     others = OPPONENTS.map(([x, z], i) => add({ kit: 'away', number: [5, 6, 3, 11, 2, 12][i % 6], look: RIVALS[i % RIVALS.length] }, { x, z }));
 
