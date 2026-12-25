@@ -74,6 +74,16 @@ function LoopMap({ steps, sel, pick }: MapProps & { steps: Step[] }) {
   </div></div>;
 }
 
+/** Two sides walking towards the middle, with what keeps it running underneath. */
+function MeetMap({ steps, sel, pick }: MapProps & { steps: Step[] }) {
+  const lit = (a: number, b: number) => (sel === a || sel === b ? "on" : "");
+  return <div className={`loop meet ${pick ? "" : "mini-loop"}`}><div className="lp">
+    {[0, 1, 2, 3].map((i) => <i key={i} className={`lp-h ${i < 2 ? "out" : "in"} ${lit(i, i + 1)}`} style={{ "--c": i, "--w": 1 } as React.CSSProperties} />)}
+    <svg className="mt-f" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{[30, 50, 70].map((x, i) => <path key={x} className={sel === null ? "" : sel === 2 || sel === 5 + i ? "on" : "dim"} d={`M50 0C50 55 ${x} 45 ${x} 100`} />)}</svg>
+    {steps.map((s, i) => <span key={s.name} className={i < 5 ? "up" : "low"} style={{ "--c": i < 5 ? i : i - 4 } as React.CSSProperties}><StepNode s={s} i={i} sel={sel} pick={pick} cls="lp-n" /></span>)}
+  </div></div>;
+}
+
 /** Three steps, one question, two ways to go. */
 function ForkMap({ path: { steps, yes, no }, sel, pick }: MapProps & { path: NonNullable<Project["path"]> }) {
   const node = (i: number) => <StepNode key={i} s={steps[i]} i={i} sel={sel} pick={pick} />;
@@ -87,7 +97,7 @@ function ForkMap({ path: { steps, yes, no }, sel, pick }: MapProps & { path: Non
 }
 
 /** Picks the right map for projects that run step by step. */
-const StepMap = ({ p, ...m }: MapProps & { p: Project }) => p.flow ? <FlowMap flow={p.flow} {...m} /> : p.path!.kind === "loop" ? <LoopMap steps={p.path!.steps} {...m} /> : <ForkMap path={p.path!} {...m} />;
+const StepMap = ({ p, ...m }: MapProps & { p: Project }) => p.flow ? <FlowMap flow={p.flow} {...m} /> : p.path!.kind === "loop" ? <LoopMap steps={p.path!.steps} {...m} /> : p.path!.kind === "meet" ? <MeetMap steps={p.path!.steps} {...m} /> : <ForkMap path={p.path!} {...m} />;
 
 /** For projects that run in order: a path that splits into the models and joins again. Turns vertical when there is little room. */
 function FlowMap({ flow: { before, models, after }, sel, pick }: { flow: NonNullable<Project["flow"]>; sel: number | null; pick?: (i: number | null) => void }) {

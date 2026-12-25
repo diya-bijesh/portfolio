@@ -18,6 +18,8 @@ const I: Record<string, ReactNode> = {
   offline: <path d="M3 3l18 18M8.500 15.500a5 5 0 0 1 6 -.6M5.500 12a9.500 9.500 0 0 1 4-2.300M2.500 8.500A14 14 0 0 1 6.500 6M13 9.500a9.500 9.500 0 0 1 5.500 2.500M10.500 5.100A14 14 0 0 1 21.500 8.500M12 19h.01" />,
   tools: <><path d="M6 5h12v16H6zM9.500 3h5v4h-5z" /><path d="m9 14 2 2 4-4.500" /></>,
   chart: <path d="M4 4v16h16M8.500 16v-4M13 16V8M17.500 16v-6" />,
+  hat: <path d="M7 13a4 4 0 1 1 1.500-7.600 4 4 0 0 1 7 0A4 4 0 1 1 17 13v7H7ZM7 16.500h10" />,
+  phone: <path d="M7 3h10v18H7zM10.500 18h3" />, card: <path d="M3 6h18v12H3zM3 10h18M6.500 14.500h4" />,
   robot: <><path d="M5 9h14v10H5zM12 9V5M2.500 13v3M21.500 13v3M9 16h6" /><circle cx="12" cy="4" r="1" /><path d="M9.500 12.500h.01M14.500 12.500h.01" /></>,
   layout: <path d="M4 5h16v14H4zM4 10h16M10 10v9" />, tag: <path d="M4 4h8l8.500 8.500-8 8L4 12ZM8.500 8.500h.01" />,
   file: <path d="M6 3h8l4.500 4.500V21H6zM14 3v5h4.500M9 13h6M9 17h4" />,
@@ -67,7 +69,8 @@ export const COVERS: Record<string, C> = {
   invoice: { bg: "#9fd0ea", tint: "#2f6683", img: "envelope", w: 70, r: 7 },
   ebay: { bg: "#f3efe6", tint: "#6a6558", extra: <span className="cv-type">{[..."eBay"].map((c, i) => <span key={c} style={{ color: ["#1ca75a", "#3a72e0", "#f07a28", "#efb21a"][i] }}>{c}</span>)}</span> },
   "hub-page": { bg: "#ffb78a", tint: "#8a4a22", img: "webpage", w: 74, r: 4 },
-  upsmart: { bg: "#1f3b63", tint: "#1f3b63", ink: "#fff", label: "UpSmart", img: "hydrangea", w: 52, r: -10, x: 24, y: 30 },
+  upsmart: { bg: "#101c40", tint: "#22386e", img: "rocket", w: 45, y: -24, extra: <span className="cv-type cv-up"><i>Up</i>Smart</span> },
+  forkd: { bg: "#f9bcc6", tint: "#8c3346", img: "lunchbox", w: 80 },
   empty: { bg: "#242424", tint: "#333" },
 };
 export function Cover({ id, round }: { id: string; round?: boolean }) {

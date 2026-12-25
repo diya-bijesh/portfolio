@@ -74,7 +74,7 @@ export function Experience(c: Ctx) {
       <h2 className="h">Featured</h2>
       <div className="feat"><button className="hit" onClick={() => c.go("ebay")} aria-label="Open eBay" /><Cover id="ebay" /><div><h3>eBay</h3><p className="when">AI Engineering Intern • May to June 2026</p><p>Built an invoice extraction agent, and worked on a Hub Page draft automation agent.</p><div className="tags"><i>Glean Enterprise AI</i><i>Python</i><i>Pydantic</i></div></div><PlayBtn id="ebay" big {...c} /></div>
       <h2 className="h">Also on this album</h2>
-      <button className="exp" onClick={() => c.go("upsmart")}><Cover id="upsmart" /><span><b>UpSmart Solutions</b><small>Full Stack Developer Intern</small></span><em>2025</em><Icon n="right" /></button>
+      <button className="exp" onClick={() => c.go("upsmart")}><Cover id="upsmart" /><span><b>UpSmart Solutions</b><small>Full Stack Developer Intern</small></span><em>May to July 2025</em><Icon n="right" /></button>
     </div></div>;
 }
 
@@ -85,9 +85,12 @@ export function Company({ id, ...c }: Ctx & { id: string }) {
         <div><h2 className="h">What I learned</h2><div className="tags">{["Glean Enterprise AI", "AI agents", "Prompt engineering", "LLMs", "Python", "FastAPI", "Pydantic", "XML", "HTML"].map((x) => <i key={x}>{x}</i>)}</div></div></div>
       <Tracks {...c} ids={["invoice", "hub-page"]} />
     </div></div>;
-  return <div className="page"><Head id="upsmart" kind="Full Stack Developer Intern" title="UpSmart"><By {...c} /> • 2025</Head>
-    <div className="body"><div className="two"><div><p className="lead"><Txt>[Two sentences: what UpSmart does and what you were responsible for]</Txt></p></div><div><h2 className="h">Tech I used</h2><div className="tags">{["[Frontend]", "[Backend]", "[Database]"].map((x) => <i key={x}><Txt>{x}</Txt></i>)}</div></div></div>
-      <h2 className="h">Featured work</h2><div className="works">{["[Project one]", "[Project two]"].map((x) => <div className="work" key={x}><Cover id="empty" /><div><h3><Txt>{x}</Txt></h3><p><Txt>[What it does, and your part in it]</Txt></p></div></div>)}</div></div></div>;
+  return <div className="page"><Head id="upsmart" kind="Full Stack Developer Intern" title="UpSmart"><By {...c} /> • May to July 2025</Head>
+    <div className="body"><div className="act"><PlayBtn id="forkd" big {...c} /></div>
+      <div className="two"><p className="lead">This internship gave me exposure to React Native and Supabase, and I worked with Razorpay for payments. I also worked with people in different time zones, and was there from the first discussions to building the entire project.</p>
+        <div><h2 className="h">What I learned</h2><div className="tags">{["React Native", "JavaScript", "Supabase", "Razorpay", "REST APIs", "Mobile app development", "Agile stand-ups", "Working across time zones"].map((x) => <i key={x}>{x}</i>)}</div></div></div>
+      <Tracks {...c} ids={["forkd"]} />
+    </div></div>;
 }
 
 export function Achievements(c: Ctx) {

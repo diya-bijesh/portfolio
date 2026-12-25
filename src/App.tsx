@@ -80,7 +80,7 @@ export default function App() {
     if (project(route)) go(PROJECTS[j].id); else setNow(PROJECTS[j].id);
   };
   const play = (id: string) => {
-    const pid = project(id) ? id : id === "ebay" || id === "experience" ? "invoice" : id === "insider" ? "insider-threat" : id === "liked" ? liked[0] ?? "shiftmate" : "shiftmate";
+    const pid = project(id) ? id : id === "upsmart" ? "forkd" : id === "ebay" || id === "experience" ? "invoice" : id === "insider" ? "insider-threat" : id === "liked" ? liked[0] ?? "shiftmate" : "shiftmate";
     if (route === pid) seek((at + 1) % (parts.length + 1)); else show(pid, null); // always land on the overview first
   };
   const like = (id: string) => setLiked((l) => { const n = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; save("diya-liked-2", n); return n; });

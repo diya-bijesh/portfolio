@@ -8,8 +8,8 @@ export type Project = {
   story?: string[]; pitch?: string; note?: string; features?: Feature[];
   /** For projects that run in order: steps before the models, the models side by side, then the steps after. */
   flow?: { before: Step[]; models: Step[]; after: Step[]; why?: string };
-  /** Loop: out along the top and back along the bottom (7 steps). Fork: 3 steps, a yes/no split, then 1 step or 3 steps. */
-  path?: { kind: "loop" | "fork"; steps: Step[]; yes?: string; no?: string };
+  /** Loop: out along the top and back along the bottom (7 steps). Fork: 3 steps, a yes/no split, then 1 step or 3 steps. Meet: 5 steps in a row that meet in the middle, then 3 below. */
+  path?: { kind: "loop" | "fork" | "meet"; steps: Step[]; yes?: string; no?: string };
   /** Names for the middle box and the input on the feature map. */
   map?: { hub: string; hubSub: string; icon: string; src: string; srcSub: string };
 };
@@ -117,6 +117,39 @@ export const PROJECTS: Project[] = [
     credits: [["Diya Bijesh", "Draft agent"]],
   },
   {
+    id: "forkd", title: "Forkd", sub: "Built at UpSmart Solutions", from: "upsmart",
+    tech: ["React Native", "JavaScript", "Supabase", "Razorpay", "REST APIs"],
+    line: "React Native, Supabase, Razorpay", problem: [], hint: "Good cooks and busy people",
+    story: [
+      "Some people are really good at cooking at home, but they have no easy way to sell their food and earn from it. At the same time, a lot of working people want home-cooked meals but don’t have the time to cook.",
+      "Forkd was made to bring these two together.",
+    ],
+    pitch: "A mobile app where home chefs can sell their food, and busy people can order home-cooked meals.",
+    note: "Chefs come in from one side, customers from the other, and the app connects them.",
+    path: {
+      kind: "meet",
+      steps: [
+        { icon: "hat", name: "Home chefs", sub: "They cook", points: ["People who cook really well at home.", "Forkd gives them a way to earn from it."], tech: ["React Native"] },
+        { icon: "layout", name: "Show meals", sub: "What’s cooking", points: ["Chefs put up the meals they make.", "Customers can then find them in the app."], tech: ["React Native", "Supabase"] },
+        { icon: "phone", name: "Forkd app", sub: "Where they meet", points: ["One mobile app for both chefs and customers.", "I built screens for it and connected them to the backend."], tech: ["React Native", "JavaScript"] },
+        { icon: "tag", name: "Pick a meal", sub: "And a time", points: ["Customers look through the meals and choose one.", "They can schedule the order for when they need it."], tech: ["React Native", "Supabase"] },
+        { icon: "user", name: "Customers", sub: "They order", points: ["Mostly working people who don’t have time to cook.", "They get home-cooked food without making it themselves."], tech: ["React Native"] },
+        { icon: "data", name: "Supabase", sub: "Keeps the data", points: ["The backend of the app.", "It stores things like meals and orders.", "The app talks to it through REST APIs."], tech: ["Supabase", "REST APIs"] },
+        { icon: "card", name: "Razorpay", sub: "Takes payments", points: ["Customers pay for their order online.", "Adding Razorpay to the app was one of my main parts.", "The app shows if a payment went through or failed."], tech: ["Razorpay", "React Native"] },
+        { icon: "truck", name: "Order tracking", sub: "Where’s my food", points: ["Once the order is placed, customers can follow how it’s going."], tech: ["React Native", "Supabase"] },
+      ],
+    },
+    features: [
+      { icon: "hat", name: "For home chefs", tag: "For home chefs", short: "Earn from cooking", long: "Home chefs can show their meals, get orders and earn from their cooking.", points: [], tech: [] },
+      { icon: "user", name: "For busy people", tag: "For busy people", short: "Home food, no cooking", long: "Customers can find home-cooked meals without having to make them.", points: [], tech: [] },
+      { icon: "clock", name: "Order ahead", tag: "Order ahead", short: "Pick a time that works", long: "Customers can schedule an order for when they need it.", points: [], tech: [] },
+      { icon: "card", name: "Online payment", tag: "Online payment", short: "Razorpay, one of my main parts", long: "I added Razorpay to the app, so customers can pay for their orders online.", points: [], tech: [] },
+      { icon: "truck", name: "Order tracking", tag: "Order tracking", short: "Follow the order", long: "Customers can see how their order is going after they place it.", points: [], tech: [] },
+    ],
+    links: [], steps: [], nodes: [], edges: [],
+    credits: [["Diya Bijesh", "Full Stack Developer Intern"]],
+  },
+  {
     id: "insider-threat", title: "Adaptive & Explainable Insider Threat Detection", sub: "Research project", from: "projects",
     tech: ["Python", "Logistic Regression", "Random Forest", "XGBoost", "MLP", "1D-CNN", "LSTM", "SHAP", "LIME"],
     line: "Machine learning, SHAP, LIME", problem: [], hint: "Not every threat comes from outside",
@@ -183,6 +216,7 @@ export const LIBRARY: LibItem[] = [
   { id: "upsmart", title: "UpSmart Solutions", sub: "In Work Experience", kind: "Albums", inside: "experience" },
   { id: "invoice", title: "AI Invoice Extraction Agent", sub: "In Work Experience, eBay", kind: "Albums", inside: "experience" },
   { id: "hub-page", title: "Hub Page Draft Automation Agent", sub: "In Work Experience, eBay", kind: "Albums", inside: "experience" },
+  { id: "forkd", title: "Forkd", sub: "In Work Experience, UpSmart", kind: "Albums", inside: "experience" },
 ];
 export const albumOf = (id: string) => LIBRARY.find((l) => l.id === id)?.inside ?? id;
 
