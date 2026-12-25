@@ -20,8 +20,6 @@ const I: Record<string, ReactNode> = {
   chart: <path d="M4 4v16h16M8.500 16v-4M13 16V8M17.500 16v-6" />,
   hat: <path d="M7 13a4 4 0 1 1 1.500-7.600 4 4 0 0 1 7 0A4 4 0 1 1 17 13v7H7ZM7 16.500h10" />,
   phone: <path d="M7 3h10v18H7zM10.500 18h3" />, card: <path d="M3 6h18v12H3zM3 10h18M6.500 14.500h4" />,
-  hist: <path d="M3 20h18M5 20v-5h3.500v5M8.500 15V9H12v11M12 9V5h3.500v15M15.500 11H19v9" />, dots: <><path d="M4 4v16h16" /><path d="M8 15.500h.01M11 11.500h.01M13 14.500h.01M15.500 9h.01M18.500 6.500h.01" strokeWidth="3" /></>,
-  box: <path d="M12 3v4M12 17v4M8 7h8v10H8zM8 12.500h8M9.500 3h5M9.500 21h5" />, line: <path d="M4 4v16h16M7 15l4-5 3 3 5-7" />, pie: <path d="M12 3.500a8.500 8.500 0 1 0 8.500 8.500H12ZM15.500 3.500v5h5a7 7 0 0 0-5-5Z" />,
   robot: <><path d="M5 9h14v10H5zM12 9V5M2.500 13v3M21.500 13v3M9 16h6" /><circle cx="12" cy="4" r="1" /><path d="M9.500 12.500h.01M14.500 12.500h.01" /></>,
   layout: <path d="M4 5h16v14H4zM4 10h16M10 10v9" />, tag: <path d="M4 4h8l8.500 8.500-8 8L4 12ZM8.500 8.500h.01" />,
   file: <path d="M6 3h8l4.500 4.500V21H6zM14 3v5h4.500M9 13h6M9 17h4" />,
@@ -73,7 +71,7 @@ export const COVERS: Record<string, C> = {
   "hub-page": { bg: "#ffb78a", tint: "#8a4a22", img: "webpage", w: 74, r: 4 },
   upsmart: { bg: "#14265c", tint: "#22386e", img: "upsmart-patch", w: 100 },
   forkd: { bg: "#f9bcc6", tint: "#8c3346", img: "lunchbox", w: 80 },
-  harvard: { bg: "#a92c3f", tint: "#7c2130", img: "charts", w: 86 },
+  harvard: { bg: "#4b1420", tint: "#6b1f2d", img: "data-study", w: 142 },
   empty: { bg: "#242424", tint: "#333" },
 };
 export function Cover({ id, round }: { id: string; round?: boolean }) {

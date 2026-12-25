@@ -9,7 +9,7 @@ const WORDS: Record<string, string[]> = {
   forkd: ["Project", "Mobile app", "Android", "iOS", "Full stack", "Food delivery", "Payments", "UpSmart", "Internship", "Database", "Startup"],
   projects: ["Projects", "Portfolio", "ShiftMate", "Insider Threat Detection"],
   experience: ["Work experience", "Internship", "Job", "Career", "eBay", "UpSmart", "AI Engineering Intern", "Full Stack Developer Intern"],
-  harvard: ["Harvard", "HarvardX", "edX", "Course", "Certificate", "Certification", "Achievement", "R", "ggplot2", "Data visualization", "Data science", "Exploratory data analysis", "Statistics", "Charts", "Graphs", "Histogram", "Bar chart", "Scatter plot", "Box plot", "Line chart", "Pie chart", "95%"],
+  harvard: ["Harvard", "HarvardX", "edX", "Course", "Certificate", "Certification", "Achievement", "R", "ggplot2", "Data visualization", "Data science", "Exploratory data analysis", "Statistics", "Charts", "Graphs", "Patterns", "Insights", "Critical evaluation", "Communicating insights", "Business decisions", "95%"],
   ebay: ["Internship", "Work experience", "AI Engineering Intern", "AI", "AI agents", "Glean Enterprise AI", "Prompt engineering", "LLMs", "Python", "FastAPI", "Pydantic", "XML", "HTML", "2026"],
   upsmart: ["Internship", "Work experience", "Full Stack Developer Intern", "Forkd", "React Native", "JavaScript", "Supabase", "Razorpay", "REST APIs", "Mobile app development", "Agile", "Time zones", "2025"],
   achievements: ["Hackathon", "Caterpillar", "Runner-up", "Award", "Prize", "Certificate", "Harvard", "HarvardX", "Course", "Data visualization", "ShiftMate"],

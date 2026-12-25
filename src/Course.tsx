@@ -1,52 +1,54 @@
 import { useState, type ReactNode } from "react";
-import { type Ctx } from "./App";
-import { Cover, Icon } from "./ui";
+import type { Ctx } from "./App";
+import { art, Icon } from "./ui";
 
-const PINK = "#f59bbb", LILAC = "#b9a3f0", BUTTER = "#f7d774", SKY = "#8fcbec", CORAL = "#f58a7a";
-const late = (i: number, step = 0.05) => ({ animationDelay: `${i * step}s` });
-const Axes = ({ x, y }: { x: string; y: string }) => <><path className="ax" d="M36 8V176H410" /><text x="223" y="198" textAnchor="middle">{x}</text><text x="-92" y="18" textAnchor="middle" transform="rotate(-90)">{y}</text></>;
-
-const HEIGHTS = [4, 9, 18, 33, 52, 66, 61, 44, 27, 13, 6];
-const FRUIT: [string, number, string][] = [["Mango", 92, BUTTER], ["Grapes", 70, LILAC], ["Berries", 58, PINK], ["Apple", 41, CORAL], ["Plum", 26, SKY]];
-const MARKS = [[1, 34], [1.5, 42], [2, 38], [2.4, 51], [3, 47], [3.3, 58], [3.8, 54], [4.2, 66], [4.6, 60], [5, 71], [5.5, 68], [6, 79], [6.4, 74], [7, 86], [7.6, 82], [8, 92]];
-const BOXES: [string, number[], string][] = [["Class A", [38, 52, 63, 74, 90], PINK], ["Class B", [46, 60, 68, 76, 88], LILAC], ["Class C", [22, 40, 55, 78, 96], SKY]];
-const STEPS = [4.2, 5.1, 4.6, 6.8, 6.1, 8.9, 7.7];
-const SNACKS: [number, string][] = [[0.27, PINK], [0.24, LILAC], [0.2, BUTTER], [0.17, SKY], [0.12, CORAL]];
-const yOf = (v: number) => 176 - v * 1.62;
-const arc = (a: number, b: number) => { const p = (t: number) => `${210 + 82 * Math.sin(t * 2 * Math.PI)} ${98 - 82 * Math.cos(t * 2 * Math.PI)}`; return `M210 98L${p(a)}A82 82 0 ${b - a > 0.5 ? 1 : 0} 1 ${p(b)}Z`; };
-
-const CHARTS: { icon: string; name: string; use: string; draw: ReactNode }[] = [
-  { icon: "hist", name: "Histogram", use: "Shows how values are spread out, and where most of them sit.",
-    draw: <><Axes x="Height" y="People" />{HEIGHTS.map((h, i) => <rect key={i} className="g-up" style={late(i)} x={46 + i * 32} y={176 - h * 2.3} width="30" height={h * 2.3} rx="4" fill={LILAC} />)}</> },
-  { icon: "chart", name: "Bar chart", use: "Compares groups. The bars should start at zero, or the difference looks bigger than it really is.",
-    draw: <><Axes x="Favourite fruit" y="Votes" />{FRUIT.map(([n, v, c], i) => <g key={n}><rect className="g-up" style={late(i, 0.08)} x={52 + i * 71} y={176 - v * 1.6} width="54" height={v * 1.6} rx="6" fill={c} /><text x={79 + i * 71} y={168 - v * 1.6} textAnchor="middle">{n}</text></g>)}</> },
-  { icon: "dots", name: "Scatter plot", use: "Shows if two things move together, like study time and marks.",
-    draw: <><Axes x="Hours studied" y="Marks" /><path className="g-draw" pathLength="1" d={`M52 ${yOf(32)}L396 ${yOf(92)}`} stroke="#ffffff66" strokeWidth="2" fill="none" />{MARKS.map(([x, y], i) => <circle key={i} className="g-pop" style={late(i, 0.04)} cx={20 + x * 46} cy={yOf(y)} r="6.500" fill={[PINK, SKY, BUTTER][i % 3]} />)}</> },
-  { icon: "box", name: "Box plot", use: "Sums up a whole group in one box: the middle, the usual range and the extremes.",
-    draw: <><Axes x="" y="Marks" />{BOXES.map(([n, [a, q1, m, q3, z], c], i) => { const x = 102 + i * 120; return <g key={n} className="g-pop" style={late(i, 0.12)}><path d={`M${x} ${yOf(z)}V${yOf(a)}M${x - 14} ${yOf(z)}h28M${x - 14} ${yOf(a)}h28`} stroke={c} strokeWidth="2.500" /><rect x={x - 32} y={yOf(q3)} width="64" height={yOf(q1) - yOf(q3)} rx="6" fill={c} /><path d={`M${x - 32} ${yOf(m)}h64`} stroke="#262626" strokeWidth="3" /></g>; })}{BOXES.map(([n], i) => <text key={n} x={102 + i * 120} y="194" textAnchor="middle">{n}</text>)}</> },
-  { icon: "line", name: "Line chart", use: "Shows how something changes over time.",
-    draw: <><Axes x="One week" y="Steps walked" /><path className="g-draw" pathLength="1" d={`M${STEPS.map((v, i) => `${58 + i * 56} ${176 - v * 17}`).join("L")}`} stroke={PINK} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none" />{STEPS.map((v, i) => <circle key={i} className="g-pop" style={late(i, 0.13)} cx={58 + i * 56} cy={176 - v * 17} r="6" fill={BUTTER} />)}</> },
-  { icon: "pie", name: "Pie chart", use: "Looks nice, but it’s hard to tell which slice is bigger. A bar chart usually says it better.",
-    draw: <>{SNACKS.map(([v, c], i) => { const a = SNACKS.slice(0, i).reduce((n, [x]) => n + x, 0); return <path key={i} className="g-pop" style={{ ...late(i, 0.07), transformBox: "view-box", transformOrigin: "210px 98px" }} d={arc(a, a + v)} fill={c} stroke="#262626" strokeWidth="3" />; })}</> },
+/** Quiet line drawings, one per area. They sit in the corner of each card and say what the words say. */
+const wave = (y: number, h: number, c: number) => `M4 ${y}C${c - 34} ${y} ${c - 20} ${y - h} ${c} ${y - h}S${c + 34} ${y} 156 ${y}`;
+const AREAS: { title: string; text: string; art: ReactNode }[] = [
+  { title: "Foundations of Data Visualization", text: "Understanding why visualization matters, how visual representations make complex data easier to interpret, and how to communicate information effectively.",
+    art: <>{[[10, 62], [22, 30], [31, 71], [44, 47], [52, 20], [60, 64]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2" />)}<path d="M74 46h14m-5-5 5 5-5 5" />{[0, 1, 2, 3, 4].map((i) => <circle key={i} cx={102 + i * 12} cy={68 - i * 11} r="2" />)}<path d="M98 72 154 20" /></> },
+  { title: "Exploratory Data Analysis", text: "Using visual techniques to explore datasets, identify patterns, recognize trends and uncover relationships before drawing conclusions.",
+    art: <>{[[14, 30], [26, 58], [38, 22], [47, 70], [58, 44], [120, 24], [134, 62], [146, 36], [110, 74]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.800" opacity=".5" />)}{[[82, 40], [90, 50], [98, 42], [88, 34], [97, 54]].map(([x, y]) => <circle key={x} className="hi" cx={x} cy={y} r="2.600" />)}<circle cx="91" cy="45" r="22" strokeDasharray="3 4" /></> },
+  { title: "Visualizing Data with R and ggplot2", text: "Learning to work with R and ggplot2 to create, customize and organize meaningful data visualizations.",
+    art: <>{[0, 1, 2].map((i) => <path key={i} d={`M${34 + i * 4} ${66 - i * 21}l46 -16 46 16 -46 16Z`} opacity={0.5 + i * 0.25} />)}<path className="hi" d="M62 25c10-9 16 5 26-4s12 1 16 1" /></> },
+  { title: "Choosing the Right Visualization", text: "Understanding how to select an appropriate visual representation based on the type of data, the question being explored and the message being communicated.",
+    art: <><circle className="hi" cx="24" cy="45" r="4" /><path d="M30 45h16M46 45C66 45 62 18 82 18M46 45h36M46 45C66 45 62 72 82 72" /><path d="M96 24V14M104 24v-6M112 24V9M96 49l8-6 7 4 9-9" />{[[97, 76], [104, 70], [111, 73], [118, 66]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.800" />)}</> },
+  { title: "Interpreting Patterns and Relationships", text: "Using visualizations to understand distributions, comparisons, trends, variations and relationships within data.",
+    art: <><path d={wave(34, 24, 56)} opacity=".5" /><path d={wave(54, 28, 80)} opacity=".75" /><path className="hi" d={wave(74, 30, 104)} /></> },
+  { title: "Critical Evaluation of Visualizations", text: "Recognizing misleading visual representations, understanding how design choices can affect interpretation, and learning to present data accurately.",
+    art: <><path d="M12 14v60h54" /><path d="M8 62l8-5M8 68l8-5" /><path d="M20 60 34 48 46 34 62 16" strokeDasharray="3 4" /><path d="M94 14v60h54" /><path className="hi" d="M102 50l14-3 12-3 16-4" /></> },
+  { title: "Communicating Insights Through Data", text: "Turning analytical findings into clear visual explanations that help others understand the results and make informed decisions.",
+    art: <><path d="M8 68 30 60 50 63 72 46 94 49 116 28 140 22" opacity=".6" /><circle className="hi" cx="116" cy="28" r="4" /><path className="hi" d="M116 22V10H84" /><path d="M46 7h30M56 13h20" opacity=".6" /></> },
 ];
-const LEARNED = ["R", "ggplot2", "Data visualization", "Exploratory data analysis", "Finding patterns", "Choosing the right chart", "Spotting misleading charts", "Explaining data"];
 
-/** The HarvardX course: no problem or solution here, just what it was about and the charts it taught. */
+/** The HarvardX course: what it gave me, and the seven areas it covered. Click an area to read it. */
 export default function Course(c: Ctx) {
-  const [i, set] = useState(0);
-  const now = CHARTS[i];
-  return <div className="page proj">
+  const [open, set] = useState<number | null>(0);
+  const card = (i: number) => { const a = AREAS[i], on = open === i; return (
+    <button key={a.title} className={`area ${on ? "on" : ""}`} aria-expanded={on} onClick={() => set(on ? null : i)}>
+      <span className="a-no">{String(i + 1).padStart(2, "0")}</span>
+      <span className="a-title">{a.title}</span>
+      <span className="a-text"><span>{a.text}</span></span>
+      <svg className="a-art" viewBox="0 0 160 84" aria-hidden="true">{a.art}</svg>
+      <i className="a-sign" aria-hidden="true" />
+    </button>); };
+  return <div className="page proj course-page">
     <header className="phead">
       <button className="round" onClick={() => c.back("achievements")} aria-label="Back" title="Back"><Icon n="left" /></button>
       <div><h1 className="sm">Data Science: Visualization</h1><p>HarvardX course</p></div>
     </header>
-    <div className="course">
-      <figure className="cpic"><Cover id="harvard" /></figure>
-      <section className="cabout"><div><h2>What it taught me</h2><p>This course helped me understand how data can be used to find patterns, and how to show those patterns so other people can see them too. I learned that visualization is much more than presenting data in an appealing way.</p></div><strong>95%<small>My score</small></strong></section>
-      <section className="ccharts"><h2>Charts I learned</h2><p>Tap one to see what it’s good for</p>
-        <div className="cbeads">{CHARTS.map((x, k) => <button key={x.name} className={k === i ? "on" : ""} aria-pressed={k === i} onClick={() => set(k)}><span className={`bead t${k % 5}`}><Icon n={x.icon} s={24} /></span>{x.name}</button>)}</div>
-        <div className="cshow"><svg key={i} viewBox="0 0 420 202" role="img" aria-label={`Example ${now.name.toLowerCase()}`}>{now.draw}</svg><div aria-live="polite"><h3>{now.name}</h3><p>{now.use}</p><small>Made-up numbers, just to show the chart.</small></div></div></section>
-      <section className="clearn"><h2>What I learned</h2><div className="tags">{LEARNED.map((x) => <i key={x}>{x}</i>)}</div></section>
+    <div className="c-top">
+      <figure className="c-hero"><img src={art("data-study")} alt="Scattered observations with a trend line running through them, and their distributions along the edges" /></figure>
+      <section className="c-about">
+        <h2>What it taught me</h2>
+        <p>This course gave me a strong understanding of how data visualization can be used to identify patterns, uncover insights, and make sense of complex information. I learned how to present data in a clear and meaningful way, making it easier for others to understand and interpret. More importantly, it helped me understand how these insights can be used to support informed, data-driven business decisions.</p>
+        <div className="c-score"><strong>95%</strong><span>My score<i><b /></i></span></div>
+      </section>
     </div>
+    <section className="c-areas">
+      <div className="c-h"><h2>What the course covered</h2><p>Select an area to read more</p></div>
+      <div className="a-row">{[0, 1, 2, 3].map(card)}</div>
+      <div className="a-row">{[4, 5, 6].map(card)}</div>
+    </section>
   </div>;
 }
