@@ -87,17 +87,14 @@ function buildStadium(scene) {
     scene.add(pole, flag);
   }
 
-  /* advertising boards carry his name round the ground */
-  const board = makeTexture(2048, 128, (g, w, h) => {
-    [['#14296e', '#ffffff'], ['#0b6b35', '#ffdf2b']].forEach(([bg, fg], i) => {
-      g.fillStyle = bg; g.fillRect(i * w / 2, 0, w / 2, h);
-      g.fillStyle = fg; g.font = '800 84px Saira, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('Agathian Balasubramaniam', i * w / 2 + w / 4, h / 2 + 6, w / 2 - 70);
-    });
+  /* advertising boards */
+  const board = makeTexture(3072, 128, (g, w, h) => {
+    const p = w / SPONSORS.length; g.textAlign = 'center'; g.textBaseline = 'middle';
+    SPONSORS.forEach(([name, bg, fg], i) => { g.fillStyle = bg; g.fillRect(i * p, 0, p, h); g.fillStyle = fg; g.font = '800 82px Saira, sans-serif'; g.fillText(name, (i + .5) * p, h / 2 + 6, p - 50); });
   });
   board.wrapS = THREE.RepeatWrapping;
   const boards = (len, x, z, ry) => {
-    const t = board.clone(); t.repeat.x = Math.round(len / 18) || 1; t.needsUpdate = true;
+    const t = board.clone(); t.repeat.x = Math.round(len / 28) || 1; t.needsUpdate = true;
     const m = new THREE.Mesh(new THREE.BoxGeometry(len, 1.05, .16), new THREE.MeshLambertMaterial({ map: t }));
     m.position.set(x, .53, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; scene.add(m);
   };

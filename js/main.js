@@ -34,7 +34,7 @@
   const topView = () => tall
     ? { x: 0, y: 0, z: 0, r: fit(33, 52), p: .16, a: Math.PI / 2, f: 32, sx: 0, sy: .01 }
     : { x: 0, y: 0, z: 0, r: fit(48, 34.5), p: .24, a: 0, f: 32, sx: 0, sy: 0 };
-  const closeView = s => ({ x: s.x, y: tall ? 1.4 : 1.5, z: s.z, r: tall ? 9.6 : 5.7, p: 1.55, a: s.turn, f: 41, sx: tall ? 0 : .2, sy: tall ? .175 : 0 });
+  const closeView = s => ({ x: s.x, y: tall ? 1.95 : 2.02, z: s.z, r: tall ? 5.4 : 3.3, p: 1.55, a: s.turn, f: 41, sx: tall ? 0 : .22, sy: tall ? .2 : 0 });
 
   /* ---------- ball ---------- */
   const last = V(), axis = V(), step = V();
@@ -208,6 +208,7 @@
 
   function fillPanel(i) {
     $('panel-title').textContent = SECTIONS[i].title; $('panel-content').innerHTML = SECTIONS[i].html; $('panel-body').scrollTop = 0;
+    const s = SECTIONS[i]; $('star').innerHTML = Portraits.draw({ number: s.number, title: s.title, look: s.look, kit: KITS[s.look.keeper ? 'keeper' : 'home'] });
     const n = (i + 1) % SECTIONS.length; $('next').textContent = 'Pass to ' + SECTIONS[n].title.toLowerCase(); $('next').onclick = () => passTo(n);
   }
 
@@ -223,6 +224,7 @@
     for (const j of [...jobs]) { if (!jobs.includes(j)) continue; j.t = Math.min(1, j.t + dt / j.dur); j.fn(j.e(j.t)); if (j.t >= 1) { jobs = jobs.filter(k => k !== j); j.done(); } }
     const high = 1 - THREE.MathUtils.smoothstep(rig.p, .3, 1.2); /* 1 overhead, 0 at eye level */
     if (st.mode === 'close' && !calm) st.drift += dt;
+    ball.visible = st.mode !== 'close'; /* the drawing takes over from the small figure and its ball */
     const a = rig.a + Math.sin(st.drift * .35) * .09;
 
     aimCamera(a);
@@ -233,7 +235,7 @@
     for (const p of everyone()) if (p.root.visible) {
       const want = 1.6 * mix(1, grow, high) * (p.lift = mix(p.lift || 1, p === st.hover ? 1.12 : 1, 1 - Math.exp(-dt * 12)));
       p.root.scale.setScalar(want); p.update(dt, now);
-      p.body.visible = p === st.at || camera.position.distanceTo(p.root.position) > 4.6; /* never let anyone block the shot */
+      p.body.visible = p === st.at ? st.mode !== 'close' : camera.position.distanceTo(p.root.position) > 4.6; /* never let anyone block the shot */
       if (p.ring) { const m = p.ring.material, hot = p === st.hover || p === st.at && st.mode === 'pass'; p.ring.position.set(p.root.position.x, .03, p.root.position.z); p.ring.scale.setScalar(want / 1.6 * (hot ? 1.12 + Math.sin(now * 7) * .05 : 1)); m.opacity = high * (hot ? 1 : .8); p.ring.visible = m.opacity > .01; }
     }
     if (st.mode !== 'intro') { const y = ball.position.y - ball.scale.x; ball.scale.setScalar(mix(ball.scale.x, BALL * mix(1, tall ? 2.4 : 1.9, high), 1 - Math.exp(-dt * 9))); ball.position.y = y + ball.scale.x; }
@@ -311,7 +313,7 @@
       return p;
     });
     const skins = ['#8a5434', '#c98b62', '#dba67f', '#6f4329'];
-    others = OPPONENTS.map(([x, z], i) => add({ kit: 'away', number: [5, 6, 3, 11, 2, 12][i % 6], look: { skin: skins[i % 4], hair: '#1a120d', style: ['crop', 'high'][i % 2], arms: 'rest' } }, { x, z }));
+    others = OPPONENTS.map(([x, z], i) => add({ kit: 'away', number: [5, 6, 3, 11, 2, 12][i % 6], look: { skin: skins[i % 4], hairColor: '#1a120d', style: ['crop', 'high'][i % 2], arms: 'rest' } }, { x, z }));
 
     const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
     const pick = e => { if (st.mode !== 'play') return -1; pt.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); ray.setFromCamera(pt, camera); const h = ray.intersectObjects(squad.map(p => p.hit))[0]; return h ? h.object.userData.i : -1; };

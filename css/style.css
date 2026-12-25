@@ -27,6 +27,17 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
 #skip:hover,#replay:hover{background:rgb(var(--shade)/.85)}
 .close #replay{visibility:hidden}
 
+/* the drawn player: drops in as the camera lands */
+#star{position:fixed;left:0;bottom:0;width:54vw;height:100%;display:flex;justify-content:center;align-items:flex-end;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(7%) scale(.93);transform-origin:50% 100%;transition:opacity .12s,transform .2s,visibility .2s}
+.close #star{opacity:1;visibility:visible;transform:none;transition:opacity .1s,transform .5s cubic-bezier(.2,1.5,.4,1)}
+#star svg{display:block;height:97%;max-width:100%;flex:none}
+#star .breathe{animation:breathe 3.6s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
+#star .head{animation:nod 7.2s ease-in-out infinite;transform-origin:50% 90%;transform-box:fill-box}
+#star .blink{animation:blink 4.6s linear infinite;transform-origin:0 6px}
+@keyframes breathe{50%{transform:scale(1.004,1.009)}}
+@keyframes nod{50%{transform:rotate(-1.1deg) translateY(2px)}}
+@keyframes blink{0%,94%,100%{transform:none}96.5%{transform:scaleY(.08)}}
+
 /* details: see-through black, the pitch stays visible behind it */
 #panel{position:fixed;top:0;right:0;bottom:0;width:min(46vw,640px);padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:24px;background:rgb(var(--shade)/.66);opacity:0;visibility:hidden;transform:translateX(48px);transition:opacity .45s,transform .6s var(--ease),visibility .45s}
 .close #panel{opacity:1;visibility:visible;transform:none}
@@ -48,7 +59,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
   #hint{bottom:62px;font-size:15px}
   #squad span{font-size:14px;padding:2px 8px 3px}
   #panel{top:auto;width:100%;height:44%;padding:22px 20px 18px;transform:translateY(40px)}
+  #star{width:100%;bottom:44%;height:56%}#star svg{height:92%}
   #panel h2{font-size:34px;margin-bottom:10px}#panel-content{font-size:16px}
   #panel-actions button{padding:0 14px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

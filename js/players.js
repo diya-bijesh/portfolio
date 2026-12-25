@@ -81,7 +81,7 @@ class Player {
   constructor(o) {
     this.o = o; const kit = this.kit = KITS[o.kit], look = o.look;
     const mat = (color, rough = .75) => new THREE.MeshStandardMaterial({ color, roughness: rough });
-    const skin = mat(look.skin, .6), hair = mat(look.hair, .85), shorts = mat(kit.shorts), socks = mat(kit.socks), boots = mat(kit.boots, .35), sleeve = mat(kit.main), dark = mat('#14100e', .3), cuff = mat(kit.trim);
+    const skin = mat(look.skin, .6), hair = mat(look.hairColor, .85), shorts = mat(kit.shorts), socks = mat(kit.socks), boots = mat(kit.boots, .35), sleeve = mat(kit.main), dark = mat('#14100e', .3), cuff = mat(kit.trim);
     const shirt = new THREE.MeshStandardMaterial({ map: shirtTexture(kit, o.number), roughness: .75 });
     const root = this.root = new THREE.Group(), body = this.body = new THREE.Group(); root.add(body);
     const add = (p, geo, m, x = 0, y = 0, z = 0) => { const k = new THREE.Mesh(geo, m); k.position.set(x, y, z); k.castShadow = k.receiveShadow = true; p.add(k); return k; };
