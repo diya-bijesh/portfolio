@@ -111,8 +111,29 @@
     });
     const k = others.find(p => p.keeper); if (k) k.dest = { x: k.home.x - .5, z: THREE.MathUtils.clamp(target.z * .28, -2.3, 2.3), wait: .15, pace: 3 };
   }
+  /* our team: whoever is not getting the ball moves up to support him, each into his own space */
+  function support(target, star) {
+    if (calm) return;
+    const runs = squad.filter(p => p !== star).map((p, i) => {
+      const dx = target.x - p.home.x, dz = target.z - p.home.z, d = Math.hypot(dx, dz) || 1, go = THREE.MathUtils.clamp(d * .3, 2.6, 4.6), side = i % 2 ? .55 : -.55;
+      return { p, x: p.home.x + (dx / d - dz / d * side) * go + .8, z: p.home.z + (dz / d + dx / d * side) * go };
+    });
+    const taken = others.filter(p => p.dest).map(p => p.dest), lim = THREE.MathUtils.clamp;
+    for (let n = 0; n < 40; n++) for (const r of runs) {
+      const shove = (o, gap) => { const ox = r.x - o.x, oz = r.z - o.z, l = Math.hypot(ox, oz) || .01; if (l < gap) { r.x += ox / l * (gap - l) * .6; r.z += oz / l * (gap - l) * .6; } };
+      for (const o of runs) if (o !== r) shove(o, 4);
+      for (const o of taken) shove(o, 2.6);
+      shove(target, 5.5);
+      const a = Math.atan2(r.x - target.x, r.z - target.z), off = Math.atan2(Math.sin(a - target.turn), Math.cos(a - target.turn)), l = Math.hypot(r.x - target.x, r.z - target.z);
+      if (l < 10 && Math.abs(off) < 1) { const b = a + (off < 0 ? -.12 : .12); r.x = target.x + Math.sin(b) * l; r.z = target.z + Math.cos(b) * l; } /* out of the camera's way */
+      if (Math.abs(off) > Math.PI - .85) { const b = a + (off < 0 ? .12 : -.12); r.x = target.x + Math.sin(b) * l; r.z = target.z + Math.cos(b) * l; } /* nor peeking over his shoulder */
+      r.x = lim(r.x, -19, 19.5); r.z = lim(r.z, -12.5, 12.5);
+    }
+    runs.forEach(({ p, x, z }, i) => { p.dest = { x, z, wait: .05 + i * .09, pace: 6.8 - i * .3 }; });
+    for (const k of mates) k.dest = { x: k.home.x + 1.2, z: lim(target.z * .25, -2.2, 2.2), wait: .2, pace: 3 };
+  }
   const goHome = (p, wait = 0, pace = 7) => { p.dest = { x: p.home.x, z: p.home.z, wait, pace }; };
-  const dropBack = () => { others.forEach((p, i) => goHome(p, .1 + i * .06, 5.4)); squad.forEach(p => away(p) && goHome(p)); };
+  const dropBack = () => { others.forEach((p, i) => goHome(p, .1 + i * .06, 5.4)); [...squad, ...mates].forEach(p => away(p) ? goHome(p) : p.dest = null); };
   const away = p => Math.hypot(p.root.position.x - p.home.x, p.root.position.z - p.home.z) > .15;
   function runAbout(dt) {
     for (const p of everyone()) {
@@ -128,7 +149,7 @@
       }
       p.goal.run = THREE.MathUtils.clamp((p.pace - .4) / 4.5, 0, 1);
       if (!want && p.pace < .6) p.wantYaw = Math.atan2(ball.position.x - at.x, ball.position.z - at.z); /* arrived: eyes on the ball */
-      if (!want && squad.includes(p)) { p.dest = null; p.pace = p.goal.run = 0; }
+      if (!want && !others.includes(p)) { p.dest = null; p.pace = p.goal.run = 0; p.wantYaw = p === st.star && st.face != null ? st.face : Math.atan2(ball.position.x - at.x, ball.position.z - at.z); }
     }
   }
 
@@ -198,14 +219,14 @@
   function tidy() { /* leave nobody half way through a run-on */
     st.spin = null; dark(0); title.fade(0);
     for (const p of others) p.root.visible = true; /* wherever they have run to, they carry on from there */
-    for (const p of [...squad, ...mates]) { p.root.visible = true; Object.assign(p.goal, REST); if (st.star === p && away(p)) goHome(p); else { p.dest = null; p.root.position.set(p.home.x, 0, p.home.z); } } st.hold = null;
+    for (const p of [...squad, ...mates]) { p.root.visible = true; Object.assign(p.goal, REST); if (away(p)) goHome(p); else { p.dest = null; p.root.position.set(p.home.x, 0, p.home.z); } } st.hold = null;
   }
 
   /* pass to a player, then swing from overhead down to their face */
   async function passTo(i) {
     if (spots[i].home.goal) return shoot(i);
     const me = fresh(), on = () => me === run, p = spots[i], s = p.home, wasClose = st.mode === 'close', from = st.at;
-    setMode('pass'); tidy(); st.at = st.star = p; st.hover = null; st.drift = 0;
+    setMode('pass'); tidy(); st.at = st.star = p; st.face = null; st.hover = null; st.drift = 0;
     fillPanel(i);
     const close = closeView(s), final = s.turn - .12;
     if (calm) { Object.assign(p.goal, star(p)); Object.assign(p.pose, star(p)); p.yaw = p.wantYaw = final; Object.assign(rig, close); st.hold = p; return arrive(p); }
@@ -215,7 +236,7 @@
     const dir = Math.atan2(b0.x - s.x, b0.z - s.z); p.wantYaw = faceUp(p, b0.x, b0.z);
     if (from && from !== p) { from.wantYaw = faceUp(from, s.x, s.z); }
     for (const q of [...squad, ...mates]) if (q !== p && q !== from) q.wantYaw = faceUp(q, s.x, s.z);
-    chase(s);
+    chase(s); support(s, p);
     const reach = Math.hypot(b0.x - s.x, b0.z - s.z), secs = Math.min(1.5, .75 + reach * .04), loft = reach > 9 ? reach * .13 : 0;
     const bend = (s.z > b0.z ? 1 : -1) * Math.min(2.4, reach * .13), nx = -(s.z - b0.z) / (reach || 1), nz = (s.x - b0.x) / (reach || 1);
     const tx = s.x + Math.sin(dir) * .85, tz = s.z + Math.cos(dir) * .85;
@@ -226,7 +247,7 @@
 
     /* the swoop: distance closes faster than the tilt, so you turn round the player as you land */
     const r0 = { ...rig }, spin = s.turn > 0 ? 1 : -1, over = close.a - r0.a;
-    p.wantYaw = final; Object.assign(p.goal, star(p));
+    p.wantYaw = st.face = final; Object.assign(p.goal, star(p));
     const f0 = ball.position.clone(), hand = V(); /* he traps it under his boot, or flicks it up and catches it */
     tween(1.05, t => { p.holdPoint(hand); ball.position.lerpVectors(f0, hand, t); ball.position.y += Math.sin(Math.PI * t) * (p.feet ? .15 : 1.1); }, ease.sine).then(() => { st.hold = p; });
     tween(1.9, t => {
@@ -248,7 +269,7 @@
   /* the goal: lay it off to the scorer, he bends it into the net, the camera drops in behind him as he turns round */
   async function shoot(i) {
     const me = fresh(), on = () => me === run, g = spots[i], s = g.home, p = squad.find(q => q.home.id === s.scorer), h = p.home, wasClose = st.mode === 'close', from = st.at, close = closeView(s), face = s.turn + .1;
-    setMode('pass'); tidy(); st.at = g; st.star = p; st.hover = null; st.drift = 0; fillPanel(i); stadium.plantGrass(HERO.x, HERO.z);
+    setMode('pass'); tidy(); st.at = g; st.star = p; st.face = null; st.hover = null; st.drift = 0; fillPanel(i); stadium.plantGrass(HERO.x, HERO.z);
     const pose = { hold: 0, feet: 0, run: 0, close: 1 };
     if (calm) { p.dest = null; p.root.position.set(HERO.x, 0, HERO.z); Object.assign(p.goal, pose); Object.assign(p.pose, pose); p.yaw = p.wantYaw = face; Object.assign(rig, close); placeBall(NET.x, 0, NET.z); others.find(q => q.keeper).root.position.z = 3; return arrive(); }
     if (wasClose) { await rise(from); if (!on()) return; }
@@ -256,7 +277,7 @@
     /* the lay-off */
     const b0 = ball.position.clone(), g0 = b0.y - ball.scale.x, tx = h.x + .95, tz = h.z + .35, reach = Math.hypot(b0.x - tx, b0.z - tz), secs = THREE.MathUtils.clamp(.3 + reach * .035, .35, 1), loft = reach > 9 ? reach * .08 : 0;
     p.wantYaw = faceUp(p, b0.x, b0.z); for (const q of [...squad, ...mates]) if (q !== p) q.wantYaw = faceUp(q, h.x, h.z);
-    chase({ x: HERO.x, z: HERO.z, turn: s.turn });
+    { const there = { x: HERO.x, z: HERO.z, turn: s.turn }; chase(there); support(there, p); }
     const k = others.find(q => q.keeper); k.dest = { x: k.home.x + .6, z: k.home.z + .5, wait: .1, pace: 3 };
     moveRig({ x: 9, z: 0, r: topView().r * .72 }, secs + .2, ease.sine);
     await tween(secs, t => placeBall(mix(b0.x, tx, t), mix(g0, 0, t) + Math.sin(Math.PI * t) * loft, mix(b0.z, tz, t)), t => 1 - (1 - t) ** 1.5); if (!on()) return;
@@ -269,7 +290,7 @@
       rig.r = Math.exp(mix(Math.log(r0.r), Math.log(close.r), t)); rig.p = mix(r0.p, close.p, ease.sine(t)); rig.a = r0.a + over * ease.out(t);
       for (const n of ['f', 'sx', 'sy']) rig[n] = mix(r0[n], close[n], t);
     }, ease.sine);
-    p.wantYaw = Math.PI / 2; p.goal.run = 1;
+    p.dest = null; p.wantYaw = Math.PI / 2; p.goal.run = 1;
     const p0 = p.root.position.clone();
     tween(1.25, t => p.root.position.set(mix(p0.x, HERO.x, t), 0, mix(p0.z, HERO.z, t)), ease.sine).then(() => { Object.assign(p.goal, pose); p.wantYaw = face; });
     await wait(.3); if (!on()) return;
@@ -285,7 +306,7 @@
 
   async function back() {
     const at = st.at, p = st.star, me = fresh(); if (!at) return;
-    st.then = st.origin = null; st.spin = null; setMode('pass'); dropBack(); Object.assign(p.goal, REST); st.drift = 0; p.wantYaw = faceUp(p, 0, 0);
+    st.then = st.origin = st.face = null; st.spin = null; setMode('pass'); dropBack(); Object.assign(p.goal, REST); st.drift = 0; p.wantYaw = faceUp(p, 0, 0);
     const top = topView(), b1 = ball.position.clone(), fx = p.home.x + (tall ? 1.1 : .5), fz = p.home.z + (tall ? -.4 : 1.1); st.hold = null;
     if (at.home.goal) toSpot(1.3); /* ready for the next kick-off */
     else tween(.8, t => { ball.position.set(mix(b1.x, fx, t), mix(b1.y, ball.scale.x, t * t), mix(b1.z, fz, t)); }, ease.lin);
@@ -331,7 +352,7 @@
       const want = SIZE * mix(1, grow, high) * (p.lift = mix(p.lift || 1, p === st.hover ? 1.12 : 1, 1 - Math.exp(-dt * 12)));
       p.root.scale.setScalar(want); p.update(dt, now);
 p.root.rotation.y = p.yaw;
-      p.body.visible = p === st.star || camera.position.distanceTo(p.root.position) > (p.dest && !p.keeper ? mix(10.5, 4.6, high) : 4.6); /* never let anyone block the shot */
+      p.body.visible = p === st.star || camera.position.distanceTo(p.root.position) > (!p.keeper && (p.dest || away(p)) ? mix(10.5, 4.6, high) : 4.6); /* never let anyone block the shot */
       if (p.ring) { const m = p.ring.material, hot = p === st.hover || p === st.at && st.mode === 'pass'; p.ring.position.set(p.root.position.x, .03, p.root.position.z); p.ring.scale.setScalar(want / SIZE * (hot ? 1.12 + Math.sin(now * 7) * .05 : 1)); m.opacity = high * (hot ? 1 : .8); p.ring.visible = m.opacity > .01; }
     }
     for (const g of spots) if (g.home.goal) { const hot = g === st.hover || g === st.at && st.mode === 'pass'; g.mat.opacity = squad[0].root.visible ? high * (hot ? .75 + Math.sin(now * 7) * .12 : .42) : 0; g.mark.visible = g.mat.opacity > .01; }
