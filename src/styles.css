@@ -63,7 +63,7 @@ a{color:inherit;text-decoration:none}i,em{font-style:normal}
 .shell.reveal{animation:reveal .8s var(--ease) .65s backwards}
 @keyframes reveal{from{clip-path:circle(0 at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
 .panel{background:var(--panel);border-radius:8px;overflow:hidden}
-.top{grid-column:1/-1;display:grid;grid-template-columns:1fr minmax(0,540px) 1fr;align-items:center;gap:12px}
+.top{grid-column:1/-1;display:grid;grid-template-columns:minmax(48px,1fr) minmax(0,540px) minmax(max-content,1fr);align-items:center;gap:12px}
 .logo{width:36px;margin-left:14px;transition:rotate .3s}.logo:hover{rotate:-20deg}
 .mid{display:flex;gap:8px}
 .round{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none;color:var(--sub)}.round:hover{background:var(--hover);color:#fff}.round.on{color:#fff}
@@ -192,7 +192,7 @@ a{color:inherit;text-decoration:none}i,em{font-style:normal}
 .fmap>svg{width:100%;height:100%;overflow:visible}.fmap>svg path{fill:none;stroke:#d6d2c8;stroke-width:2;vector-effect:non-scaling-stroke;transition:stroke .2s,opacity .2s}.fmap>svg path.on{stroke:var(--green);stroke-width:3.500}.fmap>svg path.dim{opacity:.22}
 .fmap ul{height:100%;display:grid;grid-auto-rows:minmax(0,1fr)}.fmap li{display:flex;align-items:center}.fmap li>*{display:flex;align-items:center;gap:12px;width:100%;padding:5px 10px 5px 0;border-radius:32px;transition:opacity .2s,background .2s}.fmap li .bead{width:48px;transition:scale .2s}
 .fmap button:hover{background:#ffffff14}.fmap button:hover .bead{scale:1.08}.fmap button.dim{opacity:.45}.fmap button.sel{background:#ffffff1a}.fmap button.sel b{color:var(--green)}.fmap li b{font-size:16px}
-.mini.fmap{grid-template-columns:84px minmax(18px,1fr) minmax(0,3fr);margin:12px 0 0;pointer-events:none;min-height:240px}.mini .fhub{padding:10px 4px;border-radius:10px}.mini .fhub b{font-size:14px}.mini li>*{gap:9px;padding:2px 0}.mini li .bead{width:34px}.mini li b{font-size:14px}.mini li small{display:none}
+.mini.fmap{grid-template-columns:84px minmax(18px,1fr) max-content;margin:12px 0 0;pointer-events:none;min-height:240px}.mini .fhub{padding:10px 4px;border-radius:10px}.mini .fhub b{font-size:14px}.mini li>*{gap:9px;padding:2px 0}.mini li .bead{width:34px}.mini li b{font-size:14px}.mini li small{display:none}
 
 .big aside .tags i{background:#ffffff1f}
 .is-open.o-tech .shots{grid-template:minmax(0,1fr)/1fr 1fr}.is-open.o-tech .shots img{max-height:130px}
