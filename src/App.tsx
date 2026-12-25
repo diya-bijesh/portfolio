@@ -155,7 +155,7 @@ export default function App() {
           <button className="npv-art" onClick={() => go(cur.id)} aria-label={`Open ${cur.title}`}><Cover id={cur.id} /></button>
           <div className="npv-t"><div><h2>{cur.title}</h2><p><Txt>{cur.sub}</Txt></p></div><Heart id={cur.id} {...ctx} /></div>
           <section className="artist">
-            <button onClick={() => go("profile")}><span className="artist-pic"><img src={art("photo")} alt="" /><b>About the artist</b></span></button>
+            <button onClick={() => go("profile")}><span className="artist-pic"><img src={art("me")} alt="Diya smiling" /><b>About the artist</b></span></button>
             <h3>Diya Bijesh</h3>
             <p>B.Tech in Computer Science and Engineering (Data Science) at VIT. Former AI Engineering Intern at eBay.</p>
             <ul className="links">

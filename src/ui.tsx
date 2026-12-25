@@ -63,7 +63,7 @@ export const COVERS: Record<string, C> = {
   experience: { bg: "#f4b8cb", tint: "#8a3d58", img: "ticket", w: 88, r: -12, extra: <span className="cv-ticket">work<br />experience</span> },
   achievements: { bg: "#8f1420", tint: "#7d1621", img: "locket", w: 58, r: 8 },
   skills: { bg: "#3f63c9", tint: "#2c4896", extra: word("SKILLS") },
-  profile: { bg: "#e9e4da", tint: "#57534b", img: "photo", w: 62, r: -5 },
+  profile: { bg: "#e9e4da", tint: "#57534b", img: "me", w: 62, r: -5 },
   shiftmate: { bg: "#f2c230", tint: "#7c6010", img: "digger", w: 80, y: -3, extra: <i className="cv-hazard" /> },
   "insider-threat": { bg: "#8fd8b8", tint: "#1f6a50", img: "laptop", w: 80, y: -4, extra: <i className="cv-check" /> },
   invoice: { bg: "#9fd0ea", tint: "#2f6683", img: "envelope", w: 70, r: 7 },
