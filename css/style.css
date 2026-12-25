@@ -1,5 +1,6 @@
 @font-face{font-family:"Saira";src:url(../fonts/Saira.ttf) format("truetype");font-weight:100 900;font-stretch:50% 125%;font-display:swap}
 @font-face{font-family:"Saira Stencil One";src:url(../fonts/SairaStencilOne.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Jersey 15";src:url(../fonts/Jersey15.ttf) format("truetype");font-display:swap}
 :root{color-scheme:dark;--chalk:#fbfaf2;--kit:#ffd51c;--shade:5 8 14;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#010203;color:var(--chalk);font:16px/1.5 "Saira",system-ui,sans-serif}
@@ -28,17 +29,70 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
 .close #replay{visibility:hidden}
 
 /* details: see-through black, the pitch stays visible behind it */
-#panel{position:fixed;top:0;right:0;bottom:0;width:min(46vw,640px);padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:24px;background:rgb(var(--shade)/.66);opacity:0;visibility:hidden;transform:translateX(48px);transition:opacity .45s,transform .6s var(--ease),visibility .45s}
-.close #panel{opacity:1;visibility:visible;transform:none}
-#panel-body{overflow-y:auto}
-#panel h2{margin:0 0 18px;font-size:clamp(34px,4.6vw,60px);line-height:1.02;font-weight:800;font-stretch:72%;outline:0}
-#panel-content{max-width:46ch;font-size:18px}
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(46vw,640px);padding:clamp(24px,3.2vw,46px);display:flex;flex-direction:column;justify-content:space-between;gap:24px;background:rgb(var(--shade)/.66);opacity:0;visibility:hidden;transform:translateX(48px);transition:opacity .45s,transform .6s var(--ease),visibility .45s}
+#panel.deep{background:rgb(var(--shade)/.78)}
+.close #panel{opacity:1;visibility:visible;transform:none;transition:opacity .45s,transform .6s var(--ease),height .35s var(--ease)} /* visible at once, so it can take keyboard focus */
+#panel-body{overflow-y:auto;flex:1;margin:0 -10px;padding:4px 10px}
+#panel h2{margin:0 0 14px;font:400 clamp(44px,5.2vw,72px)/.92 "Jersey 15","Saira",sans-serif;outline:0}
+#panel-content{font-size:17px}
 #panel-content p{margin:0 0 12px}
 #panel-actions{display:flex;flex-wrap:wrap;gap:12px}
-#panel-actions button{padding:0 20px;font-weight:650;font-stretch:88%}
+#panel-actions button{padding:0 18px;font:400 23px/1 "Jersey 15","Saira",sans-serif}
 #back{background:var(--kit);color:#16130f}
 #next{box-shadow:inset 0 0 0 2px rgb(251 250 242/.6)}
 #back:hover{background:#ffe566}#next:hover{background:rgb(251 250 242/.16)}
+
+/* ---------- game menus ---------- */
+/* chunky frame with the corners knocked out, drawn with four hard shadows */
+.job,.tile,.node,.info,.loot li,.moves li{--edge:#7d879d;margin:4px;background:rgb(44 52 70/.88);box-shadow:0 -4px var(--edge),0 4px var(--edge),-4px 0 var(--edge),4px 0 var(--edge);text-align:left}
+.job:hover,.tile:hover,.node:hover,.job:focus-visible,.tile:focus-visible,.node:focus-visible,.node.on{--edge:var(--kit);background:rgb(70 74 62/.95);outline:0}
+.job:active,.tile:active{transform:translateY(3px)}
+.px{display:block;flex:none;width:33px;height:33px;fill:var(--kit)}
+#panel h3{margin:22px 4px 8px;font:400 25px/1.1 "Jersey 15","Saira",sans-serif;color:#c3cad9}
+.sub{margin:0 0 20px!important;color:#c3cad9;font-size:17px}
+
+.jobs{display:grid;gap:18px;margin-top:10px}
+.job{display:flex;align-items:center;gap:20px;padding:22px 22px 22px 24px;position:relative}
+.job .px{width:66px;height:66px}
+.who{display:grid;gap:2px}.who b{font:400 46px/.95 "Jersey 15","Saira",sans-serif}.who span{font-size:18px;font-weight:600}.who small{font-size:15px;color:#c3cad9}
+.job::after{content:"";margin-left:auto;flex:none;width:12px;height:24px;background:var(--kit);clip-path:polygon(0 0,33% 0,33% 17%,67% 17%,67% 33%,100% 33%,100% 67%,67% 67%,67% 83%,33% 83%,33% 100%,0 100%)}
+.job:hover::after,.job:focus-visible::after{animation:nudge .6s steps(2) infinite}
+@keyframes nudge{50%{transform:translateX(6px)}}
+
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.tile{display:grid;align-content:space-between;justify-items:start;gap:22px;min-height:min(25vh,240px);padding:18px}
+.tile .px{width:55px;height:55px}.tile span{font:400 32px/.95 "Jersey 15","Saira",sans-serif}
+
+.say{font-size:20px;line-height:1.5;max-width:36em}
+.say span{animation:word .01s calc(var(--n)*38ms + .3s) both}
+@keyframes word{from{opacity:0}}
+.loot{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:14px}
+.loot li{display:flex;align-items:center;gap:12px;padding:10px 16px 10px 12px;font:400 26px/1 "Jersey 15","Saira",sans-serif}
+.moves{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.moves li{display:flex;align-items:center;gap:16px;padding:12px 14px}
+.moves b{display:block;font:400 27px/1 "Jersey 15","Saira",sans-serif}.moves span{font-size:16px;line-height:1.4}
+
+/* tech stack: a passing move. The ball follows the links from node to node */
+.board{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(74px,14vh,140px);gap:34px;margin:6px 0 16px}
+.board .node,.bag .node{display:grid;place-items:center;align-content:center;gap:9px;margin:4px;padding:8px 5px;text-align:center;font:400 21px/.95 "Jersey 15","Saira",sans-serif}
+.board .node{position:relative;z-index:1}
+.board .node::after{content:"";position:absolute;width:26px;height:18px;left:calc(100% + 8px);top:calc(50% - 9px);z-index:-1;background:var(--chalk);clip-path:polygon(0 39%,54% 39%,54% 0,69% 0,69% 17%,85% 17%,85% 39%,100% 39%,100% 61%,85% 61%,85% 83%,69% 83%,69% 100%,54% 100%,54% 61%,0 61%)}
+.board .n3::after,.board .n6::after{left:calc(50% - 13px);top:calc(100% + 12px);transform:rotate(90deg)}
+.board .n7::after{display:none}
+.board .n8::after,.board .n9::after{left:auto;right:calc(100% + 8px);transform:rotate(180deg)}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 4px 12px!important;font-size:15px;color:#dfe4ee}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;background:#4f8fd6}.key span+span::before{background:#2fae6b}
+.n1,.n2,.n3{--edge:#4f8fd6!important}.n4,.n5,.n6,.n7,.n8,.n9{--edge:#2fae6b!important}
+.board .node:hover,.board .node:focus-visible,.board .node.on{--edge:var(--kit)!important}
+.token{position:absolute;width:20px;height:20px;margin:-10px;z-index:0;background:#fff;clip-path:polygon(30% 0,70% 0,70% 10%,90% 10%,90% 30%,100% 30%,100% 70%,90% 70%,90% 90%,70% 90%,70% 100%,30% 100%,30% 90%,10% 90%,10% 70%,0 70%,0 30%,10% 30%,10% 10%,30% 10%);animation:pass 9s linear infinite}
+.token::after{content:"";position:absolute;inset:35%;background:#14181f}
+@keyframes pass{
+  0%{left:16%;top:14.5%}10%{left:50%;top:14.5%}20%{left:84%;top:14.5%}30%{left:84%;top:50%}
+  30.01%{left:16%;top:50%}42%{left:50%;top:50%}54%{left:84%;top:50%}66%{left:84%;top:85.5%}78%{left:50%;top:85.5%}90%,100%{left:16%;top:85.5%}}
+.bag{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px;margin:6px 0 20px}
+.bag .node{min-height:104px}
+.info{position:sticky;bottom:4px;z-index:2;margin:4px!important;padding:10px 16px;min-height:78px;background:rgb(13 17 26/.97)}
+.info b{display:block;font:400 25px/1.1 "Jersey 15","Saira",sans-serif;color:var(--kit)}
 
 #fallback{position:fixed;inset:0;margin:auto;max-width:36ch;height:max-content;padding:20px;text-align:center}
 
@@ -48,7 +102,23 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
   #hint{bottom:62px;font-size:15px}
   #squad span{font-size:14px;padding:2px 8px 3px}
   #panel{top:auto;width:100%;height:44%;background:rgb(var(--shade)/.86);padding:22px 20px 18px;transform:translateY(40px)}
-  #panel h2{font-size:34px;margin-bottom:10px}#panel-content{font-size:16px}
-  #panel-actions button{padding:0 14px}
+  #panel h2{font-size:42px;margin-bottom:8px}#panel-content{font-size:16px}
+  #panel-actions button{padding:0 14px;font-size:21px}
+  /* the menus need more room than one line of text, so the panel rises over the player */
+  #panel{transition:opacity .45s,transform .6s var(--ease),visibility .45s,height .35s var(--ease)}
+  #panel.deep{height:62%}#panel.open{height:82%}
+  .job{padding:14px 16px;gap:16px}.job .px{width:44px;height:44px}.who b{font-size:36px}.who span{font-size:16px}
+  .tiles{gap:14px}.tile{min-height:112px;padding:14px;gap:12px}.tile .px{width:44px;height:44px}.tile span{font-size:26px}
+  .say{font-size:18px}.board{gap:26px;grid-auto-rows:clamp(74px,10.4vh,110px)}.key{gap:2px 14px;font-size:14px}.board .px{width:28px;height:28px}.board .node{gap:6px}.board .node{font-size:19px;padding:6px 2px}.board .node::after{width:20px;height:14px;top:calc(50% - 7px);left:calc(100% + 7px)}.board .n3::after,.board .n6::after{left:calc(50% - 10px);top:calc(100% + 10px)}.board .n8::after,.board .n9::after{left:auto;right:calc(100% + 7px)}
+  .bag{grid-template-columns:repeat(3,minmax(0,1fr))}.bag .node{min-height:88px;font-size:19px}#panel.deep{background:rgb(var(--shade)/.9)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-height:760px) and (min-width:761px){
+  #panel h2{font-size:46px;margin-bottom:8px}#panel{padding-block:22px;gap:14px}
+  .board{gap:28px;grid-auto-rows:clamp(66px,12.5vh,100px)}.board .node{gap:5px}.board .px,.bag .px{width:28px;height:28px}.board .n3::after,.board .n6::after{top:calc(100% + 9px)}.board .node::after{width:22px}
+  .bag{grid-template-columns:repeat(4,minmax(0,1fr))}.bag .node{min-height:84px;font-size:19px}
+}
+@media (max-width:760px) and (max-height:740px){
+  #panel{padding:16px 18px 14px;gap:12px}#panel.deep{height:74%}#panel.open{height:92%}.tile{min-height:92px}.sub{margin-bottom:12px!important;font-size:15px}
+  .board{gap:22px;grid-auto-rows:80px}.board .node::after{width:16px}.board .n3::after,.board .n6::after{left:calc(50% - 8px);top:calc(100% + 8px)}
+}

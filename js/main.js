@@ -243,10 +243,15 @@
   }
 
   function fillPanel(i) {
-    $('panel-title').textContent = SECTIONS[i].title; $('panel-content').innerHTML = SECTIONS[i].html; $('panel-body').scrollTop = 0;
-    
-    const n = (i + 1) % SECTIONS.length; $('next').textContent = 'Pass to ' + SECTIONS[n].title.toLowerCase(); $('next').onclick = () => passTo(n);
+    const s = SECTIONS[i], n = (i + 1) % SECTIONS.length;
+    const forward = () => { $('next').textContent = 'Pass to ' + SECTIONS[n].title.toLowerCase(); $('next').onclick = () => passTo(n); };
+    menu.reset = forward; Menu.close(); forward();
+    if (s.entries) Menu.open(s.title, s.entries); else { $('panel-title').textContent = s.title; $('panel-content').innerHTML = s.html; }
+    $('panel-body').scrollTop = 0;
   }
+  const menu = { panel: $('panel'), scroll: $('panel-body'), title: $('panel-title'), body: $('panel-content'), back: $('back'), next: $('next'), reset() {} };
+  Menu.init(menu);
+  const stepBack = () => { if (!Menu.up()) back(); };
 
   /* ---------- frame ---------- */
   const v = V();
@@ -343,7 +348,7 @@ p.root.rotation.y = p.yaw;
 
   /* ---------- start ---------- */
   async function boot() {
-    const fonts = document.fonts ? Promise.all(['300px "Saira Stencil One"', '800 80px Saira'].map(f => document.fonts.load(f))) : 0;
+    const fonts = document.fonts ? Promise.all(['300px "Saira Stencil One"', '800 80px Saira', '20px "Jersey 15"'].map(f => document.fonts.load(f))) : 0;
     await Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).catch(() => {});
     await Anime.load();
     screen = buildScreen(); stadium = buildStadium(scene); ball = makeBall(); ball.scale.setScalar(BALL); scene.add(ball); buildTitle();
@@ -368,8 +373,8 @@ p.root.rotation.y = p.yaw;
     const c = $('game');
     c.onpointermove = e => { const i = pick(e); st.hover = squad[i] || null; c.style.cursor = i < 0 ? '' : 'pointer'; squad.forEach((p, k) => p.tag.classList.toggle('on', k === i)); };
     c.onclick = e => { const i = pick(e); if (i >= 0) { c.style.cursor = ''; squad.forEach(p => p.tag.classList.remove('on')); passTo(i); } };
-    $('skip').onclick = () => { tidy(); kickOff(true); }; $('replay').onclick = intro; $('back').onclick = back;
-    addEventListener('keydown', e => { if (e.key === 'Escape') st.mode === 'close' ? back() : st.mode === 'intro' && $('skip').click(); });
+    $('skip').onclick = () => { tidy(); kickOff(true); }; $('replay').onclick = intro; $('back').onclick = stepBack;
+    addEventListener('keydown', e => { if (e.key === 'Escape') st.mode === 'close' ? stepBack() : st.mode === 'intro' && $('skip').click(); });
     addEventListener('resize', resize); resize(); intro();
 
     let t0 = performance.now();

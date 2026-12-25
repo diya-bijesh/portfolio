@@ -5,8 +5,9 @@ A portfolio that plays like a football game. The ball bounces onto a black scree
 There is nothing to install or build. Open `index.html`, or serve the folder with any static host (GitHub Pages works as is).
 
 - `js/content.js`: sections, panel text, player positions and looks. Start here.
+- `js/work.js`: the work experience text. `js/menu.js`: the game menus that show it.
 - `js/main.js`: the intro, the pass, the camera moves.
 - `js/players.js`: the anime characters: shading, outlines, poses, running. Also the ball.
 - `js/squad-data.js`: the character models. Built from the VRoid sample characters by pixiv (CC0), re-dressed as footballers.
 - `js/stadium.js`: pitch, stands, crowd, light.
-- `vendor/three.min.js`: three.js r159 (MIT). `fonts/`: Saira and Saira Stencil One (SIL OFL).
+- `vendor/three.min.js`: three.js r159 (MIT). `fonts/`: Saira and Saira Stencil One (SIL OFL, with Jersey 15).

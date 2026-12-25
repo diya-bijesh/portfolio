@@ -1,6 +1,6 @@
 /* Everything you edit lives here.
    Each entry is one player on the pitch.
-   html : what the see-through panel shows once the camera has swung round
+   html : what the see-through panel shows once the camera has swung round, or entries : a list like the one in js/work.js, shown as game menus
    x, z : where they stand (x: -22 left goal to 22 right goal, z: -14 far side to 14 near side)
    turn : which side the close-up is filmed from, in radians
    look : hair is swept, spiky or tied (mirror combs it the other way). ball is 'hand' (held at the hip) or 'feet' (under his boot).
@@ -10,7 +10,7 @@ const INTRO_NAME = ['AGATHIAN', 'BALASUBRAMANIAM']; /* the two lines the ball wr
 const TODO = '<p>Details go here in the next step.</p>';
 
 const SECTIONS = [
-  { id: 'work',         title: 'Work experience', number: 10, x: 2.5,   z: -7.4, turn: 0.75,  html: TODO, look: { hair: 'swept', hairColor: '#6b3f26', shine: '#ffc98a', eyes: '#c9772e', skin: '#ffe9d6', ball: 'hand', smile: 0.55 } },
+  { id: 'work',         title: 'Work experience', number: 10, x: 2.5,   z: -7.4, turn: 0.75,  entries: WORK, look: { hair: 'swept', hairColor: '#6b3f26', shine: '#ffc98a', eyes: '#c9772e', skin: '#ffe9d6', ball: 'hand', smile: 0.55 } },
   { id: 'projects',     title: 'Projects',        number: 7,  x: 8.2,   z: 6.6,  turn: -0.7,  html: TODO, look: { hair: 'spiky', hairColor: '#2b2b3d', shine: '#8fa3e8', eyes: '#3f7dff', skin: '#fff3e8', ball: 'feet', smile: 0.4 } },
   { id: 'achievements', title: 'Achievements',    number: 9,  x: 15.2,  z: -2.6, turn: -0.95, html: TODO, look: { hair: 'spiky', hairColor: '#f0c55c', shine: '#fff6cf', eyes: '#2fae6b', skin: '#f3c9a2', brow: '#a87a2c', ball: 'feet', smile: 0.65 } },
   { id: 'skills',       title: 'Skills',          number: 8,  x: -5.6,  z: 6.4,  turn: 0.6,   html: TODO, look: { hair: 'tied', hairColor: '#3b2219', shine: '#d99a72', eyes: '#8a4b2a', skin: '#d9a47c', ball: 'hand', smile: 0.5 } },
