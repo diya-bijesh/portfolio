@@ -190,11 +190,14 @@ const EDUCATION = [
 /* About me. Add paragraphs as text in the list. A link with no url shows as "Coming soon". */
 const ABOUT = {
   hello: 'Hi, I\'m Agathian.',
-  paragraphs: [],
+  paragraphs: [
+    'I\'m a Computer Science student at VIT Vellore. I\'m looking for roles where I can build AI agents, or work with data to make changes and solve real-world problems.',
+    'Outside of tech, I\'m passionate about filming and sports.'
+  ],
   links: [
     { icon: 'mail', name: 'Gmail', text: 'agasidequests005@gmail.com', url: 'mailto:agasidequests005@gmail.com' },
     { icon: 'in', name: 'LinkedIn', text: 'linkedin.com/in/agathian05', url: 'https://www.linkedin.com/in/agathian05' },
     { icon: 'git', name: 'GitHub', text: 'github.com/Agathian005', url: 'https://github.com/Agathian005' },
-    { icon: 'doc', name: 'Résumé', text: 'Open the PDF', url: 'resume/Agathian-Balasubramanian-Resume.pdf' }
+    { icon: 'doc', name: 'Résumé', text: 'Open the PDF', url: 'https://agathian.vercel.app/resume/Agathian-Balasubramanian-Resume.pdf' }
   ]
 };
