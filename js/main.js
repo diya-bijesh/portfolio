@@ -91,10 +91,43 @@
   const REST = { hold: 0, feet: 0, run: 0, close: 0 }, star = p => ({ hold: p.feet ? 0 : 1, feet: p.feet ? 1 : 0, run: 0, close: 1 });
   const faceUp = (p, x, z) => Math.atan2(x - p.home.x, z - p.home.z); /* everyone watches the ball */
 
+  /* ---------- the other team: they chase the ball, then drop back when you return to the pitch ---------- */
+  function chase(target) {
+    if (calm) return;
+    const field = others.filter(p => !p.keeper).sort((a, b) => Math.hypot(a.root.position.x - target.x, a.root.position.z - target.z) - Math.hypot(b.root.position.x - target.x, b.root.position.z - target.z));
+    field.forEach((p, i) => {
+      const from = i < 2 ? p.root.position : p.home, dx = target.x - from.x, dz = target.z - from.z, d = Math.hypot(dx, dz) || 1;
+      /* the nearest two close him down, the rest shift across a few steps */
+      const go = i < 2 ? Math.min(d - 2.5 - i * .7, 8.5 - i * 1.5) : Math.min(d - 4.5, 4.6 - i * .4), q = Math.max(0, go) / d;
+      let x = from.x + dx * q, z = from.z + dz * q;
+      const near = Math.hypot(x - target.x, z - target.z); /* leave a clear view for the close-up camera */
+      if (near < 9) { const a = Math.atan2(x - target.x, z - target.z), off = Math.atan2(Math.sin(a - target.turn), Math.cos(a - target.turn)); if (Math.abs(off) < 1) { const b = target.turn + (off < 0 ? -1 : 1) * 1.05; x = target.x + Math.sin(b) * near; z = target.z + Math.cos(b) * near; } }
+      p.dest = { x: THREE.MathUtils.clamp(x, -21, 21), z: THREE.MathUtils.clamp(z, -13, 13), wait: .08 + i * .07, pace: 7.6 - i * .35 };
+    });
+    const k = others.find(p => p.keeper); if (k) k.dest = { x: k.home.x - .5, z: THREE.MathUtils.clamp(target.z * .28, -2.3, 2.3), wait: .15, pace: 3 };
+  }
+  const dropBack = () => others.forEach((p, i) => { p.dest = { x: p.home.x, z: p.home.z, wait: .1 + i * .06, pace: 5.4 }; });
+  function runAbout(dt) {
+    for (const p of others) {
+      const t = p.dest, at = p.root.position; if (!t) continue;
+      if ((t.wait -= dt) > 0) continue;
+      const dx = t.x - at.x, dz = t.z - at.z, d = Math.hypot(dx, dz), want = d < .12 ? 0 : Math.min(t.pace, d * 3.2 + .5);
+      p.pace = (p.pace || 0) + (want - (p.pace || 0)) * (1 - Math.exp(-dt * 7));
+      if (want) {
+        let vx = dx / d, vz = dz / d; /* step round anyone in the way */
+        for (const q of everyone()) if (q !== p) { const ox = at.x - q.root.position.x, oz = at.z - q.root.position.z, o = Math.hypot(ox, oz); if (o < 1.9 && o > .01) { const push = (1.9 - o) / 1.9 * 1.5; vx += (ox / o - oz / o * .7) * push; vz += (oz / o + ox / o * .7) * push; } }
+        const l = Math.hypot(vx, vz) || 1, step = Math.min(p.pace * dt, d); at.x += vx / l * step; at.z += vz / l * step;
+        if (p.pace > 1) p.wantYaw = Math.atan2(vx, vz);
+      }
+      p.goal.run = THREE.MathUtils.clamp((p.pace - .4) / 4.5, 0, 1);
+      if (!want && p.pace < .6) p.wantYaw = Math.atan2(ball.position.x - at.x, ball.position.z - at.z); /* arrived: eyes on the ball */
+    }
+  }
+
   /* ---------- sequences ---------- */
   function setMode(m) { ball.layers[m === 'intro' ? 'disable' : 'enable'](2); ball.material.emissiveIntensity = m === 'intro' ? 0 : .32; st.mode = m; root.classList.toggle('play', m === 'play'); root.classList.toggle('close', m === 'close'); $('skip').hidden = m !== 'intro'; $('replay').hidden = m === 'intro'; }
   const everyone = () => [...squad, ...others];
-  function lineUp(show) { for (const p of everyone()) { p.root.visible = show; p.root.position.set(p.home.x, 0, p.home.z); Object.assign(p.goal, REST); Object.assign(p.pose, REST); p.wantYaw = faceUp(p, 0, 0); if (show) p.yaw = p.wantYaw; } }
+  function lineUp(show) { for (const p of everyone()) { p.dest = null; p.pace = 0; p.root.visible = show; p.root.position.set(p.home.x, 0, p.home.z); Object.assign(p.goal, REST); Object.assign(p.pose, REST); p.wantYaw = faceUp(p, 0, 0); if (show) p.yaw = p.wantYaw; } }
 
   async function intro() {
     const me = fresh(), on = () => me === run;
@@ -156,7 +189,8 @@
 
   function tidy() { /* leave nobody half way through a run-on */
     st.spin = null; dark(0); title.fade(0);
-    for (const p of everyone()) { p.root.visible = true; p.root.position.set(p.home.x, 0, p.home.z); Object.assign(p.goal, REST); } st.hold = null;
+    for (const p of others) p.root.visible = true; /* wherever they have run to, they carry on from there */
+    for (const p of squad) { p.root.visible = true; p.root.position.set(p.home.x, 0, p.home.z); Object.assign(p.goal, REST); } st.hold = null;
   }
 
   /* pass to a player, then swing from overhead down to their face */
@@ -172,8 +206,9 @@
     const b0 = ball.position.clone(), g0 = b0.y - ball.scale.x;
     const dir = Math.atan2(b0.x - s.x, b0.z - s.z); p.wantYaw = faceUp(p, b0.x, b0.z);
     if (from && from !== p) { from.wantYaw = faceUp(from, s.x, s.z); }
-    for (const q of everyone()) if (q !== p && q !== from) q.wantYaw = faceUp(q, s.x, s.z);
-    const reach = Math.hypot(b0.x - s.x, b0.z - s.z), secs = Math.min(1.25, .55 + reach * .035), loft = reach > 9 ? reach * .13 : 0;
+    for (const q of squad) if (q !== p && q !== from) q.wantYaw = faceUp(q, s.x, s.z);
+    chase(s);
+    const reach = Math.hypot(b0.x - s.x, b0.z - s.z), secs = Math.min(1.5, .75 + reach * .04), loft = reach > 9 ? reach * .13 : 0;
     const bend = (s.z > b0.z ? 1 : -1) * Math.min(2.4, reach * .13), nx = -(s.z - b0.z) / (reach || 1), nz = (s.x - b0.x) / (reach || 1);
     const tx = s.x + Math.sin(dir) * .85, tz = s.z + Math.cos(dir) * .85;
     stadium.plantGrass(s.x, s.z);
@@ -198,7 +233,7 @@
 
   async function back() {
     const p = st.at, me = fresh(); if (!p) return;
-    setMode('pass'); Object.assign(p.goal, REST); st.drift = 0; p.wantYaw = faceUp(p, 0, 0);
+    setMode('pass'); dropBack(); Object.assign(p.goal, REST); st.drift = 0; p.wantYaw = faceUp(p, 0, 0);
     const top = topView(), b1 = ball.position.clone(), fx = p.home.x + (tall ? 1.1 : .5), fz = p.home.z + (tall ? -.4 : 1.1); st.hold = null;
     tween(.8, t => { ball.position.set(mix(b1.x, fx, t), mix(b1.y, ball.scale.x, t * t), mix(b1.z, fz, t)); }, ease.lin);
     if (calm) Object.assign(rig, top);
@@ -231,12 +266,13 @@
     scene.fog.near = rig.r + mix(14, 40, high); scene.fog.far = rig.r + mix(95, 260, high); stadium.sky.position.copy(camera.position);
 
     const grow = tall ? 1.7 : 1.4;
+    runAbout(dt);
     for (const p of squad) p.ring.visible = p.root.visible;
     for (const p of everyone()) if (p.root.visible) {
       const want = SIZE * mix(1, grow, high) * (p.lift = mix(p.lift || 1, p === st.hover ? 1.12 : 1, 1 - Math.exp(-dt * 12)));
       p.root.scale.setScalar(want); p.update(dt, now);
 p.root.rotation.y = p.yaw;
-      p.body.visible = p === st.at || camera.position.distanceTo(p.root.position) > 4.6; /* never let anyone block the shot */
+      p.body.visible = p === st.at || camera.position.distanceTo(p.root.position) > (p.dest ? mix(7.4, 4.6, high) : 4.6); /* never let anyone block the shot */
       if (p.ring) { const m = p.ring.material, hot = p === st.hover || p === st.at && st.mode === 'pass'; p.ring.position.set(p.root.position.x, .03, p.root.position.z); p.ring.scale.setScalar(want / SIZE * (hot ? 1.12 + Math.sin(now * 7) * .05 : 1)); m.opacity = high * (hot ? 1 : .8); p.ring.visible = m.opacity > .01; }
     }
     if (st.mode !== 'intro') { const y = ball.position.y - ball.scale.x; ball.scale.setScalar(mix(ball.scale.x, (st.hold || st.mode === 'close' ? .185 : BALL * mix(1, tall ? 2.4 : 1.9, high)), 1 - Math.exp(-dt * 9))); ball.position.y = y + ball.scale.x; }
@@ -325,6 +361,7 @@ p.root.rotation.y = p.yaw;
     const RIVALS = [['spiky', '#4a3a34', '#f3d2b3', 0], ['swept', '#1f2230', '#fff0e2', 1], ['tied', '#6d4a2c', '#e6b58e', 0], ['swept', '#3a3f55', '#f7dcc2', 0], ['spiky', '#a8622c', '#c98f66', 1], ['swept', '#d8b06a', '#fff3e8', 0]]
       .map(([hair, hairColor, skin, mirror]) => ({ hair, hairColor, skin, mirror, eyes: '#6b7f9c', shine: '#dfe6f5', smile: .2 }));
     others = OPPONENTS.map(([x, z], i) => add({ kit: 'away', number: [5, 6, 3, 11, 2, 12][i % 6], look: RIVALS[i % RIVALS.length] }, { x, z }));
+    others[others.length - 1].keeper = true; /* the last one stays on his goal line */
 
     const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
     const pick = e => { if (st.mode !== 'play') return -1; pt.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); ray.setFromCamera(pt, camera); const h = ray.intersectObjects(squad.map(p => p.hit))[0]; return h ? h.object.userData.i : -1; };
