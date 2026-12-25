@@ -285,8 +285,12 @@ export const SKILLS: [string, string, Skill[]][] = [
     { code: "CN", name: "1D-CNN", note: "Scans the behaviour signals for small, local patterns.", used: ["insider-threat"] },
     { code: "ML", name: "MLP", note: "A basic neural network, used to compare deep learning with the tree models.", used: ["insider-threat"] },
     { code: "TF", name: "TensorFlow and Keras", note: "Used to build and train the models that recognise plant diseases.", used: ["plant-disease"] },
+    { code: "Cv", name: "CNN", note: "Built a small image model from scratch to recognise plant diseases, and compared it with bigger ready-made ones.", used: ["plant-disease"] },
     { code: "TL", name: "Transfer Learning", note: "Took MobileNetV2 and ResNet50, which already know everyday photos, and taught them leaves.", used: ["plant-disease"] },
     { code: "Fe", name: "Feature Engineering", note: "Turned raw logins, USB use and web visits into 18 behaviour signals, then kept the ones that help.", used: ["insider-threat"] },
+    { code: "Np", name: "NumPy", note: "Used to shuffle and split the leaf photos, and to work with the model’s predictions.", used: ["plant-disease"] },
+    { code: "Pa", name: "Pandas", note: "Put the results of the three plant disease models in one table to compare them.", used: ["plant-disease"] },
+    { code: "Mp", name: "Matplotlib", note: "Drew the training charts and the heatmaps on the leaves.", used: ["plant-disease"] },
     { code: "R", name: "R and ggplot2", note: "Explored data and made visualizations with them in my HarvardX course.", used: ["harvard"] },
   ]],
   ["Trust", "Checking and explaining", [
@@ -302,6 +306,8 @@ export const SKILLS: [string, string, Skill[]][] = [
   ["Tools", "Cloud, databases and design", [
     { code: "Gi", name: "Git and GitHub", note: "Where I keep my code and its history.", used: [], course: "My development projects" },
     { code: "Fi", name: "Figma", note: "For UI and UX design, and for planning this portfolio.", used: [], course: "This portfolio" },
+    { code: "Co", name: "Google Colab", note: "Trained the plant disease models here, on a free GPU.", used: ["plant-disease"] },
+    { code: "Gr", name: "Gradio", note: "Made a quick demo to test the plant disease model before building the real app.", used: ["plant-disease"] },
     { code: "My", name: "MySQL", note: "Relational databases and SQL queries.", used: [], course: "Database coursework" },
     { code: "Rd", name: "AWS RDS", note: "Managed relational databases on AWS.", used: [], course: "AWS cloud coursework" },
     { code: "Dy", name: "AWS DynamoDB", note: "AWS’s NoSQL database.", used: [], course: "AWS cloud coursework" },
