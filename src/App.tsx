@@ -4,7 +4,7 @@ import Intro from "./Intro";
 import Course from "./Course";
 import { Achievements, Company, Experience, Home, Liked, Profile, Projects, Search, Skills } from "./Pages";
 import ProjectPage, { type Section, sectionsOf } from "./Project";
-import { albumOf, GITHUB, LIBRARY, PROJECTS, project } from "./data";
+import { albumOf, EMAIL, GITHUB, LINKEDIN, LIBRARY, PROJECTS, project } from "./data";
 import { art, Bead, Cover, COVERS, Icon, Txt } from "./ui";
 
 const ROUTES = ["home", "search", "projects", "experience", "achievements", "skills", "profile", "liked", "ebay", "upsmart", "harvard", ...PROJECTS.map((p) => p.id)];
@@ -159,8 +159,8 @@ export default function App() {
             <h3>Diya Bijesh</h3>
             <p>B.Tech in Computer Science and Engineering (Data Science) at VIT. Former AI Engineering Intern at eBay.</p>
             <ul className="links">
-              <li><Icon n="mail" /> Gmail <Txt>[add address]</Txt></li>
-              <li><Icon n="link" /> LinkedIn <Txt>[add link]</Txt></li>
+              <li><a href={`mailto:${EMAIL}`}><Icon n="mail" /> Gmail</a></li>
+              <li><a href={LINKEDIN} target="_blank" rel="noreferrer"><Icon n="link" /> LinkedIn</a></li>
               <li><a href={GITHUB} target="_blank" rel="noreferrer"><Icon n="open" /> GitHub</a></li>
             </ul>
           </section>

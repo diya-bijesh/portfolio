@@ -1,6 +1,6 @@
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
 import { Eq, Heart, type Ctx } from "./App";
-import { GITHUB, LIBRARY, SKILLS, project, type Skill } from "./data";
+import { CERTIFICATE, EMAIL, GITHUB, LIBRARY, LINKEDIN, RESUME, SKILLS, project, type Skill } from "./data";
 import { find } from "./search";
 import { art, Bead, Cover, Icon, Txt } from "./ui";
 
@@ -123,10 +123,19 @@ export function Skills(c: Ctx) {
 }
 
 export function Profile(c: Ctx) {
+  const cert = useRef<HTMLDialogElement>(null);
   return <div className="page"><Head back={c.back} id="profile" kind="Artist" title="Diya Bijesh">Student, builder, former AI Engineering Intern at eBay</Head>
-    <div className="body prof"><div><h2 className="h">About me</h2><p className="lead"><Txt>[Three or four sentences in your own voice: what you like building, what you’re curious about, and one thing that isn’t on your resume]</Txt></p>
+    <div className="body prof"><div><h2 className="h">About me</h2><p className="bio">Hey, I’m Diya! I’m someone who loves understanding how technology works and, more importantly, how it can be used to solve real-world problems. I’m curious by nature, always interested in learning something new, and enjoy exploring the little details behind how things work. Outside of tech, you’ll probably find me dancing, discovering new music, or finding inspiration in everyday things.</p>
       <h2 className="h">Education</h2><div className="box edu"><b>B.Tech, Computer Science and Engineering (Data Science)</b><p>VIT, Tamil Nadu • 2023 to 2027</p></div>
-      <h2 className="h">Resume</h2><div className="box edu"><p><Txt>[Add your latest PDF and it will open from here]</Txt></p></div></div>
-      <div><h2 className="h">Find me</h2><ul className="find-me"><li><Icon n="mail" /><span><b>Gmail</b><small><Txt>[add address]</Txt></small></span></li><li><Icon n="link" /><span><b>LinkedIn</b><small><Txt>[add link]</Txt></small></span></li><li><a href={GITHUB} target="_blank" rel="noreferrer"><Icon n="open" /><span><b>GitHub</b><small>diya-bijesh</small></span></a></li></ul>
-        <button className="pill" onClick={() => c.go("")}>Back to the scrapbook</button></div></div></div>;
+      <button className="box edu link" onClick={() => cert.current?.showModal()}><span><b>Data Science: Visualization</b><p>HarvardX • 2025 • Scored 95%</p></span><em>View certificate</em></button></div>
+      <div><h2 className="h">Find me</h2><ul className="find-me">
+        <li><a href={`mailto:${EMAIL}`}><Icon n="mail" /><span><b>Gmail</b><small>{EMAIL}</small></span></a></li>
+        <li><a href={LINKEDIN} target="_blank" rel="noreferrer"><Icon n="link" /><span><b>LinkedIn</b><small>linkedin.com/in/diyarb</small></span></a></li>
+        <li><a href={GITHUB} target="_blank" rel="noreferrer"><Icon n="open" /><span><b>GitHub</b><small>diya-bijesh</small></span></a></li>
+        <li><a href={RESUME} target="_blank" rel="noreferrer"><Icon n="file" /><span><b>Resume</b><small>Open the PDF</small></span></a></li></ul>
+        <button className="pill" onClick={() => c.go("")}>Back to the scrapbook</button></div></div>
+    <dialog className="cert" ref={cert} aria-label="HarvardX certificate" onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
+      <div><header><b>HarvardX certificate</b><a href={CERTIFICATE} target="_blank" rel="noreferrer">Verify on edX</a><button className="round" onClick={() => cert.current?.close()} aria-label="Close"><Icon n="close" /></button></header>
+        <img src={art("harvard-certificate")} alt="Verified certificate from HarvardX for Diya R B, Data Science: Visualization, issued July 6, 2025" /></div>
+    </dialog></div>;
 }

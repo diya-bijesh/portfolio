@@ -15,7 +15,7 @@ const WORDS: Record<string, string[]> = {
   achievements: ["Hackathon", "Caterpillar", "Runner-up", "Award", "Prize", "Certificate", "Harvard", "HarvardX", "Course", "Data visualization", "ShiftMate"],
   skills: ["Skills", "Tech stack", "Tools", "Technologies", ...SKILLS.flatMap(([, , s]) => s.map((x) => x.name))],
   liked: ["Liked", "Saved", "Favourite", "Favorite"],
-  profile: ["LinkedIn", "Gmail", "Email", "Mail", "Contact", "GitHub", "Resume", "CV", "About me", "Bio", "Education", "College", "University", "Degree", "VIT", "B.Tech", "Computer Science", "Data Science", "Student", "Hire"],
+  profile: ["LinkedIn", "Gmail", "Email", "Mail", "Contact", "GitHub", "Resume", "CV", "About me", "Bio", "Education", "College", "University", "Degree", "VIT", "B.Tech", "Computer Science", "Data Science", "Student", "Hire", "HarvardX", "Certificate", "Dance", "Music"],
 };
 const SMALL = new Set("a an and any are at by did do does for from has have her in into is it me my of on or she show that the there to used using was which who with worked you your".split(" "));
 

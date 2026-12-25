@@ -270,3 +270,8 @@ export const SKILLS: [string, string, Skill[]][] = [
   ]],
 ];
 export const GITHUB = "https://github.com/diya-bijesh";
+export const EMAIL = "diyabijesh05@gmail.com";
+export const LINKEDIN = "https://www.linkedin.com/in/diyarb";
+/** The PDF lives in public/. This copy has no phone number, because anyone can open it. */
+export const RESUME = "/Diya-Bijesh-Resume.pdf";
+export const CERTIFICATE = "https://courses.edx.org/certificates/3b240024000c4716976e8d2344731669";
