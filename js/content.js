@@ -3,7 +3,7 @@
    html : what the see-through panel shows once the camera has swung round
    x, z : where they stand (x: -22 left goal to 22 right goal, z: -14 far side to 14 near side)
    turn : which side the close-up is filmed from, in radians */
-const INTRO_NAME = 'AGATHIAN'; /* the word the ball writes on the dark screen */
+const INTRO_NAME = ['AGATHIAN', 'BALASUBRAMANIAM']; /* the two lines the ball writes on the black screen */
 
 const TODO = '<p>Details go here in the next step.</p>';
 

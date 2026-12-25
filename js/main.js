@@ -2,15 +2,14 @@
   const $ = id => document.getElementById(id), root = document.documentElement;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas: $('game'), antialias: true }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas: $('game'), antialias: false }); }
   catch (e) { $('fallback').hidden = false; $('skip').hidden = true; return; }
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .92;
 
-  const scene = new THREE.Scene(); scene.fog = new THREE.Fog('#f3dcb6', 60, 220);
+  const scene = new THREE.Scene(); scene.fog = new THREE.Fog('#050a1c', 60, 220);
   const camera = new THREE.PerspectiveCamera(32, 1, .3, 700);
   const BALL = .22;
-  let stadium, ball, squad = [], others = [], title, veil, W = 1, H = 1, tall = false, now = 0;
+  let stadium, screen, ball, squad = [], others = [], title, veil, W = 1, H = 1, tall = false, now = 0;
 
   /* The camera orbits a target. p: 0 looks straight down, 1.5 is eye level. sx, sy push the subject off centre. */
   const rig = { x: 0, y: 0, z: 0, r: 60, p: .2, a: 0, f: 32, sx: 0, sy: 0 };
@@ -35,7 +34,7 @@
   const topView = () => tall
     ? { x: 0, y: 0, z: 0, r: fit(33, 52), p: .16, a: Math.PI / 2, f: 32, sx: 0, sy: .01 }
     : { x: 0, y: 0, z: 0, r: fit(48, 34.5), p: .24, a: 0, f: 32, sx: 0, sy: 0 };
-  const closeView = s => ({ x: s.x, y: tall ? 1.35 : 1.42, z: s.z, r: tall ? 12.8 : 7.4, p: 1.47, a: s.turn, f: 32, sx: tall ? 0 : .2, sy: tall ? .175 : 0 });
+  const closeView = s => ({ x: s.x, y: tall ? 1.4 : 1.5, z: s.z, r: tall ? 9.6 : 5.7, p: 1.55, a: s.turn, f: 41, sx: tall ? 0 : .2, sy: tall ? .175 : 0 });
 
   /* ---------- ball ---------- */
   const last = V(), axis = V(), step = V();
@@ -51,41 +50,42 @@
     return [p.root.position.x + lx * Math.cos(yaw) + lz * Math.sin(yaw), p.root.position.z - lx * Math.sin(yaw) + lz * Math.cos(yaw)];
   };
 
-  /* ---------- the dark opening: a see-through black sheet over the stadium, with the name on top ----------
-     Layer 1 is drawn after everything else, so the ball and the name stay bright while the ground is dark. */
+  /* ---------- the opening: an almost black screen with the name written on it ----------
+     Layer 1 is drawn after everything else, so the ball and the name stay bright on the black. */
   function buildTitle() {
     veil = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
       blending: THREE.CustomBlending, depthTest: false, depthWrite: false, uniforms: { o: { value: 0 }, full: { value: 0 } },
-      vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      /* darkest in a soft band behind the name, thinner above and below */
-      fragmentShader: 'varying vec2 u;uniform float o,full;void main(){float b=exp(-pow(abs(u.y-.5)/.27,4.));float a=mix(mix(.7,.93,b),1.,full);gl_FragColor=vec4(.006,.022,.014,a*o);}'
+      vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: 'uniform float o,full;void main(){gl_FragColor=vec4(.0012,.0022,.003,mix(.99,1.,full)*o);}'
     }));
     veil.frustumCulled = false; veil.renderOrder = -1; /* first, so the ball lands on top of it */ veil.visible = false; veil.layers.set(1); scene.add(veil);
 
-    const cw = 2048, ch = 512, r = seeded(77); let ink = 1, cap = 1;
-    const tex = makeTexture(cw, ch, g => {
-      g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = '100px "Saira Stencil One", sans-serif';
-      const size = Math.min(380, 100 * (cw - 130) / g.measureText(INTRO_NAME).width); g.font = g.font.replace(/[\d.]+px/, size + 'px');
-      const m = g.measureText(INTRO_NAME), up = m.actualBoundingBoxAscent, y = ch / 2 + up / 2; ink = m.width / cw; cap = up / ch;
-      const fill = g.createLinearGradient(0, y - up, 0, y); fill.addColorStop(0, '#ffffff'); fill.addColorStop(.55, '#f4fff7'); fill.addColorStop(1, '#b4e8c4');
-      g.fillStyle = fill; g.shadowColor = 'rgba(64,200,120,.55)'; g.shadowBlur = 34; g.fillText(INTRO_NAME, cw / 2, y);
-      g.shadowBlur = 0; g.fillText(INTRO_NAME, cw / 2, y);
-      g.globalCompositeOperation = 'destination-out'; /* light wear in the paint */
-      for (let i = 0; i < 4500; i++) { g.globalAlpha = r() * .3; g.fillRect(r() * cw, r() * ch, 1 + r() * 2, 2 + r() * 6); }
+    const cw = 2048, ch = 440, holder = new THREE.Group(); scene.add(holder);
+    const font = px => px + 'px "Saira Stencil One", sans-serif', probe = makeCanvas(8, 8, () => {}).getContext('2d'); probe.font = font(100);
+    const base = 100 * (cw - 60) / probe.measureText(INTRO_NAME[1]).width, sizes = [Math.min(base * 1.5, 100 * (cw - 60) / probe.measureText(INTRO_NAME[0]).width), base];
+    const rows = INTRO_NAME.map((text, n) => {
+      const row = {}, tex = makeTexture(cw, ch, g => {
+        g.textAlign = 'center'; g.font = font(sizes[n]);
+        const m = g.measureText(text), up = m.actualBoundingBoxAscent, y = ch / 2 + up / 2; row.ink = m.width / cw; row.cap = up / cw;
+        const fill = g.createLinearGradient(0, y - up, 0, y); fill.addColorStop(0, '#ffffff'); fill.addColorStop(.6, '#ffffff'); fill.addColorStop(1, '#a9e0b8');
+        g.fillStyle = fill; g.fillText(text, cw / 2, y);
+      });
+      const mesh = row.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, ch / cw).translate(.5, 0, 0), new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(3, 3, 3), transparent: true, depthWrite: false, fog: false }));
+      mesh.layers.set(1); mesh.renderOrder = 2; mesh.visible = false; mesh.position.x = -.5; holder.add(mesh);
+      row.show = p => { const u = Math.max(.0001, .5 + row.ink * (p - .5)); mesh.visible = p > 0; mesh.scale.x = u; tex.repeat.x = u; };
+      return row;
     });
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, ch / cw).translate(.5, 0, 0), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, fog: false }));
-    const holder = new THREE.Group(); holder.add(mesh); scene.add(holder); mesh.layers.set(1); mesh.renderOrder = 2; mesh.visible = false;
     title = {
-      far: 8, x0: 0, x1: 0, h: 1, mesh,
+      far: 8, rows, edge: 0, h: 1,
       place() { /* square to the camera, sized to the screen */
-        const vh = 2 * this.far * Math.tan(rig.f * Math.PI / 360), w = Math.min(vh * W / H * (tall ? .76 : .74), vh * 1.7) / ink;
-        aimCamera(); holder.position.copy(camera.position); holder.quaternion.copy(camera.quaternion); holder.translateZ(-this.far); holder.scale.setScalar(w); mesh.position.x = -.5;
-        this.x0 = -w * ink / 2; this.x1 = -this.x0; this.h = w * ch / cw * cap; holder.updateMatrixWorld();
-        this.show(0); mesh.material.opacity = 1;
+        aimCamera(); const vh = 2 * this.far * Math.tan(rig.f * Math.PI / 360), vw = vh * W / H, w = Math.min(vw * (tall ? .94 : .8), vh * 1.75);
+        holder.position.copy(camera.position); holder.quaternion.copy(camera.quaternion); holder.translateZ(-this.far); holder.scale.setScalar(w); this.edge = vw / 2;
+        const [a, b] = rows, gap = b.cap * .5, full = a.cap + gap + b.cap; a.mesh.position.y = full / 2 - a.cap / 2; b.mesh.position.y = -full / 2 + b.cap / 2;
+        for (const r of rows) { r.x1 = w * r.ink / 2; r.x0 = -r.x1; r.y = r.mesh.position.y * w; r.h = r.cap * w; r.show(0); r.mesh.material.opacity = 1; }
+        holder.updateMatrixWorld();
       },
-      at(x, y, near) { return holder.position.clone().add(new THREE.Vector3(x, y, near).applyQuaternion(holder.quaternion)); },
-      show(p) { const u = Math.max(.0001, .5 + ink * (p - .5)); mesh.visible = p > 0; mesh.scale.x = u; tex.repeat.x = u; },
-      fade(o) { mesh.material.opacity = o; if (o <= 0) mesh.visible = false; }
+      at(x, y, near) { return new THREE.Vector3(x, y, near).applyQuaternion(holder.quaternion).add(holder.position); },
+      fade(o) { for (const r of rows) { r.mesh.material.opacity = o; if (o <= 0) r.mesh.visible = false; } }
     };
   }
   const dark = (o, full = 0) => { veil.material.uniforms.o.value = o; veil.material.uniforms.full.value = full; veil.visible = o > 0; };
@@ -101,37 +101,36 @@
     dark(0); title.fade(0);
     if (calm) { await wait(.05); return on() && kickOff(true); }
 
-    /* 1. out of the dark, the ball comes at you */
-    st.spin = null; stadium.plantGrass(0, 5);
-    Object.assign(rig, { x: 0, y: 1.25, z: 5, r: 6.2, p: 1.53, a: 0, f: 38, sx: 0, sy: 0 });
-    title.place(); const big = .42, small = Math.min(.42, title.h * .36); ball.scale.setScalar(big);
-    dark(1, 1); tween(1.3, t => dark(1, 1 - t), ease.sine);
-    const hop = [[-5, 9, -30], [1.6, 0, -9], [.7, 0, -.5], [0, .75, tall ? 7.6 : 8.9]], peak = [5.5, 3.1, 1.3], secs = [.95, .7, .62];
-    placeBall(...hop[0]); last.copy(ball.position);
-    for (let i = 0; i < 3; i++) {
-      const [x0, y0, z0] = hop[i], [x1, y1, z1] = hop[i + 1];
-      await tween(secs[i], t => placeBall(mix(x0, x1, t), mix(y0, y1, t) + 4 * t * (1 - t) * peak[i] * (i ? 1 : .35), mix(z0, z1, t)), ease.lin);
-    }
-    st.spin = { axis: new THREE.Vector3(.25, 1, 0).normalize(), speed: 5 };
-    await tween(.8, t => placeBall(0, hop[3][1] + Math.sin(Math.PI * t) * .1, hop[3][2]), ease.lin);
+    /* 1. black screen: the ball bounces in from the side */
+    const top = topView(); Object.assign(rig, top, { r: top.r * .7 });
+    title.place(); dark(1, 1); tween(1.2, t => dark(1, 1 - t), ease.sine);
+    const [a, b] = title.rows, R = b.h * .62, go = p => ball.position.copy(p); st.spin = null;
+    ball.scale.setScalar(R); go(title.at(-title.edge - R * 3, a.y, R)); last.copy(ball.position); await wait(.35);
+    await tween(.95, t => { const x = mix(-title.edge - R * 1.5, a.x0, t), k = t < .6 ? t / .6 : (t - .6) / .4, hgt = t < .6 ? 1.1 : .45; go(title.at(x, a.y - a.h / 2 + R + 4 * k * (1 - k) * hgt * a.h, R)); }, ease.lin);
 
-    /* 2. it swings to the left edge and writes the name across the screen */
-    st.spin = null;
-    const s = ball.position.clone(), start = title.at(title.x0 - small, 0, small), bend = title.at(title.x0 * 1.25, -title.h * .9, 2.2);
-    await tween(.85, t => { const q = 1 - t; ball.scale.setScalar(mix(big, small, t)); ball.position.set(0, 0, 0).addScaledVector(s, q * q).addScaledVector(bend, 2 * q * t).addScaledVector(start, t * t); }, ease.sine);
-    await tween(1.55, t => { title.show(t); ball.position.copy(title.at(mix(title.x0, title.x1, t), Math.sin(t * 25) * title.h * .3 * Math.sin(Math.PI * t) ** .5, small)); }, ease.sine);
-    title.show(1);
-    const off = ball.position.clone(), rest = title.at(title.x1 + small * 1.7, -title.h / 2 + small, small);
-    await tween(.4, t => ball.position.lerpVectors(off, rest, t), ease.out);
-    await wait(.75);
+    /* 2. it writes both lines */
+    const write = (r, d) => tween(d, t => { r.show(t); go(title.at(mix(r.x0, r.x1, t), r.y + Math.cos(t * 20) * (r.h / 2 - R * .8) * -1, R)); }, ease.sine);
+    await write(a, 1.05); a.show(1);
+    const p0 = ball.position.clone(), p1 = title.at(a.x1 + a.h * 1.4, a.y, R * 2), p2 = title.at(b.x0 - a.h * 1.4, b.y, R * 2), p3 = title.at(b.x0, b.y - (b.h / 2 - R * .8), R);
+    await tween(.6, t => { const q = 1 - t; ball.position.set(0, 0, 0).addScaledVector(p0, q * q * q).addScaledVector(p1, 3 * q * q * t).addScaledVector(p2, 3 * q * t * t).addScaledVector(p3, t * t * t); }, ease.sine);
+    await write(b, 1.35); b.show(1);
 
-    /* 3. the black slowly lifts while the ball drops to the centre spot */
-    const e = ball.position.clone(), r1 = small;
-    moveRig({ x: 0, y: 0, z: 0, r: tall ? fit(20, 26) : fit(33, 19), p: .42, f: 32 }, 2.6, ease.sine);
-    tween(.9, t => title.fade(1 - t), ease.sine); tween(2.5, t => dark(1 - t), ease.sine);
-    await tween(2.1, t => { ball.scale.setScalar(mix(r1, .5, t)); const y = mix(e.y, .5, t) + Math.sin(Math.PI * t) * 2.6; ball.position.set(mix(e.x, 0, t), y, mix(e.z, 0, t)); }, ease.sine);
-    st.spin = { axis: new THREE.Vector3(0, 1, 0), speed: 13 };
-    await wait(.75);
+    /* 3. it comes to the middle, right up to the screen, and rotates */
+    const s0 = ball.position.clone(), big = .42, mid = title.at(0, 0, tall ? 3 : 4.2);
+    await tween(.35, t => go(s0.clone().lerp(title.at(b.x1 + R * 2, b.y, R), t)), ease.out);
+    const s1 = ball.position.clone(), via = title.at(b.x1 * .8, -b.h * 3.2, 2.6);
+    await tween(.8, t => { const q = 1 - t; ball.scale.setScalar(mix(R, big, t)); ball.position.set(0, 0, 0).addScaledVector(s1, q * q).addScaledVector(via, 2 * q * t).addScaledVector(mid, t * t); }, ease.sine);
+    const turn = st.spin = { axis: new THREE.Vector3(.2, 1, .15).normalize(), speed: 4 };
+    tween(.8, t => title.fade(1 - t), ease.sine);
+    await tween(1, t => { turn.speed = mix(4, 15, t); }, ease.sine);
+
+    /* 4. it falls away from you onto the centre spot while the lights come up */
+    const R1 = BALL * (tall ? 2.4 : 1.9), spot0 = new THREE.Vector3(0, R1, 0);
+    moveRig(top, 2.3, ease.sine); tween(1.9, t => dark(1 - t), ease.sine);
+    await tween(1.05, t => { ball.scale.setScalar(mix(big, R1, t)); ball.position.lerpVectors(mid, spot0, t); }, t => t * t * (1.6 - .6 * t));
+    turn.axis.set(0, 1, 0);
+    for (const [d, y] of [[.5, 5], [.34, 2], [.2, .6]]) await tween(d, t => { ball.position.y = R1 + 4 * t * (1 - t) * y; }, ease.lin);
+    await wait(.35);
     if (on()) kickOff();
   }
 
@@ -227,7 +226,7 @@
     const a = rig.a + Math.sin(st.drift * .35) * .09;
 
     aimCamera(a);
-    scene.fog.near = rig.r + mix(9, 25, high); scene.fog.far = rig.r + mix(78, 230, high); stadium.sky.position.copy(camera.position);
+    scene.fog.near = rig.r + mix(14, 40, high); scene.fog.far = rig.r + mix(95, 260, high); stadium.sky.position.copy(camera.position);
 
     const grow = tall ? 1.75 : 1.45;
     for (const p of squad) p.ring.visible = p.root.visible;
@@ -239,7 +238,7 @@
     }
     if (st.mode !== 'intro') { const y = ball.position.y - ball.scale.x; ball.scale.setScalar(mix(ball.scale.x, BALL * mix(1, tall ? 2.4 : 1.9, high), 1 - Math.exp(-dt * 9))); ball.position.y = y + ball.scale.x; }
     roll(dt);
-    stadium.blades.visible = rig.r < 24; stadium.aimSun(rig.x, rig.z, Math.min(32, Math.max(5, rig.r * .75)));
+    stadium.wave(now); stadium.blades.visible = rig.r < 24; stadium.aimSun(rig.x, rig.z, Math.min(32, Math.max(5, rig.r * .75)));
 
     if (st.mode === 'play') for (const p of squad) { /* hang each name tag just below its player */
       v.set(p.root.position.x, 0, p.root.position.z).project(camera);
@@ -249,17 +248,49 @@
     draw();
   }
 
+  /* ---------- the 16-bit look: draw small, outline every shape in black, limit the colours ---------- */
+  function buildScreen() {
+    const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+    rt.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
+    const u = { c: { value: rt.texture }, d: { value: rt.depthTexture }, s: { value: new THREE.Vector2() }, nf: { value: new THREE.Vector2(camera.near, camera.far) } };
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `
+        uniform sampler2D c,d; uniform vec2 s,nf;
+        float inv(vec2 o){float z=texture2D(d,(gl_FragCoord.xy+o)/s).x*2.-1.;return (nf.y+nf.x-z*(nf.y-nf.x))/(2.*nf.x*nf.y);} /* 1 / distance */
+        float bayer(vec2 p){p=mod(floor(p),4.);vec2 a=mod(p,2.),b=floor(p/2.);float m=a.x*2.+a.y*3.-4.*a.x*a.y,n=b.x*2.+b.y*3.-4.*b.x*b.y;return (m*4.+n+.5)/16.;}
+        void main(){
+          vec3 k=texture2D(c,gl_FragCoord.xy/s).rgb*1.12;
+          k=clamp(k*(2.51*k+.03)/(k*(2.43*k+.59)+.14),0.,1.);
+          k=pow(k,vec3(1./2.2));
+          float g=dot(k,vec3(.3,.59,.11)); k=clamp(mix(vec3(g),k,1.12),0.,1.);
+          float i=inv(vec2(0.)),x=inv(vec2(1.,0.))+inv(vec2(-1.,0.))-2.*i,y=inv(vec2(0.,1.))+inv(vec2(0.,-1.))-2.*i;
+          float e=smoothstep(.018,.034,max(x,y)/i); /* flat ground gives 0, the far side of an edge gives a lot */
+          k*=1.-.82*e;
+          vec2 q=gl_FragCoord.xy/s-.5; k*=1.-.55*dot(q,q)*1.6;
+          k=floor(k*15.+mix(.5,bayer(gl_FragCoord.xy),.6))/15.;
+          gl_FragColor=vec4(k,1.);
+        }`
+    }));
+    quad.frustumCulled = false; const flat = new THREE.Scene(); flat.add(quad);
+    return { rt, flat, resize() { const v2 = renderer.getDrawingBufferSize(new THREE.Vector2()); rt.setSize(v2.x, v2.y); u.s.value.copy(v2); } };
+  }
   function draw() {
+    renderer.setRenderTarget(screen.rt);
     camera.layers.set(0); renderer.render(scene, camera);
-    if (!veil.visible) return;
-    renderer.autoClear = false; renderer.clearDepth(); renderer.shadowMap.autoUpdate = false; camera.layers.set(1);
-    renderer.render(scene, camera);
-    renderer.autoClear = true; renderer.shadowMap.autoUpdate = true; camera.layers.set(0);
+    if (veil.visible) {
+      renderer.autoClear = false; if (veil.material.uniforms.o.value > .5) renderer.clearDepth(); renderer.shadowMap.autoUpdate = false; camera.layers.set(1);
+      renderer.render(scene, camera);
+      renderer.autoClear = true; renderer.shadowMap.autoUpdate = true; camera.layers.set(0);
+    }
+    renderer.setRenderTarget(null); renderer.render(screen.flat, camera);
   }
 
   function resize() {
     W = innerWidth; H = innerHeight; tall = W / H < .9;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(W, H, false);
+    /* one game pixel is a whole number of screen pixels, so the grid stays even */
+    const dpr = devicePixelRatio || 1, px = Math.max(1, Math.round((tall ? 1.6 : Math.max(1.9, H / 400)) * dpr)) / dpr;
+    renderer.setPixelRatio(1); renderer.setSize(Math.ceil(W / px), Math.ceil(H / px), false); screen.resize();
     if (st.mode === 'play') Object.assign(rig, topView()); if (st.mode === 'close') Object.assign(rig, closeView(st.at.home));
   }
 
@@ -267,7 +298,7 @@
   async function boot() {
     const fonts = document.fonts ? Promise.all(['300px "Saira Stencil One"', '800 80px Saira'].map(f => document.fonts.load(f))) : 0;
     await Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).catch(() => {});
-    stadium = buildStadium(scene); ball = makeBall(); ball.scale.setScalar(BALL); scene.add(ball); buildTitle();
+    screen = buildScreen(); stadium = buildStadium(scene); ball = makeBall(); ball.scale.setScalar(BALL); scene.add(ball); buildTitle();
     ball.layers.enable(1); scene.traverse(o => { if (o.isLight) o.layers.enable(1); });
 
     const add = (o, home) => { const p = new Player(o); p.home = home; scene.add(p.root); return p; };

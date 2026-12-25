@@ -29,17 +29,17 @@ function loft(rings, seg = 20, sub = 4) {
 }
 
 const GEO = {
-  shirt: loft([[.80, .188, .135], [.95, .178, .128], [1.14, .2, .138], [1.28, .222, .138], [1.365, .205, .122], [1.42, .125, .092], [1.455, .078, .075]], 32, 5),
+  shirt: loft([[.80, .186, .135], [.95, .174, .126], [1.12, .206, .14], [1.26, .24, .148], [1.355, .224, .128], [1.42, .13, .094], [1.455, .078, .075]], 32, 5),
   hips: loft([[.96, .165, .118], [.88, .186, .138], [.79, .184, .138], [.72, .1, .09]], 24),
-  sleeve: loft([[.075, .015, .015], [.055, .05, .05], [0, .074, .074], [-.1, .078, .076], [-.2, .083, .08], [-.202, .06, .06]]),
-  upperArm: loft([[-.08, .048, .048], [-.2, .05, .048], [-.3, .04, .04]]),
+  sleeve: loft([[.075, .015, .015], [.055, .05, .05], [0, .08, .08], [-.1, .083, .081], [-.2, .086, .083], [-.202, .06, .06]]),
+  upperArm: loft([[-.08, .056, .056], [-.2, .056, .054], [-.3, .04, .04]]),
   foreArm: loft([[.03, .025, .025], [0, .042, .042], [-.09, .046, .043], [-.23, .029, .027], [-.27, .03, .026]]),
   hand: loft([[-.25, .026, .024], [-.31, .024, .046], [-.37, .022, .044], [-.41, .015, .026], [-.42, .001, .001]], 14),
   thumb: loft([[-.27, .012, .012, .03], [-.31, .014, .014, .055], [-.35, .011, .011, .066], [-.36, .001, .001, .066]], 8),
   shortLeg: loft([[.05, .07, .08], [0, .1, .115], [-.12, .108, .122], [-.27, .116, .128], [-.275, .085, .095]]),
   thigh: loft([[-.12, .08, .09], [-.25, .078, .088], [-.36, .06, .066], [-.42, .053, .058]]),
   knee: loft([[.05, .035, .04], [.015, .054, .062, .004], [-.04, .051, .055], [-.1, .053, .055, -.006]]),
-  sock: loft([[-.055, .054, .056, -.004], [-.07, .06, .064, -.006], [-.13, .062, .07, -.014], [-.22, .05, .056, -.008], [-.32, .04, .044], [-.4, .042, .048]]),
+  sock: loft([[-.055, .054, .056, -.004], [-.07, .06, .064, -.006], [-.13, .069, .08, -.018], [-.22, .05, .056, -.008], [-.32, .04, .044], [-.4, .042, .048]]),
   neck: loft([[1.38, .066, .064], [1.46, .056, .056], [1.54, .058, .06]], 16),
   head: loft([[1.475, .015, .02, .04], [1.485, .05, .055, .034], [1.52, .086, .092, .02], [1.58, .106, .116, .008], [1.65, .117, .13], [1.72, .112, .126], [1.785, .072, .085], [1.81, .002, .002]], 28),
   crop: loft([[1.56, .095, .07, -.052], [1.61, .117, .1, -.036], [1.68, .125, .121, -.018], [1.74, .119, .131, -.002], [1.795, .08, .097, 0], [1.826, .002, .002]], 28),
@@ -47,8 +47,9 @@ const GEO = {
   beard: loft([[1.468, .015, .02, .044], [1.478, .054, .062, .036], [1.515, .091, .1, .02], [1.56, .106, .112, .006], [1.6, .108, .1, -.014]], 28),
   boot: (() => { const g = loft([[-.075, .02, .02, .01], [-.068, .045, .032, .008], [-.02, .05, .036, .008], [.06, .05, .03], [.13, .044, .02, -.006], [.175, .022, .01, -.012], [.182, .001, .001, -.014]], 18); g.rotateX(Math.PI / 2); return g; })(),
   ball: new THREE.SphereGeometry(1, 48, 32),
+  band: new THREE.CylinderGeometry(.0665, .0665, .014, 18, 1, true),
   eye: new THREE.SphereGeometry(1, 14, 10), box: new THREE.BoxGeometry(1, 1, 1), curl: new THREE.IcosahedronGeometry(.036, 1),
-  mouth: new THREE.TorusGeometry(.036, .0045, 6, 14, 2.1)
+  mouth: new THREE.BoxGeometry(.05, .0085, .008)
 };
 
 function shirtTexture(kit, number, name) {
@@ -64,9 +65,9 @@ function shirtTexture(kit, number, name) {
 }
 
 const KITS = {
-  home: { main: '#e2321f', stripe: '#cf2a19', trim: '#fbfaf2', ink: '#fbfaf2', shorts: '#fbfaf2', socks: '#e2321f', boots: '#f7f5ea' },
-  keeper: { main: '#f2b632', stripe: '#e8a91f', trim: '#1d1a16', ink: '#1d1a16', shorts: '#1d1a16', socks: '#f2b632', boots: '#1d1a16' },
-  away: { main: '#24406e', stripe: '#1d355e', trim: '#b9c6d8', ink: '#b9c6d8', shorts: '#24406e', socks: '#24406e', boots: '#15181d' }
+  home: { main: '#ffd51c', stripe: '#fbcb0c', trim: '#0a8a3f', ink: '#0a7a38', shorts: '#2347b8', socks: '#f7f7f2', boots: '#15161a' },
+  keeper: { main: '#35b8e6', stripe: '#27a5d4', trim: '#101828', ink: '#101828', shorts: '#101828', socks: '#35b8e6', boots: '#f2f2ee' },
+  away: { main: '#b81d26', stripe: '#a3161f', trim: '#f0e9e0', ink: '#f0e9e0', shorts: '#1d1f2b', socks: '#b81d26', boots: '#15181d' }
 };
 
 const ARMS = { /* [shoulder back, shoulder out, twist, elbow] for right and left arm */
@@ -88,7 +89,7 @@ class Player {
 
     const chest = this.chest = joint(body, 0, .9), up = new THREE.Group(); up.position.y = -.9; chest.add(up);
     add(up, GEO.shirt, shirt); add(up, GEO.neck, skin); add(body, GEO.hips, shorts);
-    const head = this.head = joint(up, 0, 1.46), hd = new THREE.Group(); hd.position.y = -1.46; head.scale.setScalar(1.16); head.add(hd);
+    const head = this.head = joint(up, 0, 1.46), hd = new THREE.Group(); hd.position.y = -1.46; head.scale.setScalar(1.03); head.add(hd);
     add(hd, GEO.head, skin);
     if (look.style === 'curls') {
       add(hd, GEO.crop, hair); const r = seeded(o.number * 31 + 5);
@@ -101,23 +102,23 @@ class Player {
     if (look.beard) add(hd, GEO.beard, hair);
     const eyeWhite = mat('#f7f3ec', .3);
     for (const s of [-1, 1]) {
-      add(hd, GEO.eye, eyeWhite, s * .043, 1.655, .113).scale.set(.0185, .0135, .012);
+      add(hd, GEO.eye, eyeWhite, s * .043, 1.655, .113).scale.set(.0175, .0105, .012);
       add(hd, GEO.eye, dark, s * .042, 1.655, .1215).scale.set(.0095, .0105, .006);
-      const brow = add(hd, GEO.box, hair, s * .044, 1.688, .119); brow.scale.set(.042, .0085, .012); brow.rotation.set(0, s * .32, s * .13);
+      const brow = add(hd, GEO.box, hair, s * .044, 1.688, .119); brow.scale.set(.046, .0125, .014); brow.rotation.set(0, s * .32, s * .2);
       add(hd, GEO.eye, skin, s * .117, 1.635, -.008).scale.set(.014, .032, .02);
     }
     add(hd, GEO.eye, skin, 0, 1.618, .13).scale.set(.0165, .019, .022); add(hd, GEO.eye, skin, 0, 1.642, .125).scale.set(.0105, .032, .014);
-    const mouth = add(hd, GEO.mouth, mat('#6d2f25', .6), 0, 1.597, .1235); mouth.rotation.set(.12, 0, -Math.PI / 2 - 1.05);
+    const mouth = add(hd, GEO.mouth, mat(new THREE.Color(look.skin).multiplyScalar(.38), .6), 0, 1.597, .1235); mouth.rotation.x = .12;
 
     this.arms = [-1, 1].map(s => {
-      const sh = joint(up, s * .2, 1.335), el = joint(sh, 0, -.29); sh.rotation.order = 'XZY'; add(sh, GEO.sleeve, sleeve); add(sh, GEO.upperArm, skin);
+      const sh = joint(up, s * .212, 1.325), el = joint(sh, 0, -.29); sh.rotation.order = 'XZY'; add(sh, GEO.sleeve, sleeve); add(sh, GEO.upperArm, skin);
       const c = add(sh, GEO.sleeve, cuff, 0, -.172); c.scale.set(1.035, .16, 1.035);
       const palm = look.keeper ? cuff : skin; add(el, GEO.foreArm, skin); add(el, GEO.hand, palm); add(el, GEO.thumb, palm);
       return { s, sh, el };
     });
     this.legs = [-1, 1].map(s => {
       const hip = joint(body, s * .092, .86), kn = joint(hip, 0, -.4); add(hip, GEO.shortLeg, shorts); add(hip, GEO.thigh, skin);
-      add(kn, GEO.knee, skin); add(kn, GEO.sock, socks); const ft = joint(kn, 0, -.415); add(ft, GEO.boot, boots, 0, 0, .035);
+      add(kn, GEO.knee, skin); add(kn, GEO.sock, socks); for (const y of [-.075, -.1]) { const b = add(kn, GEO.band, cuff, 0, y, -.006); b.scale.set(1, 1, 1.08); } const ft = joint(kn, 0, -.415); add(ft, GEO.boot, boots, 0, 0, .035);
       return { s, hip, kn, ft };
     });
 
