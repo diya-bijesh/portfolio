@@ -99,7 +99,7 @@ const Menu = (() => {
       ui.body.innerHTML = `<div class="shelf">${Object.entries(TECH).map(([g, all]) => `<section><h3>${g}</h3><div class="chips">${all.map(t => `<button type="button" class="chip" data-skill="${t[1]}" aria-pressed="false">${t[1]}</button>`).join('')}</div></section>`).join('')}</div><div class="used" aria-live="polite"><p>Pick a skill to see where it was used.</p></div>`;
     },
     education() {
-      ui.body.innerHTML = EDUCATION.map(e => `${e.heading ? `<h3 class="head">${e.heading}</h3>` : ''}<div class="study"><div><b>${e.title}</b>${e.lines.map(l => `<span>${l}</span>`).join('')}</div><p><strong>${e.score}</strong><span>${e.unit}</span></p></div>`).join('');
+      ui.body.innerHTML = EDUCATION.map(e => `${e.heading ? `<h3 class="head">${e.heading}</h3>` : ''}<div class="study"><div><b>${e.title}</b>${e.lines.map(l => `<span>${l}</span>`).join('')}</div><div class="marks">${(e.scores || [[e.score, e.unit]]).map(([n, of]) => `<p><strong>${n}</strong><span>${of}</span></p>`).join('')}</div></div>`).join('');
     },
     about() {
       ui.body.innerHTML = `<p class="hello">${ABOUT.hello}</p>${ABOUT.paragraphs.length ? ABOUT.paragraphs.map(p => `<p>${p}</p>`).join('') : '<p class="soon">More about me coming soon.</p>'}<h3 class="head">Contact</h3><div class="links">${ABOUT.links.map(l => { const inner = `${icon(l.icon)}<span><b>${l.name}</b><small>${l.url ? l.text : 'Coming soon'}</small></span>`; return l.url ? `<a class="link" href="${l.url}"${l.url.startsWith('mailto:') ? '' : ' target="_blank" rel="noopener"'}>${inner}</a>` : `<div class="link off">${inner}</div>`; }).join('')}</div>`;

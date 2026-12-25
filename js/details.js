@@ -184,6 +184,7 @@ const PROJECTS = [
 
 const EDUCATION = [
   { title: 'B.Tech in Computer Science', lines: ['Specialization in Blockchain', 'VIT Vellore', 'August 2023 to present'], score: '8.15', unit: 'CGPA out of 10' },
+  { heading: 'School', title: 'OOHS Al Warqa\'a', lines: ['CBSE, Dubai'], scores: [['82%', 'Grade 12'], ['84%', 'Grade 10']] },
   { heading: 'Additional course', title: 'Prompt Engineering for GenAI', lines: ['Internshala Trainings, online'], score: '95%', unit: 'Score' }
 ];
 
