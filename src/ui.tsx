@@ -18,6 +18,11 @@ const I: Record<string, ReactNode> = {
   offline: <path d="M3 3l18 18M8.500 15.500a5 5 0 0 1 6 -.6M5.500 12a9.500 9.500 0 0 1 4-2.300M2.500 8.500A14 14 0 0 1 6.500 6M13 9.500a9.500 9.500 0 0 1 5.500 2.500M10.500 5.100A14 14 0 0 1 21.500 8.500M12 19h.01" />,
   tools: <><path d="M6 5h12v16H6zM9.500 3h5v4h-5z" /><path d="m9 14 2 2 4-4.500" /></>,
   chart: <path d="M4 4v16h16M8.500 16v-4M13 16V8M17.500 16v-6" />,
+  pulse: <path d="M3 12h4l3-7 4 14 3-7h4" />, filter: <path d="M4 5h16l-6 7.500V19l-4-2v-4.500Z" />,
+  layers: <path d="m12 4-9 4.500 9 4.500 9-4.500ZM3 12.500l9 4.500 9-4.500M3 16.500l9 4.500 9-4.500" />,
+  sliders: <><path d="M6 4v5M6 14v6M12 4v9M12 18v2M18 4v2M18 11v9" /><circle cx="6" cy="11.500" r="2.500" /><circle cx="12" cy="15.500" r="2.500" /><circle cx="18" cy="8.500" r="2.500" /></>,
+  user: <><circle cx="12" cy="8" r="4" /><path d="M4.500 20c.8-4 3.800-6 7.500-6s6.700 2 7.500 6" /></>,
+  laptop: <path d="M5 5h14v10H5zM2.500 19h19L19 15H5Z" />,
   digger: <><path d="M3 15.500h10V20H3zM4.500 15.500V10h5l2 5.500M9.500 11.500 15 4l4.500 5.500M19.500 9.500l1.500 4c-1.500 1.500-4 1.500-5 0Z" /></>,
   clock: <><circle cx="12" cy="12" r="8.500" /><path d="M12 7v5l3 2" /></>,
 };
@@ -54,7 +59,7 @@ export const COVERS: Record<string, C> = {
   skills: { bg: "#3f63c9", tint: "#2c4896", extra: word("SKILLS") },
   profile: { bg: "#e9e4da", tint: "#57534b", img: "photo", w: 62, r: -5 },
   shiftmate: { bg: "#f2c230", tint: "#7c6010", img: "digger", w: 80, y: -3, extra: <i className="cv-hazard" /> },
-  "insider-threat": { bg: "#23242b", tint: "#3c3f52", img: "crossword", w: 92, r: 6, extra: <img className="cv-pin" src={art("heart")} alt="" /> },
+  "insider-threat": { bg: "#8fd8b8", tint: "#1f6a50", img: "laptop", w: 80, y: -4, extra: <i className="cv-check" /> },
   invoice: { bg: "#9fd0ea", tint: "#2f6683", img: "envelope", w: 70, r: 7 },
   ebay: { bg: "#f3efe6", tint: "#6a6558", ink: "#141414", label: "eBay" },
   upsmart: { bg: "#1f3b63", tint: "#1f3b63", ink: "#fff", label: "UpSmart", img: "hydrangea", w: 52, r: -10, x: 24, y: 30 },
@@ -62,12 +67,13 @@ export const COVERS: Record<string, C> = {
 };
 export function Cover({ id, round }: { id: string; round?: boolean }) {
   const c = COVERS[id] ?? COVERS.empty;
+  const under = id === "shiftmate" || id === "insider-threat"; // floor strips sit behind the object
   const type = c.ink ? "cv-type" : "cv-hand";
   return (
     <span className={`cover ${round ? "round" : ""}`} style={{ background: c.bg, color: c.ink }} aria-hidden="true">
-      {id === "shiftmate" && c.extra}
+      {under && c.extra}
       {c.img && <img src={art(c.img)} alt="" style={{ width: `${c.w}%`, rotate: `${c.r ?? 0}deg`, translate: `${c.x ?? 0}% ${c.y ?? 0}%` }} />}
-      {id !== "shiftmate" && c.extra}
+      {!under && c.extra}
       {c.label && <span className={type}>{c.label}</span>}
     </span>
   );

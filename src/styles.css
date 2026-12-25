@@ -53,6 +53,7 @@ a{color:inherit;text-decoration:none}i,em{font-style:normal}
 .cv-ticket{font:400 17cqw/.85 "Instrument Serif",serif;color:#8d3410;rotate:-12deg;text-align:center}
 .cv-beads{display:grid;grid-template-columns:repeat(3,25cqw);gap:3cqw}
 .cv-hazard{position:absolute;inset:auto 0 0;height:14cqw;background:repeating-linear-gradient(-45deg,#161616 0 8cqw,#0000 8cqw 16cqw)}
+.cv-check{position:absolute;inset:auto 0 0;height:14cqw;background:repeating-conic-gradient(#17352b 0 25%,#0000 0 50%) 0 0/14cqw 14cqw}
 .cv-pin{width:20%!important;translate:12cqw -9cqw;rotate:10deg}
 
 /* ---------- app shell ---------- */
@@ -235,3 +236,4 @@ a{color:inherit;text-decoration:none}i,em{font-style:normal}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .tr .du{white-space:nowrap}
+.mini .fhub b{white-space:normal;overflow:visible;line-height:1.15}

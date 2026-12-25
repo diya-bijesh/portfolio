@@ -6,6 +6,8 @@ export type Project = {
   nodes: NodeT[]; edges: [number, number][]; credits: [string, string][];
   /** Optional plain-language version, used instead of the numbered steps, the three problem columns and the node graph. */
   story?: string[]; pitch?: string; note?: string; features?: Feature[];
+  /** Names for the middle box and the input on the feature map. */
+  map?: { hub: string; hubSub: string; icon: string; src: string; srcSub: string };
 };
 /** One thing the product does: short line for the map, longer line for the solution, and what is behind it. */
 export type Feature = { icon: string; name: string; tag: string; short: string; long: string; points: string[]; tech: string[] };
@@ -23,6 +25,7 @@ export const PROJECTS: Project[] = [
     ],
     pitch: "An AI assistant built into the machine, made for the person driving it.",
     note: "It’s a working prototype, tested on simulated site data.",
+    map: { hub: "ShiftMate", hubSub: "AI assistant in the cab", icon: "digger", src: "The machine", srcSub: "Camera and sensors" },
     features: [
       { icon: "camera", name: "Safety & Risk Monitoring", tag: "Safety", short: "Watches the risk and warns early", long: "A live risk level, seatbelt reminders, and a camera that warns when someone gets too close.",
         points: ["Shows a live risk level: green, amber or red.", "Checks if the seatbelt is on.", "The camera spots people and warns when someone gets too close."], tech: ["MediaPipe", "Python", "React"] },
@@ -66,23 +69,34 @@ export const PROJECTS: Project[] = [
     credits: [["Diya Bijesh", "AI Engineering Intern"]],
   },
   {
-    id: "insider-threat", title: "Adaptive & Explainable Insider Threat Detection", sub: "[One-line result]", from: "projects",
-    tech: ["Python", "SHAP", "LIME", "[Model names]"],
-    line: "AI, SHAP, LIME", problem: blankProblem, hint: "What goes unnoticed today?",
-    steps: [
-      ["Learn", "Models learn what normal activity looks like."],
-      ["Flag", "Unusual behaviour gets raised."],
-      ["Explain", "SHAP and LIME show why it was raised."],
+    id: "insider-threat", title: "Adaptive & Explainable Insider Threat Detection", sub: "Research project", from: "projects",
+    tech: ["Python", "Logistic Regression", "Random Forest", "XGBoost", "MLP", "1D-CNN", "LSTM", "SHAP", "LIME"],
+    line: "Machine learning, SHAP, LIME", problem: [], hint: "Not every threat comes from outside",
+    story: [
+      "Companies worry a lot about hackers from outside. But sometimes the risk is someone who already has access, like an employee copying files they shouldn’t.",
+      "Most security tools follow fixed rules, like flagging every late-night login. But that’s normal for someone on a night shift, and strange for someone who always leaves at six. We wanted something that looks at behaviour, and can also tell you why it flagged someone.",
     ],
-    links: [],
-    nodes: [
-      { code: "Da", name: "Activity data", x: 13, y: 50, does: "Records of what people do on a system.", sits: "The input." },
-      { code: "ML", name: "Detection model", x: 46, y: 50, does: "Scores how unusual an action is. [Add model names]", sits: "The centre of the system." },
-      { code: "SH", name: "SHAP", x: 82, y: 22, does: "Shows how much each feature pushed a prediction up or down.", sits: "After the model, for explanations." },
-      { code: "LI", name: "LIME", x: 82, y: 76, does: "Explains one prediction with a simple local model.", sits: "After the model, for explanations." },
+    pitch: "A system that spots unusual behaviour at work, and explains why it raised the flag.",
+    note: "A flag is a reason to look closer, not proof. We used CMU CERT, a public dataset of simulated employee activity.",
+    map: { hub: "Our system", hubSub: "Learns, flags, explains", icon: "laptop", src: "Activity logs", srcSub: "Logins, USB, web, email" },
+    features: [
+      { icon: "pulse", name: "Behaviour Tracking", tag: "Behaviour", short: "Turns daily activity into signals", long: "It turns everyday activity like logins, USB use and web visits into 18 signals.",
+        points: ["Reads logins, USB use, web visits, emails and file activity.", "Groups everything into sessions, about 384,000 of them.", "Turns each session into 18 signals, like late logins or extra USB use."], tech: ["Python"] },
+      { icon: "filter", name: "Smart Feature Selection", tag: "Selection", short: "Keeps only the useful signals", long: "Three different checks decide which signals really help, and drop the ones that repeat.",
+        points: ["Checks how closely each signal is linked to a threat.", "Checks how much it helps a model decide.", "Spots signals that say the same thing twice."], tech: ["Mutual Information", "Random Forest", "Pearson Correlation"] },
+      { icon: "layers", name: "Six Models", tag: "Models", short: "Six different ways of looking", long: "Six models study the same behaviour, because each one is good at catching different patterns.",
+        points: ["Logistic Regression is the simple starting point.", "Random Forest and XGBoost find patterns in the signals.", "MLP, 1D-CNN and LSTM are neural networks that look for deeper patterns."], tech: ["Logistic Regression", "Random Forest", "XGBoost", "MLP", "1D-CNN", "LSTM"] },
+      { icon: "sliders", name: "Adaptive Ensemble", tag: "Ensemble", short: "Stronger models get a bigger say", long: "The six answers are combined into one, and the models that do better count for more.",
+        points: ["Combines all six predictions into one score.", "Models that perform better get more weight.", "So no single model decides alone."], tech: ["Weighted ensemble"] },
+      { icon: "search", name: "Rare Case Handling", tag: "Rare cases", short: "Threats are only 0.43% of the data", long: "Real threats are very rare, so the models are trained to take them seriously.",
+        points: ["Only 0.43% of the data is a threat, so it’s easy to miss.", "Rare threat cases count for more during training.", "Tested on people the models had never seen before."], tech: ["Class weighting", "User-level split"] },
+      { icon: "chart", name: "SHAP", tag: "SHAP", short: "Shows what matters most", long: "It shows which signals push a prediction up or down.",
+        points: ["Shows which signals matter most overall.", "Shows if a signal raised or lowered the risk.", "Helps us see what the model is really looking at."], tech: ["SHAP"] },
+      { icon: "user", name: "LIME", tag: "LIME", short: "Explains one flag at a time", long: "It explains why one particular person was flagged.",
+        points: ["Looks at one flagged case at a time.", "Changes small things and watches how the answer moves.", "Gives a simple reason someone can check."], tech: ["LIME"] },
     ],
-    edges: [[0, 1], [1, 2], [1, 3]],
-    credits: [["Diya Bijesh", "[Your role]"], ["[Teammates]", "[Roles]"]],
+    links: [], steps: [], nodes: [], edges: [],
+    credits: [["Diya Bijesh", "[Your part]"], ["Team of three", "College research project"]],
   },
 ];
 export const project = (id: string) => PROJECTS.find((p) => p.id === id);

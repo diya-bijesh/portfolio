@@ -40,13 +40,14 @@ function Pulse({ d: [a, b], i }: { d: { x: number; y: number }[]; i: number }) {
 /** A bead with a picture on it instead of letters. */
 const IconBead = ({ n, tone }: { n: string; tone: number }) => <span className={`bead t${tone % 5}`}><Icon n={n} s={26} /></span>;
 
-/** Plain-language map: the machine feeds ShiftMate, and ShiftMate does these things. */
+/** Plain-language map: the input feeds the project, and the project does these things. */
 function FeatureMap({ p, sel, pick }: { p: Project & { features: Feature[] }; sel: number | null; pick?: (i: number | null) => void }) {
+  const m = p.map ?? { hub: p.title, hubSub: "", icon: "laptop", src: "Input", srcSub: "" };
   const n = p.features.length, y = (i: number) => ((i + 0.5) / n) * 100;
   return <div className={`fmap ${pick ? "" : "mini"}`}>
-    {pick && <div className="fsrc"><IconBead n="digger" tone={2} /><b>The machine</b><small>Camera and sensors</small></div>}
+    {pick && <div className="fsrc"><IconBead n={m.icon} tone={2} /><b>{m.src}</b><small>{m.srcSub}</small></div>}
     {pick && <i className="fline" />}
-    <div className="fhub"><b>{p.title}</b>{pick && <small>AI assistant in the cab</small>}</div>
+    <div className="fhub"><b>{m.hub}</b>{pick && <small>{m.hubSub}</small>}</div>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{p.features.map((f, i) => <path key={f.name} d={`M0 50C55 50 45 ${y(i)} 100 ${y(i)}`} className={sel === null ? "" : sel === i ? "on" : "dim"} />)}</svg>
     <ul>{p.features.map((f, i) => { const inner = <><IconBead n={f.icon} tone={i} /><span><b>{pick ? f.name : f.tag}</b><small>{f.short}</small></span></>; return (
       <li key={f.name}>{pick ? <button className={sel === i ? "sel" : sel === null ? "" : "dim"} aria-pressed={sel === i} onClick={() => pick(sel === i ? null : i)}>{inner}</button> : <div>{inner}</div>}</li>); })}</ul>
@@ -95,7 +96,7 @@ export default function ProjectPage({ p, open, setOpen, ...c }: Ctx & { p: Proje
         {open === "research" && <><h2>Research and links</h2><ul className="rl">{p.links.map(([a, b]) => <li key={a}><Icon n="link" /><span><b><Txt>{a}</Txt></b><small><Txt>{b}</Txt></small></span></li>)}</ul></>}
         {open === "tech" && f && <><h2>How it works</h2><div className="tech"><FeatureMap p={f} sel={sel} pick={pickFeature} />
           <aside ref={info} aria-live="polite">{sel !== null ? <><h3 className="g">{f.features[sel].name}</h3><ul className="pts">{f.features[sel].points.map((x) => <li key={x}>{x}</li>)}</ul><h4>Tech behind it</h4><div className="tags">{f.features[sel].tech.map((t) => <i key={t}>{t}</i>)}</div></>
-            : <><h3>Tap a bead</h3><p>Each one is something {p.title} does.</p>{p.note && <p>{p.note}</p>}</>}</aside></div></>}
+            : <><h3>Tap a bead</h3><p>Each one is something {p.map?.hub === p.title ? p.title : "the system"} does.</p>{p.note && <p>{p.note}</p>}</>}</aside></div></>}
         {open === "tech" && !f && <><h2>How it fits together</h2><div className="tech"><Graph p={p} sel={sel} pick={setSel} />
           <aside aria-live="polite">{n ? <><h3 className="g"><Txt>{n.name}</Txt></h3><h4>What it does</h4><p><Txt>{n.does ?? "[Add this]"}</Txt></p><h4>Why we picked it</h4><p><Txt>[Your reason]</Txt></p><h4>Where it sits</h4><p><Txt>{n.sits ?? "[Add this]"}</Txt></p><h4>Talks to</h4><p><Txt>{p.edges.filter((e) => e.includes(sel!)).map(([a, b]) => p.nodes[a === sel ? b : a].name).join(", ")}</Txt></p></>
             : <><h3>Pick a bead</h3><p>Each bead is one part of the system. Each thread is data moving between two parts.</p></>}</aside></div></>}
