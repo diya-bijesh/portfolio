@@ -16,6 +16,8 @@ const I: Record<string, ReactNode> = {
   book: <path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500ZM12 6.500V20" />,
   chat: <path d="M4 5h16v11h-8.500L7 20v-4H4ZM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01" />,
   offline: <path d="M3 3l18 18M8.500 15.500a5 5 0 0 1 6 -.6M5.500 12a9.500 9.500 0 0 1 4-2.300M2.500 8.500A14 14 0 0 1 6.500 6M13 9.500a9.500 9.500 0 0 1 5.500 2.500M10.500 5.100A14 14 0 0 1 21.500 8.500M12 19h.01" />,
+  tools: <><path d="M6 5h12v16H6zM9.500 3h5v4h-5z" /><path d="m9 14 2 2 4-4.500" /></>,
+  chart: <path d="M4 4v16h16M8.500 16v-4M13 16V8M17.500 16v-6" />,
   digger: <><path d="M3 15.500h10V20H3zM4.500 15.500V10h5l2 5.500M9.500 11.500 15 4l4.500 5.500M19.500 9.500l1.500 4c-1.500 1.500-4 1.500-5 0Z" /></>,
   clock: <><circle cx="12" cy="12" r="8.500" /><path d="M12 7v5l3 2" /></>,
 };
@@ -51,7 +53,7 @@ export const COVERS: Record<string, C> = {
   achievements: { bg: "#8f1420", tint: "#7d1621", img: "locket", w: 58, r: 8 },
   skills: { bg: "#3f63c9", tint: "#2c4896", extra: word("SKILLS") },
   profile: { bg: "#e9e4da", tint: "#57534b", img: "photo", w: 62, r: -5 },
-  shiftmate: { bg: "#f2c230", tint: "#7c6010", img: "camera", w: 84, r: -7, extra: <i className="cv-hazard" /> },
+  shiftmate: { bg: "#f2c230", tint: "#7c6010", img: "digger", w: 80, y: -3, extra: <i className="cv-hazard" /> },
   "insider-threat": { bg: "#23242b", tint: "#3c3f52", img: "crossword", w: 92, r: 6, extra: <img className="cv-pin" src={art("heart")} alt="" /> },
   invoice: { bg: "#9fd0ea", tint: "#2f6683", img: "envelope", w: 70, r: 7 },
   ebay: { bg: "#f3efe6", tint: "#6a6558", ink: "#141414", label: "eBay" },

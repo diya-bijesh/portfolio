@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Heart, type Ctx } from "./App";
 import type { Feature, Project } from "./data";
-import { art, Bead, Cover, Icon, Txt } from "./ui";
+import { Bead, Cover, Icon, Txt } from "./ui";
 
 export const SECTIONS = ["problem", "solution", "tech", "research"] as const;
 export type Section = (typeof SECTIONS)[number];
+/** The parts a project really has: research only shows once there is something to list. */
+export const sectionsOf = (p: Project) => SECTIONS.filter((s) => s !== "research" || p.links.length > 0);
 
 const curve = (a: { x: number; y: number }, b: { x: number; y: number }) => {
   const dx = b.x - a.x;
@@ -46,13 +48,23 @@ function FeatureMap({ p, sel, pick }: { p: Project & { features: Feature[] }; se
     {pick && <i className="fline" />}
     <div className="fhub"><b>{p.title}</b>{pick && <small>AI assistant in the cab</small>}</div>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{p.features.map((f, i) => <path key={f.name} d={`M0 50C55 50 45 ${y(i)} 100 ${y(i)}`} className={sel === null ? "" : sel === i ? "on" : "dim"} />)}</svg>
-    <ul>{p.features.map((f, i) => { const inner = <><IconBead n={f.icon} tone={i} /><span><b>{f.name}</b><small>{f.short}</small></span></>; return (
+    <ul>{p.features.map((f, i) => { const inner = <><IconBead n={f.icon} tone={i} /><span><b>{pick ? f.name : f.tag}</b><small>{f.short}</small></span></>; return (
       <li key={f.name}>{pick ? <button className={sel === i ? "sel" : sel === null ? "" : "dim"} aria-pressed={sel === i} onClick={() => pick(sel === i ? null : i)}>{inner}</button> : <div>{inner}</div>}</li>); })}</ul>
   </div>;
 }
 
 export default function ProjectPage({ p, open, setOpen, ...c }: Ctx & { p: Project; open: Section | null; setOpen: (s: Section | null) => void }) {
   const [sel, setSel] = useState<number | null>(null);
+  const info = useRef<HTMLElement>(null);
+  /** On a phone the details sit under the map, so bring them into view after a tap. */
+  const pickFeature = (i: number | null) => {
+    setSel(i);
+    requestAnimationFrame(() => {
+      const box = info.current, map = box?.previousElementSibling;
+      if (i === null || !box || !map || box.getBoundingClientRect().top < map.getBoundingClientRect().bottom - 1) return;
+      box.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  };
   const steps = <ol className="steps">{p.steps.map(([a, b]) => <li key={a}><b><Txt>{a}</Txt></b><p><Txt>{b}</Txt></p></li>)}</ol>;
   const panel = (k: Section, title: string, hint: string, body?: React.ReactNode) => (
     <section className={`pn pn-${k}`} style={{ viewTransitionName: `pn-${k}` } as React.CSSProperties}>
@@ -66,25 +78,24 @@ export default function ProjectPage({ p, open, setOpen, ...c }: Ctx & { p: Proje
       <button className="round" onClick={() => c.go(p.from)} aria-label="Back"><Icon n="left" /></button>
       <div><h1 className={p.title.length > 24 ? "sm" : ""}>{p.title}</h1><p><Txt>{p.sub}</Txt></p></div>
       <Heart id={p.id} {...c} />
-      <button className="play big" onClick={() => c.play(p.id)} aria-label={c.isPlaying(p.id) ? "Pause tour" : "Play tour"}><Icon n={c.isPlaying(p.id) ? "pause" : "play"} s={26} /></button>
+      <button className="play big" onClick={() => c.play(p.id)} aria-label="Open the next part" title="Open the next part"><Icon n="play" s={26} /></button>
     </header>
     <div className={`bento ${open ? `is-open o-${open}` : ""}`}>
       {open !== "problem" && panel("problem", "Problem statement", p.hint)}
       {open !== "solution" && panel("solution", "Our solution", p.pitch ?? "Our approach, step by step", !open && (f ? list("short") : steps))}
       {open !== "tech" && panel("tech", "How it works", f ? "Tap to see what’s behind each part" : "Follow the threads", !open && (f ? <FeatureMap p={f} sel={null} /> : <Graph p={p} sel={null} />))}
-      {p.shots ? <figure className="pic shots">{p.shots.map(([a, b]) => <div key={a}><img src={art(a)} alt={`${p.title} screen: ${b}`} /><small>{b}</small></div>)}</figure>
-        : <figure className="pic"><Cover id={p.id} /><figcaption><Txt>[Real screenshot or demo photo goes here]</Txt></figcaption></figure>}
+      <figure className="pic"><Cover id={p.id} /></figure>
       <section className="used"><h2>Relevant tech used</h2><div className="tags">{p.tech.map((t) => <i key={t}><Txt>{t}</Txt></i>)}</div>
-        <button className="pill" onClick={() => setOpen(open === "research" ? null : "research")}>{open === "research" ? "Close research" : "Research and links"}</button></section>
+        {p.links.length > 0 && <button className="pill" onClick={() => setOpen(open === "research" ? null : "research")}>{open === "research" ? "Close research" : "Research and links"}</button>}</section>
       {open && <section className={`pn big pn-${open}`} style={{ viewTransitionName: `pn-${open}` } as React.CSSProperties}>
         <button className="shut" onClick={() => { setSel(null); setOpen(null); }} aria-label="Close"><Icon n="close" /></button>
         {open === "problem" && p.story && <><h2>Problem statement</h2><div className="story">{p.story.map((x) => <p key={x}>{x}</p>)}</div></>}
         {open === "problem" && !p.story && <><h2>Problem statement</h2><div className="cols">{["Who it affects", "What goes wrong", "Why it matters"].map((h, i) => <div key={h}><h3>{h}</h3><p><Txt>{p.problem[i]}</Txt></p></div>)}</div></>}
         {open === "solution" && <><h2>Our solution</h2>{f ? <><p className="pitch">{p.pitch}</p>{list("long")}</> : steps}</>}
-        {open === "research" && <><h2>Research and links</h2><ul className="rl">{p.links.map(([a, b, url]) => { const row = <><Icon n={url ? "open" : "link"} /><span><b><Txt>{a}</Txt></b><small><Txt>{b}</Txt></small></span></>; return <li key={a}>{url ? <a href={url} target="_blank" rel="noreferrer">{row}</a> : row}</li>; })}</ul></>}
-        {open === "tech" && f && <><h2>How it works</h2><div className="tech"><FeatureMap p={f} sel={sel} pick={setSel} />
-          <aside aria-live="polite">{sel !== null ? <><h3 className="g">{f.features[sel].name}</h3><p>{f.features[sel].how}</p><h4>Tech behind it</h4><div className="tags">{f.features[sel].tech.map((t) => <i key={t}>{t}</i>)}</div></>
-            : <><h3>Tap a bead</h3><p>Each one is something {p.title} does for the operator.</p>{p.note && <p>{p.note}</p>}</>}</aside></div></>}
+        {open === "research" && <><h2>Research and links</h2><ul className="rl">{p.links.map(([a, b]) => <li key={a}><Icon n="link" /><span><b><Txt>{a}</Txt></b><small><Txt>{b}</Txt></small></span></li>)}</ul></>}
+        {open === "tech" && f && <><h2>How it works</h2><div className="tech"><FeatureMap p={f} sel={sel} pick={pickFeature} />
+          <aside ref={info} aria-live="polite">{sel !== null ? <><h3 className="g">{f.features[sel].name}</h3><ul className="pts">{f.features[sel].points.map((x) => <li key={x}>{x}</li>)}</ul><h4>Tech behind it</h4><div className="tags">{f.features[sel].tech.map((t) => <i key={t}>{t}</i>)}</div></>
+            : <><h3>Tap a bead</h3><p>Each one is something {p.title} does.</p>{p.note && <p>{p.note}</p>}</>}</aside></div></>}
         {open === "tech" && !f && <><h2>How it fits together</h2><div className="tech"><Graph p={p} sel={sel} pick={setSel} />
           <aside aria-live="polite">{n ? <><h3 className="g"><Txt>{n.name}</Txt></h3><h4>What it does</h4><p><Txt>{n.does ?? "[Add this]"}</Txt></p><h4>Why we picked it</h4><p><Txt>[Your reason]</Txt></p><h4>Where it sits</h4><p><Txt>{n.sits ?? "[Add this]"}</Txt></p><h4>Talks to</h4><p><Txt>{p.edges.filter((e) => e.includes(sel!)).map(([a, b]) => p.nodes[a === sel ? b : a].name).join(", ")}</Txt></p></>
             : <><h3>Pick a bead</h3><p>Each bead is one part of the system. Each thread is data moving between two parts.</p></>}</aside></div></>}

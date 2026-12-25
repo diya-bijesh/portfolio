@@ -2,16 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Intro from "./Intro";
 import { Achievements, Company, Experience, Home, Liked, Profile, Projects, Search, Skills } from "./Pages";
-import ProjectPage, { type Section, SECTIONS } from "./Project";
+import ProjectPage, { type Section, sectionsOf } from "./Project";
 import { albumOf, GITHUB, LIBRARY, PROJECTS, project } from "./data";
 import { art, Bead, Cover, COVERS, Icon, Txt } from "./ui";
 
 const ROUTES = ["home", "search", "projects", "experience", "achievements", "skills", "profile", "liked", "ebay", "upsmart", ...PROJECTS.map((p) => p.id)];
 const readHash = () => { const h = location.hash.slice(1); return ROUTES.includes(h) ? h : ""; };
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const PART = 8; // seconds the player spends on each section
-const TOTAL = PART * SECTIONS.length;
-const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 export type Ctx = {
   go: (r: string) => void; play: (id: string) => void; isPlaying: (id: string) => boolean;
@@ -36,19 +33,18 @@ export default function App() {
   const [slim, setSlim] = useState(false);
   const [side, setSide] = useState(true);
   const [query, setQuery] = useState("");
-  const [now, setNow] = useState("shiftmate");
-  const [t, setT] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [now, setNow] = useState(() => (project(readHash()) ? readHash() : "shiftmate"));
   const [shuffle, setShuffle] = useState(false);
-  const [repeat, setRepeat] = useState(false);
   const [open, setOpen] = useState<Section | null>(null);
+  const want = useRef<Section | null>(null); // the part to open once a clicked project has loaded
   const main = useRef<HTMLElement>(null);
   const searchBox = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const f = () => {
       const r = readHash();
-      setRoute(r); setOpen(null);
+      setRoute(r); setOpen(want.current); want.current = null;
+      if (project(r)) setNow(r);
       if (r !== "search") setQuery("");
       setPhase((p) => (r ? "app" : p === "app" ? "intro" : p));
       main.current?.scrollTo(0, 0);
@@ -68,34 +64,28 @@ export default function App() {
     setTimeout(() => { go("home"); setPhase("app"); }, 1500);
   };
 
-  // ---- player: "playing" a project walks through its four sections ----
+  // ---- player: moves only when someone clicks. Play opens the next part of a project. ----
+  const cur = project(now)!;
+  const parts = sectionsOf(cur);
+  const at = route === now && open ? parts.indexOf(open) + 1 : 0; // 0 is the overview
+  const show = (id: string, s: Section | null) => {
+    if (route === id) return morph(() => setOpen(s));
+    want.current = s; go(id);
+  };
+  const seek = (i: number) => show(now, i ? parts[i - 1] : null);
   const step = (d: number) => {
     const i = PROJECTS.findIndex((p) => p.id === now);
     let j = (i + d + PROJECTS.length) % PROJECTS.length;
     if (shuffle) while (j === i) j = Math.floor(Math.random() * PROJECTS.length);
-    if (project(route)) go(PROJECTS[j].id);
-    setNow(PROJECTS[j].id); setT(0);
+    if (project(route)) go(PROJECTS[j].id); else setNow(PROJECTS[j].id);
   };
-  useEffect(() => {
-    if (!playing) return;
-    const k = setInterval(() => setT((x) => x + 0.1), 100);
-    return () => clearInterval(k);
-  }, [playing]);
-  useEffect(() => { if (t >= TOTAL) { if (repeat) setT(0); else step(1); } }, [t]);
-  const part = Math.min(SECTIONS.length - 1, Math.floor(t / PART));
-  useEffect(() => { if (playing && route === now) morph(() => setOpen(SECTIONS[part])); }, [part, playing, now, route]);
-
   const play = (id: string) => {
     const pid = project(id) ? id : id === "ebay" || id === "experience" ? "invoice" : id === "insider" ? "insider-threat" : id === "liked" ? liked[0] ?? "shiftmate" : "shiftmate";
-    if (pid === now && playing) return setPlaying(false);
-    if (pid !== now) setT(0);
-    setNow(pid); setPlaying(true); go(pid);
+    if (route === pid) seek((at + 1) % (parts.length + 1)); else show(pid, "problem");
   };
-  const seek = (s: number) => { setT(s); if (project(route)) { if (route !== now) go(now); } };
   const like = (id: string) => setLiked((l) => { const n = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; save("diya-liked", n); return n; });
-  const ctx: Ctx = { go, play, isPlaying: (id) => playing && now === id, liked, like, recent };
+  const ctx: Ctx = { go, play, isPlaying: () => false, liked, like, recent };
 
-  const cur = project(now)!;
   const next = PROJECTS[(PROJECTS.findIndex((p) => p.id === now) + 1) % PROJECTS.length];
   const onProject = !!project(route);
   const showSide = side && !onProject;
@@ -133,8 +123,7 @@ export default function App() {
           {lib.map((l) => (
             <li key={l.id}><button className={albumOf(route) === l.id ? "on" : ""} onClick={() => go(l.id)} title={slim ? l.title : undefined}>
               <Cover id={l.id} round={l.kind === "Artist"} />
-              <span><b className={albumOf(now) === l.id && playing ? "g" : ""}>{l.title}</b><small>{l.id === "liked" ? `Playlist • ${liked.length} saved` : l.sub}</small></span>
-              {albumOf(now) === l.id && playing && <Eq />}
+              <span><b className={onProject && albumOf(now) === l.id ? "g" : ""}>{l.title}</b><small>{l.id === "liked" ? `Playlist • ${liked.length} saved` : l.sub}</small></span>
             </button></li>
           ))}
         </ul>
@@ -174,19 +163,19 @@ export default function App() {
       )}
 
       <footer className="bar" aria-label="Player">
-        <div className="bar-l"><button className="mini" onClick={() => go(cur.id)}><Cover id={cur.id} /><span><b>{cur.title}</b><small>{playing ? NAMES[part] : <Txt>{cur.sub}</Txt>}</small></span></button><Heart id={cur.id} {...ctx} /></div>
+        <div className="bar-l"><button className="mini" onClick={() => go(cur.id)}><Cover id={cur.id} /><span><b>{cur.title}</b><small>{at ? NAMES[parts[at - 1]] : <Txt>{cur.sub}</Txt>}</small></span></button><Heart id={cur.id} {...ctx} /></div>
         <div className="bar-c">
           <div className="ctl">
             <button className={shuffle ? "on" : ""} aria-pressed={shuffle} onClick={() => setShuffle(!shuffle)} aria-label="Shuffle projects"><Icon n="shuffle" s={18} /></button>
-            <button onClick={() => (t > 3 ? setT(0) : step(-1))} aria-label="Previous project"><Icon n="prev" /></button>
-            <button className="pp" onClick={() => (playing ? setPlaying(false) : (setPlaying(true), go(now)))} aria-label={playing ? "Pause tour" : "Play tour"}><Icon n={playing ? "pause" : "play"} s={18} /></button>
+            <button onClick={() => step(-1)} aria-label="Previous project"><Icon n="prev" /></button>
+            <button className="pp" onClick={() => play(now)} aria-label="Open the next part" title="Open the next part"><Icon n="play" s={18} /></button>
             <button onClick={() => step(1)} aria-label="Next project"><Icon n="next" /></button>
-            <button className={repeat ? "on" : ""} aria-pressed={repeat} onClick={() => setRepeat(!repeat)} aria-label="Repeat this project"><Icon n="repeat" s={18} /></button>
+            <button onClick={() => seek(0)} aria-label="Back to the overview" title="Back to the overview"><Icon n="repeat" s={18} /></button>
           </div>
-          <div className="prog"><span>{mmss(t)}</span>
-            <input id="seek" type="range" min={0} max={TOTAL - 0.1} step={0.1} value={Math.min(t, TOTAL)} onChange={(e) => seek(+e.target.value)} aria-label="Position in the project tour"
-              aria-valuetext={NAMES[part]} style={{ "--p": `${(t / TOTAL) * 100}%` } as React.CSSProperties} />
-            <span>{mmss(TOTAL)}</span></div>
+          <div className="prog"><span>{at}</span>
+            <input id="seek" type="range" min={0} max={parts.length} step={1} value={at} onChange={(e) => seek(+e.target.value)} aria-label="Part of the project"
+              aria-valuetext={at ? NAMES[parts[at - 1]] : "Overview"} style={{ "--p": `${(at / parts.length) * 100}%` } as React.CSSProperties} />
+            <span>{parts.length}</span></div>
         </div>
         <div className="bar-r">
           <button className={side ? "on" : ""} aria-pressed={side} onClick={() => setSide(!side)} aria-label="Now exploring panel" title="Now exploring"><Icon n="panel" /></button>
@@ -205,7 +194,7 @@ export default function App() {
   </>;
 }
 
-const NAMES = ["Problem statement", "Our solution", "How it works", "Research"];
+const NAMES: Record<Section, string> = { problem: "Problem statement", solution: "Our solution", tech: "How it works", research: "Research" };
 export const Eq = () => <i className="eq" aria-label="Playing"><i /><i /><i /></i>;
 export function Heart({ id, liked, like }: { id: string } & Pick<Ctx, "liked" | "like">) {
   const on = liked.includes(id);

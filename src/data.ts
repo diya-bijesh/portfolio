@@ -2,19 +2,14 @@
 export type NodeT = { code: string; name: string; x: number; y: number; does?: string; sits?: string };
 export type Project = {
   id: string; title: string; sub: string; from: string; tech: string[]; line: string;
-  problem: string[]; hint: string; steps: [string, string][]; links: [string, string, string?][];
+  problem: string[]; hint: string; steps: [string, string][]; links: [string, string][];
   nodes: NodeT[]; edges: [number, number][]; credits: [string, string][];
   /** Optional plain-language version, used instead of the numbered steps, the three problem columns and the node graph. */
-  story?: string[]; pitch?: string; note?: string; features?: Feature[]; shots?: [string, string][];
+  story?: string[]; pitch?: string; note?: string; features?: Feature[];
 };
 /** One thing the product does: short line for the map, longer line for the solution, and what is behind it. */
-export type Feature = { icon: string; name: string; short: string; long: string; how: string; tech: string[] };
+export type Feature = { icon: string; name: string; tag: string; short: string; long: string; points: string[]; tech: string[] };
 
-const todoLinks: [string, string, string?][] = [
-  ["[Paper or article]", "[Author, year]"],
-  ["[Dataset or documentation]", "[Source]"],
-  ["[Demo or repository]", "[Link]"],
-];
 const blankProblem = ["[Who does this affect?]", "[What goes wrong for them today?]", "[Why was it worth solving?]"];
 
 export const PROJECTS: Project[] = [
@@ -27,23 +22,26 @@ export const PROJECTS: Project[] = [
       "The person who could really use it is the operator sitting inside. So we turned that data into something that helps them.",
     ],
     pitch: "An AI assistant built into the machine, made for the person driving it.",
-    note: "No signal on site? The main features keep working offline.",
+    note: "It’s a working prototype, tested on simulated site data.",
     features: [
-      { icon: "camera", name: "Safety", short: "Warns when someone gets close", long: "A camera spots anyone who comes too close and warns the operator right away.",
-        how: "The camera looks for people and works out how far away they are. If someone is too close, the whole screen says stop.", tech: ["MediaPipe", "React"] },
-      { icon: "truck", name: "Delays", short: "Finds the reason, never blames", long: "If the machine is sitting idle, it finds out why, like a late truck. It never just blames the operator.",
-        how: "It checks what was going on, such as no truck, a warm-up or a break, and names the real reason. It also notices when something looks unusual.", tech: ["Python", "Isolation Forest"] },
-      { icon: "clock", name: "Job time", short: "Guesses how long a job will take", long: "It gives a time range for each job, based on things like heat and wet ground.",
-        how: "It learned from sample job data, and gives a range instead of one exact number, with the reasons next to it.", tech: ["LightGBM"] },
-      { icon: "book", name: "Learning", short: "Quick lessons in quiet moments", long: "Short lessons show up during breaks, never while the operator is working.",
-        how: "It picks a lesson that fits what happened that day, and waits for a pause to offer it.", tech: ["React", "FastAPI"] },
-      { icon: "chat", name: "Ask Cat", short: "Answers questions out loud", long: "Operators can just ask a question and get an answer from the machine guides.",
-        how: "It finds the right part of the guide first, then writes a short answer from it, so it sticks to what the guide says.", tech: ["RAG", "LLM"] },
-      { icon: "offline", name: "Offline", short: "Works without internet", long: "The main features keep working with no signal.",
-        how: "The important parts run right there on the machine. When the signal is back, it syncs with the cloud.", tech: ["Edge + cloud", "FastAPI"] },
+      { icon: "camera", name: "Safety & Risk Monitoring", tag: "Safety", short: "Watches the risk and warns early", long: "A live risk level, seatbelt reminders, and a camera that warns when someone gets too close.",
+        points: ["Shows a live risk level: green, amber or red.", "Checks if the seatbelt is on.", "The camera spots people and warns when someone gets too close."], tech: ["MediaPipe", "Python", "React"] },
+      { icon: "truck", name: "Delay Intelligence", tag: "Delays", short: "Finds the reason, never blames", long: "If the machine is sitting idle, it finds out why, like a late truck. It never just blames the operator.",
+        points: ["Notices when the machine is sitting idle.", "Sorts it into six reasons: waiting for a truck, warm-up, break, left running, habit, or not sure.", "Explains the delay without blaming the operator.", "Also flags anything unusual in how the machine is running."], tech: ["Python", "Isolation Forest"] },
+      { icon: "clock", name: "Job Time Prediction", tag: "Job time", short: "Guesses how long a job will take", long: "It gives a time range for each job, based on things like heat and wet ground.",
+        points: ["Estimates how long each job will take.", "Gives a time range, not one exact number.", "Shows what is adding time, like heat or wet ground."], tech: ["LightGBM"] },
+      { icon: "book", name: "Learn & Grow", tag: "Learning", short: "Quick lessons in quiet moments", long: "Short lessons, quizzes and a hazard drill, offered in quiet moments.",
+        points: ["12 short activities: narrated lessons, quizzes and a hazard drill.", "Offered in quiet moments, never while working.", "Tracks the habits each lesson is meant to improve."], tech: ["React", "FastAPI"] },
+      { icon: "chat", name: "Ask Cat", tag: "Ask Cat", short: "Answers questions out loud", long: "Operators can ask about the machine in English, Hindi or Tamil and hear the answer.",
+        points: ["Answers machine questions from our knowledge base.", "Works in English, Hindi and Tamil.", "Reads the answer out loud."], tech: ["RAG", "LLM"] },
+      { icon: "offline", name: "Offline Mode", tag: "Offline", short: "Works without internet", long: "The core features keep working with no signal, then sync later.",
+        points: ["Core features keep working without internet.", "Saves data right there on the machine.", "Queues reports and syncs them when the signal is back."], tech: ["Edge + cloud", "IndexedDB"] },
+      { icon: "tools", name: "Operator Tools", tag: "Operator", short: "Checks, reports, daily summary", long: "A quick check before the shift, spoken reports, and a summary of the day.",
+        points: ["A seven-item machine check before the shift.", "Quick Report: say what happened and it fills in the report.", "My Day: a private summary of the operator’s own shift."], tech: ["React", "FastAPI"] },
+      { icon: "chart", name: "Supervisor Dashboard", tag: "Supervisor", short: "The whole site at a glance", long: "Supervisors see the site, the machines and where time is being lost.",
+        points: ["A live site map, plus an overview of the whole fleet.", "Shows where time was lost and why.", "Shows each machine’s progress and risk level."], tech: ["React", "FastAPI"] },
     ],
-    shots: [["shift-stop", "Someone is too close"], ["shift-tasks", "Today’s jobs, with time ranges"]],
-    links: [["ShiftMate on GitHub", "The full code", "https://github.com/vanujxyz/Shiftmate"]],
+    links: [],
     steps: [], nodes: [], edges: [],
     credits: [["Diya Bijesh", "Person detection, learning modules"], ["Team of three", "Caterpillar Hackathon"]],
   },
@@ -56,7 +54,7 @@ export const PROJECTS: Project[] = [
       ["Extract", "A language model pulls out the fields."],
       ["Validate", "A Python layer checks every field before it moves on."],
     ],
-    links: todoLinks,
+    links: [],
     nodes: [
       { code: "Gl", name: "Glean agent", x: 14, y: 24, does: "Starts the job and passes the invoice along.", sits: "The entry point." },
       { code: "Fa", name: "FastAPI", x: 48, y: 24, does: "Receives the invoice and runs each step in order.", sits: "Between the agent and the model." },
@@ -76,7 +74,7 @@ export const PROJECTS: Project[] = [
       ["Flag", "Unusual behaviour gets raised."],
       ["Explain", "SHAP and LIME show why it was raised."],
     ],
-    links: todoLinks,
+    links: [],
     nodes: [
       { code: "Da", name: "Activity data", x: 13, y: 50, does: "Records of what people do on a system.", sits: "The input." },
       { code: "ML", name: "Detection model", x: 46, y: 50, does: "Scores how unusual an action is. [Add model names]", sits: "The centre of the system." },

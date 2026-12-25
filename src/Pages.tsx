@@ -48,12 +48,12 @@ const By = ({ go }: Pick<Ctx, "go">) => <button className="by" onClick={() => go
 
 function Tracks({ ids, ...c }: Ctx & { ids: string[] }) {
   return <div className="tracks" role="table" aria-label="Projects">
-    <div className="tr th" role="row"><span>#</span><span>Title</span><span>Known for</span><span /><span title="Tour length"><Icon n="clock" s={16} /></span></div>
+    <div className="tr th" role="row"><span>#</span><span>Title</span><span>Known for</span><span /><span /></div>
     {ids.map((id, i) => { const p = project(id)!; const on = c.isPlaying(id); return (
       <div className={`tr ${on ? "on" : ""}`} role="row" key={id} onDoubleClick={() => c.play(id)}>
         <span className="n">{on ? <Eq /> : <em>{i + 1}</em>}<button onClick={() => c.play(id)} aria-label={`Play ${p.title}`}><Icon n={on ? "pause" : "play"} s={16} /></button></span>
         <span className="ti"><Cover id={id} /><span><button onClick={() => c.go(id)}>{p.title}</button><small><Txt>{p.line}</Txt></small></span></span>
-        <span className="kf"><Txt>{p.sub}</Txt></span><Heart id={id} {...c} /><span className="du">0:32</span>
+        <span className="kf"><Txt>{p.sub}</Txt></span><Heart id={id} {...c} /><span className="du">3 parts</span>
       </div>); })}
   </div>;
 }
