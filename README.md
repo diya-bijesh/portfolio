@@ -6,7 +6,7 @@ There is nothing to install or build. Open `index.html`, or serve the folder wit
 
 - `js/content.js`: sections, panel text, player positions and looks. Start here.
 - `js/main.js`: the intro, the pass, the camera moves.
-- `js/players.js`: the small players and the ball on the pitch, generated in code.
-- `js/portraits.js`: the drawn close-up players, as SVG.
+- `js/players.js`: the anime characters: shading, outlines, poses, running. Also the ball.
+- `js/squad-data.js`: the character models. Built from the VRoid sample characters by pixiv (CC0), re-dressed as footballers.
 - `js/stadium.js`: pitch, stands, crowd, light.
 - `vendor/three.min.js`: three.js r159 (MIT). `fonts/`: Saira and Saira Stencil One (SIL OFL).

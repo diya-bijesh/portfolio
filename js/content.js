@@ -3,19 +3,19 @@
    html : what the see-through panel shows once the camera has swung round
    x, z : where they stand (x: -22 left goal to 22 right goal, z: -14 far side to 14 near side)
    turn : which side the close-up is filmed from, in radians
-   look : the drawing. hair: swept, spiky, curls, bun, buzz, curtain. mouth: smirk, calm, grin.
-          pose: crossed, tuck, one, gloves. style and arms shape the small figure on the pitch. */
+   look : hair is swept, spiky, soft or tied (mirror combs it the other way). pose is hip, peace, point, thumb, wave or fist.
+          smile, grin and wide (eyes) go from 0 to 1. skin tints the model, so white is the palest. */
 const INTRO_NAME = ['AGATHIAN', 'BALASUBRAMANIAM']; /* the two lines the ball writes on the black screen */
 
 const TODO = '<p>Details go here in the next step.</p>';
 
 const SECTIONS = [
-  { id: 'work',         title: 'Work experience', number: 10, x: 2.5,   z: -7.4, turn: 0.75,  html: TODO, look: { skin: '#b9784e', hair: 'swept', hairColor: '#2a1a14', iris: '#5b341d', mouth: 'smirk', pose: 'crossed', brow: 2, stubble: true, style: 'crop', arms: 'hip' } },
-  { id: 'projects',     title: 'Projects',        number: 7,  x: 8.2,   z: 6.6,  turn: -0.7,  html: TODO, look: { skin: '#e0a478', hair: 'spiky', hairColor: '#26262f', iris: '#3a4a5c', mouth: 'smirk', pose: 'tuck', brow: 5, stud: true, band: true, style: 'high', arms: 'hips' } },
-  { id: 'achievements', title: 'Achievements',    number: 9,  x: 15.2,  z: -2.6, turn: -0.95, html: TODO, look: { skin: '#7a4a30', hair: 'curls', hairColor: '#1f1613', iris: '#3c2216', mouth: 'grin', pose: 'one', band: true, style: 'curls', arms: 'raise' } },
-  { id: 'skills',       title: 'Skills',          number: 8,  x: -5.6,  z: 6.4,  turn: 0.6,   html: TODO, look: { skin: '#d69a6c', hair: 'bun', hairColor: '#7a4a26', iris: '#4d6b3a', mouth: 'calm', pose: 'tuck', brow: 3, stubble: true, style: 'high', arms: 'hip' } },
-  { id: 'education',    title: 'Education',       number: 4,  x: -11.5, z: -5.6, turn: 0.85,  html: TODO, look: { skin: '#935c3c', hair: 'buzz', hairColor: '#1c1412', iris: '#3c2216', mouth: 'calm', pose: 'crossed', brow: 7, beard: true, band: true, style: 'crop', arms: 'hips' } },
-  { id: 'contact',      title: 'Contact',         number: 1,  x: -18.6, z: 0.6,  turn: 1.05,  html: TODO, look: { skin: '#c98b60', hair: 'curtain', hairColor: '#3a2418', iris: '#4a2d1a', mouth: 'smirk', pose: 'gloves', style: 'crop', arms: 'hip', keeper: true } }
+  { id: 'work',         title: 'Work experience', number: 10, x: 2.5,   z: -7.4, turn: 0.75,  html: TODO, look: { hair: 'swept', hairColor: '#6b3f26', shine: '#ffc98a', eyes: '#c9772e', skin: '#ffe9d6', pose: 'peace', smile: 1 } },
+  { id: 'projects',     title: 'Projects',        number: 7,  x: 8.2,   z: 6.6,  turn: -0.7,  html: TODO, look: { hair: 'spiky', hairColor: '#2b2b3d', shine: '#8fa3e8', eyes: '#3f7dff', skin: '#fff3e8', pose: 'hip', smile: .9 } },
+  { id: 'achievements', title: 'Achievements',    number: 9,  x: 15.2,  z: -2.6, turn: -0.95, html: TODO, look: { hair: 'soft', hairColor: '#f0c55c', shine: '#fff6cf', eyes: '#2fae6b', skin: '#f3c9a2', brow: '#a87a2c', pose: 'point', smile: 1 } },
+  { id: 'skills',       title: 'Skills',          number: 8,  x: -5.6,  z: 6.4,  turn: 0.6,   html: TODO, look: { hair: 'tied', hairColor: '#3b2219', shine: '#d99a72', eyes: '#8a4b2a', skin: '#d9a47c', pose: 'thumb', smile: 1 } },
+  { id: 'education',    title: 'Education',       number: 4,  x: -11.5, z: -5.6, turn: 0.85,  html: TODO, look: { hair: 'swept', mirror: true, hairColor: '#c9ced9', shine: '#ffffff', eyes: '#8a5cf0', skin: '#fff0e6', brow: '#7d8496', pose: 'fist', smile: .8 } },
+  { id: 'contact',      title: 'Contact',         number: 1,  x: -18.6, z: 0.6,  turn: 1.05,  html: TODO, look: { hair: 'spiky', mirror: true, hairColor: '#8c2f27', shine: '#ff9d7a', eyes: '#e0962a', skin: '#e9bb95', pose: 'wave', smile: 1, keeper: true } }
 ];
 
 /* The other team: scenery only, not clickable. */

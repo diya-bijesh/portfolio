@@ -1,153 +1,185 @@
-/* Players and ball, all built from code: no model files. */
-
-/* A smooth tube through rings of [height, half-width, half-depth, forward shift]. */
-function loft(rings, seg = 20, sub = 4) {
-  const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
-  const R = [], n = rings.length, at = i => rings[Math.max(0, Math.min(n - 1, i))];
-  for (let i = 0; i < n - 1; i++) for (let s = 0; s < sub; s++) {
-    const t = s / sub; R.push([0, 1, 2, 3].map(k => cr(at(i - 1)[k] || 0, at(i)[k] || 0, at(i + 1)[k] || 0, at(i + 2)[k] || 0, t)));
-  }
-  R.push([0, 1, 2, 3].map(k => at(n - 1)[k] || 0));
-  const y0 = Math.min(...R.map(r => r[0])), y1 = Math.max(...R.map(r => r[0])), pos = [], uv = [], idx = [];
-  for (const [y, rx, rz, cz] of R) for (let j = 0; j <= seg; j++) {
-    const a = j / seg * Math.PI * 2;
-    pos.push(-Math.sin(a) * Math.max(rx, .0005), y, -Math.cos(a) * Math.max(rz, .0005) + cz); uv.push(j / seg, (y - y0) / (y1 - y0));
-  }
-  const up = R[R.length - 1][0] > R[0][0];
-  for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < seg; j++) {
-    const a = i * (seg + 1) + j, b = a + seg + 1;
-    up ? idx.push(a, a + 1, b, b, a + 1, b + 1) : idx.push(a, b, a + 1, b, b + 1, a + 1);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-  const nr = g.attributes.normal;
-  for (let i = 0; i < R.length; i++) { /* hide the seam down the back */
-    const a = i * (seg + 1), b = a + seg, v = new THREE.Vector3(nr.getX(a) + nr.getX(b), nr.getY(a) + nr.getY(b), nr.getZ(a) + nr.getZ(b)).normalize();
-    nr.setXYZ(a, v.x, v.y, v.z); nr.setXYZ(b, v.x, v.y, v.z);
-  }
-  return g;
-}
-
-const GEO = {
-  shirt: loft([[.80, .186, .135], [.95, .174, .126], [1.12, .206, .14], [1.26, .24, .148], [1.355, .224, .128], [1.42, .13, .094], [1.455, .078, .075]], 32, 5),
-  hips: loft([[.96, .165, .118], [.88, .186, .138], [.79, .184, .138], [.72, .1, .09]], 24),
-  sleeve: loft([[.075, .015, .015], [.055, .05, .05], [0, .08, .08], [-.1, .083, .081], [-.2, .086, .083], [-.202, .06, .06]]),
-  upperArm: loft([[-.08, .056, .056], [-.2, .056, .054], [-.3, .04, .04]]),
-  foreArm: loft([[.03, .025, .025], [0, .042, .042], [-.09, .046, .043], [-.23, .029, .027], [-.27, .03, .026]]),
-  hand: loft([[-.25, .026, .024], [-.31, .024, .046], [-.37, .022, .044], [-.41, .015, .026], [-.42, .001, .001]], 14),
-  thumb: loft([[-.27, .012, .012, .03], [-.31, .014, .014, .055], [-.35, .011, .011, .066], [-.36, .001, .001, .066]], 8),
-  shortLeg: loft([[.05, .07, .08], [0, .1, .115], [-.12, .108, .122], [-.27, .116, .128], [-.275, .085, .095]]),
-  thigh: loft([[-.12, .08, .09], [-.25, .078, .088], [-.36, .06, .066], [-.42, .053, .058]]),
-  knee: loft([[.05, .035, .04], [.015, .054, .062, .004], [-.04, .051, .055], [-.1, .053, .055, -.006]]),
-  sock: loft([[-.055, .054, .056, -.004], [-.07, .06, .064, -.006], [-.13, .069, .08, -.018], [-.22, .05, .056, -.008], [-.32, .04, .044], [-.4, .042, .048]]),
-  neck: loft([[1.38, .066, .064], [1.46, .056, .056], [1.54, .058, .06]], 16),
-  head: loft([[1.475, .015, .02, .04], [1.485, .05, .055, .034], [1.52, .086, .092, .02], [1.58, .106, .116, .008], [1.65, .117, .13], [1.72, .112, .126], [1.785, .072, .085], [1.81, .002, .002]], 28),
-  crop: loft([[1.56, .095, .07, -.052], [1.61, .117, .1, -.036], [1.68, .125, .121, -.018], [1.74, .119, .131, -.002], [1.795, .08, .097, 0], [1.826, .002, .002]], 28),
-  high: loft([[1.6, .11, .085, -.046], [1.67, .121, .114, -.024], [1.74, .122, .134, .001], [1.795, .108, .124, .01], [1.825, .08, .096, .016], [1.838, .002, .002, .016]], 28),
-  beard: loft([[1.468, .015, .02, .044], [1.478, .054, .062, .036], [1.515, .091, .1, .02], [1.56, .106, .112, .006], [1.6, .108, .1, -.014]], 28),
-  boot: (() => { const g = loft([[-.075, .02, .02, .01], [-.068, .045, .032, .008], [-.02, .05, .036, .008], [.06, .05, .03], [.13, .044, .02, -.006], [.175, .022, .01, -.012], [.182, .001, .001, -.014]], 18); g.rotateX(Math.PI / 2); return g; })(),
-  ball: new THREE.SphereGeometry(1, 48, 32),
-  band: new THREE.CylinderGeometry(.0665, .0665, .014, 18, 1, true),
-  eye: new THREE.SphereGeometry(1, 14, 10), box: new THREE.BoxGeometry(1, 1, 1), curl: new THREE.IcosahedronGeometry(.036, 1),
-  mouth: new THREE.BoxGeometry(.05, .0085, .008)
-};
-
-function shirtTexture(kit, number, name) {
-  return makeTexture(1024, 640, (g, w, h) => {
-    g.fillStyle = kit.main; g.fillRect(0, 0, w, h);
-    g.fillStyle = kit.stripe; for (let i = 0; i < 16; i++) g.fillRect(i * 64, 0, 32, h);
-    g.fillStyle = kit.trim; g.fillRect(0, 0, w, 52); g.fillRect(0, h - 14, w, 14);
-    if (number == null) return;
-    g.fillStyle = kit.ink; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = '800 170px Saira, sans-serif'; g.fillText(number, w / 2, 285);
-    for (const x of [0, w]) { g.font = '800 300px Saira, sans-serif'; g.fillText(number, x, 330); }
-  });
-}
-
+/* The players: anime characters, shaded flat with a hard shadow and an ink line, posed by code.
+   The same model is used when they run on, on the pitch and in the close-up. */
 const KITS = {
-  home: { main: '#ffd51c', stripe: '#fbcb0c', trim: '#0a8a3f', ink: '#0a7a38', shorts: '#2347b8', socks: '#f7f7f2', boots: '#15161a' },
-  keeper: { main: '#35b8e6', stripe: '#27a5d4', trim: '#101828', ink: '#101828', shorts: '#101828', socks: '#35b8e6', boots: '#f2f2ee' },
-  away: { main: '#b81d26', stripe: '#a3161f', trim: '#f0e9e0', ink: '#f0e9e0', shorts: '#1d1f2b', socks: '#b81d26', boots: '#15181d' }
+  home: { main: '#ffd51c', trim: '#0a8a3f', ink: '#0a7a38', shorts: '#2450c8', socks: '#ffffff', boots: '#ff5a2a' },
+  keeper: { main: '#37bdf0', trim: '#12203c', ink: '#12203c', shorts: '#1c2c50', socks: '#37bdf0', boots: '#ff5a2a', long: true },
+  away: { main: '#c8232d', trim: '#f4ece2', ink: '#f4ece2', shorts: '#23242f', socks: '#c8232d', boots: '#ff5a2a' }
 };
 
-const ARMS = { /* [shoulder back, shoulder out, twist, elbow] for right and left arm */
-  rest:  [[-.02, .16, -.3, -.3], [-.02, .16, -.3, -.3]],
-  hip:   [[.04, .2, -.4, -.35], [.34, .84, -1.2, -1.5]],
-  hips:  [[.34, .84, -1.2, -1.5], [.34, .84, -1.2, -1.5]],
-  raise: [[-.1, 2.5, 0, -.4], [.34, .84, -1.2, -1.5]]
-};
+const Anime = (() => {
+  const D = SQUAD_DATA, IDX = {}; D.bones.forEach((b, i) => { IDX[b[0]] = i; });
+  const bytes = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+  const geos = {}, tex = {};
+  function geo(k) {
+    if (geos[k]) return geos[k];
+    const d = D.geo[k], g = geos[k] = new THREE.BufferGeometry(), pos = new Float32Array(new Int16Array(bytes(d.p))).map(v => v / 16000);
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bytes(d.nr)), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(bytes(d.t)), 2, true));
+    g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(bytes(d.j)), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(bytes(d.w)), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(bytes(d.i)), 1));
+    if (d.m) { g.morphTargetsRelative = true; g.morphAttributes.position = d.m.map(m => new THREE.BufferAttribute(new Float32Array(new Int16Array(bytes(m))).map(v => v / 160000), 3)); d.g.forEach(([s, n], i) => g.addGroup(s, n, i)); }
+    return g;
+  }
+  const load = () => Promise.all(Object.entries(D.tex).map(([k, src]) => new Promise(done => {
+    const im = new Image(); im.onload = () => { const t = tex[k] = new THREE.Texture(im); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.generateMipmaps = true; t.needsUpdate = true; done(); }; im.src = src;
+  })));
+
+  const VERT = `
+    #include <common>
+    #include <morphtarget_pars_vertex>
+    #include <skinning_pars_vertex>
+    varying vec2 vUv; varying vec3 vRest, vN, vV; uniform float line; uniform vec2 screen;
+    void main(){
+      vUv=uv; vRest=position;
+      #include <beginnormal_vertex>
+      #include <skinbase_vertex>
+      #include <skinnormal_vertex>
+      #include <begin_vertex>
+      #include <morphtarget_vertex>
+      #include <skinning_vertex>
+      vec4 mv=modelViewMatrix*vec4(transformed,1.); vN=normalize(normalMatrix*objectNormal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv;
+      if(line>0.){ vec2 n=normalize(vN.xy+1e-5); gl_Position.xy+=n*line*gl_Position.w*2./screen; }
+    }`;
+  const FRAG = `
+    varying vec2 vUv; varying vec3 vRest, vN, vV; uniform sampler2D map, num; uniform vec3 a, b, c, ink; uniform float line, opacity, night;
+    void main(){
+      if(line>0.){ gl_FragColor=vec4(ink,1.); return; }
+      vec4 t=texture2D(map,vUv); vec3 k=t.rgb, N=normalize(vN); float alpha=1.;
+      float lit=dot(N,normalize(vec3(.42,.55,.72))), cel=smoothstep(.12,.2,lit), rim=smoothstep(.62,.72,1.-dot(N,vV))*smoothstep(-.1,.5,dot(N,vec3(-.7,.45,-.1)));
+      vec3 shade=vec3(.74,.66,.84);
+      #if KIND==0 /* skin: socks and gloves are painted on by height and reach */
+        k*=a;
+        float sock=1.-smoothstep(.452,.455,vRest.y);
+        if(sock>.0){ vec3 s=b; if(vRest.y>.405&&vRest.y<.44) s=c; k=mix(k,s,sock); }
+        if(GLOVES==1&&abs(vRest.x)>.6) k=vec3(.97,.98,.95);
+      #elif KIND==1 /* shirt */
+        float f=mix(.72,1.,smoothstep(.15,.85,t.r)); k=a;
+        float reach=abs(vRest.x), end=GLOVES==1?.583:.313;
+        if(reach>end||vRest.y<.932||(vUv.x>.34&&vUv.x<.66&&vUv.y>.31&&vUv.y<.415)) k=b;
+        if(reach<.15){ bool front=vRest.z>0.; vec2 q=front?vec2(vRest.x/.17+.5,(vRest.y-1.135)/.17+.5):vec2(-vRest.x/.25+.5,(vRest.y-1.16)/.25+.5);
+          if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.) k=mix(k,c,texture2D(num,q).a); }
+        k*=mix(vec3(.80,.72,.80),vec3(1.),f*1.3-.3);
+      #elif KIND==2 /* shorts, boots */
+        k=mix(a*vec3(.55,.5,.7),a,smoothstep(.1,.75,t.r)); 
+        if(STRIPE==1){ if(vRest.y<.69) k=b; } else if(vRest.y<.026) k=vec3(.97); else if(vRest.y>.03&&vRest.y<.075&&fract((vRest.z*1.2+vRest.y*.5)*22.)<.42&&vRest.z>-.02&&vRest.z<.09) k=vec3(1.);
+      #elif KIND==3 /* hair */
+        float s=smoothstep(.25,.95,t.r); k=mix(a*vec3(.52,.46,.62),a,s); 
+        float h=dot(normalize(N+vec3(0.,.12,0.)),normalize(vV+vec3(.15,.75,.35))); k=mix(k,b,smoothstep(.93,.97,h+(t.r-.6)*.1)*.42);
+      #elif KIND==4 /* face */
+        k*=a; cel=1.; k=mix(k,k*vec3(.86,.72,.74),smoothstep(.02,-.14,vRest.y-1.555)*.55); shade=vec3(1.);
+      #else /* eyes, brows, lashes, mouth */
+        alpha=t.a*opacity; cel=1.; rim=0.;
+        #if KIND==6
+          float m=max(t.r,max(t.g,t.b)); k=mix(a*.16,mix(a,vec3(1.),smoothstep(.75,1.,m)*.35),smoothstep(.1,.8,m)); k=mix(k,a*1.25+.08,smoothstep(.55,.3,1.-m));
+        #elif KIND==7
+          k=a;
+        #endif
+      #endif
+      k=mix(k*shade,k,cel)+vec3(.45,.6,.9)*rim*.35;
+      gl_FragColor=vec4(k,alpha);
+    }`;
+  const col = c => { const v = parseInt(c.slice(1), 16); return new THREE.Vector3((v >> 16) / 255, (v >> 8 & 255) / 255, (v & 255) / 255); };
+  const screen = { value: new THREE.Vector2(1, 1) }, width = { value: 2 };
+  function mat(kind, map, a = '#ffffff', b = '#ffffff', c = '#ffffff', o = {}) {
+    return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { KIND: kind, GLOVES: o.gloves ? 1 : 0, STRIPE: o.stripe ? 1 : 0 }, side: o.double ? THREE.DoubleSide : THREE.FrontSide,
+      transparent: kind >= 5, depthWrite: kind < 5, uniforms: { map: { value: tex[map] }, num: { value: o.num || null }, a: { value: col(a) }, b: { value: col(b) }, c: { value: col(c) }, ink: { value: col('#24141c') }, line: { value: 0 }, opacity: { value: 1 }, night: { value: 0 }, screen } });
+  }
+  const inkMat = () => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { KIND: 2, GLOVES: 0, STRIPE: 0 }, side: THREE.BackSide, uniforms: { map: { value: null }, num: { value: null }, a: { value: col('#000000') }, b: { value: col('#000000') }, c: { value: col('#000000') }, ink: { value: col('#24141c') }, line: width, opacity: { value: 1 }, night: { value: 0 }, screen } });
+  const ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); /* casts the shadow, is never seen */
+  function numberTexture(n) {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.font = '800 250px Saira, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; const m = g.measureText(n), s = Math.min(1, 236 / m.width);
+    g.translate(128, 128 + m.actualBoundingBoxAscent / 2); g.scale(s, 1); g.fillText(n, 0, 0); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+  }
+  return { D, IDX, geo, load, mat, inkMat, ghost, numberTexture, screen, width };
+})();
+
+const SIZE = 1.65; /* model metres to pitch units */
 
 class Player {
   constructor(o) {
-    this.o = o; const kit = this.kit = KITS[o.kit], look = o.look;
-    const mat = (color, rough = .75) => new THREE.MeshStandardMaterial({ color, roughness: rough });
-    const skin = mat(look.skin, .6), hair = mat(look.hairColor, .85), shorts = mat(kit.shorts), socks = mat(kit.socks), boots = mat(kit.boots, .35), sleeve = mat(kit.main), dark = mat('#14100e', .3), cuff = mat(kit.trim);
-    const shirt = new THREE.MeshStandardMaterial({ map: shirtTexture(kit, o.number), roughness: .75 });
+    this.o = o; const kit = this.kit = KITS[o.kit], l = o.look, A = Anime;
     const root = this.root = new THREE.Group(), body = this.body = new THREE.Group(); root.add(body);
-    const add = (p, geo, m, x = 0, y = 0, z = 0) => { const k = new THREE.Mesh(geo, m); k.position.set(x, y, z); k.castShadow = k.receiveShadow = true; p.add(k); return k; };
-    const joint = (p, x, y, z = 0) => { const j = new THREE.Group(); j.rotation.order = 'YZX'; j.position.set(x, y, z); p.add(j); return j; };
+    const B = this.B = {}, list = A.D.bones.map(([n]) => { const b = new THREE.Bone(); b.name = n; B[n] = b; return b; });
+    this.rest = {}; A.D.bones.forEach(([n, p, x, y, z], i) => { const q = p < 0 ? [0, 0, 0] : A.D.bones[p].slice(2); list[i].position.set(x - q[0], y - q[1], z - q[2]); this.rest[n] = new THREE.Vector3(x, y, z); (p < 0 ? body : list[p]).add(list[i]); });
+    B.head.scale.setScalar(1.13); this.hipY = B.hips.position.y;
+    body.updateMatrixWorld(true); const skel = new THREE.Skeleton(list);
+    const ink = A.inkMat(), id = new THREE.Matrix4();
+    const add = (g, m, order = 0, line = true, shadow = true) => {
+      const mk = (mt, layer, ord) => { const k = new THREE.SkinnedMesh(A.geo(g), mt); k.bind(skel, id); k.frustumCulled = false; k.layers.set(layer); k.renderOrder = ord; body.add(k); return k; };
+      const main = mk(m, 2, order); if (line) mk(ink, 2, order); if (shadow) mk(A.ghost, 0, 0).castShadow = true; return main;
+    };
+    const num = A.numberTexture(o.number);
+    add('skin', A.mat(0, 'skin', l.skin, kit.socks, kit.trim, { gloves: kit.long }));
+    add(kit.long ? 'shirtLong' : 'shirt', A.mat(1, 'shirt', kit.main, kit.trim, kit.ink, { num, gloves: kit.long, double: true }));
+    add('shorts', A.mat(2, 'shorts', kit.shorts, kit.trim === '#0a8a3f' ? '#ffffff' : kit.trim, '#ffffff', { stripe: true, double: true }));
+    add('shoes', A.mat(2, 'shoes', kit.boots));
+    const hair = add('hair_' + l.hair, A.mat(3, 'hair', l.hairColor, l.shine || '#ffffff', '#ffffff', { double: true }));
+    if (l.mirror) { hair.parent.children.filter(k => k.geometry === hair.geometry).forEach(k => { k.geometry = Player.flipped(hair.geometry); }); }
+    const faceMats = [A.mat(4, 'face', l.skin), A.mat(5, 'white'), A.mat(5, 'mouth'), A.mat(7, 'line', '#2b1a22'), A.mat(6, 'iris', l.eyes), A.mat(5, 'light'), A.mat(7, 'lash', '#2b1a22'), A.mat(7, 'brow', l.brow || l.hairColor)];
+    this.face = add('face', faceMats, 1, false, false); faceMats[0].transparent = false; this.face.morphTargetInfluences = [0, 0, 0, 0];
+    const fi = new THREE.SkinnedMesh(this.face.geometry, [ink]); /* ink only round the head itself, not each eyelash */
+    fi.bind(skel, id); fi.frustumCulled = false; fi.layers.set(2); fi.morphTargetInfluences = this.face.morphTargetInfluences; body.add(fi);
 
-    const chest = this.chest = joint(body, 0, .9), up = new THREE.Group(); up.position.y = -.9; chest.add(up);
-    add(up, GEO.shirt, shirt); add(up, GEO.neck, skin); add(body, GEO.hips, shorts);
-    const head = this.head = joint(up, 0, 1.46), hd = new THREE.Group(); hd.position.y = -1.46; head.scale.setScalar(1.03); head.add(hd);
-    add(hd, GEO.head, skin);
-    if (look.style === 'curls') {
-      add(hd, GEO.crop, hair); const r = seeded(o.number * 31 + 5);
-      for (let i = 0; i < 90; i++) { const a = r() * 6.283, t = r(), y = 1.66 + t * .15, k = Math.sqrt(1 - ((y - 1.66) / .2) ** 2) * .122; const z = -Math.cos(a) * k * 1.05; if (z > .05 && y < 1.755) continue; add(hd, GEO.curl, hair, Math.sin(a) * k, y, z); }
-    } else add(hd, GEO[look.style], hair);
-    if (look.style === 'high') { /* swept-forward tufts */
-      const r = seeded(o.number * 17 + 3);
-      for (let i = 0; i < 46; i++) { const x = (r() - .5) * .19, z = (r() - .5) * .21 + .015, k = add(hd, GEO.curl, hair, x, 1.838 - x * x * 5 - (z - .015) ** 2 * 3.6, z); k.scale.set(.5, .55, 1.25); k.rotation.set(-.35 + r() * .3, x * 3 + (r() - .5) * .8, 0); }
-    }
-    if (look.beard) add(hd, GEO.beard, hair);
-    const eyeWhite = mat('#f7f3ec', .3);
-    for (const s of [-1, 1]) {
-      add(hd, GEO.eye, eyeWhite, s * .043, 1.655, .113).scale.set(.0175, .0105, .012);
-      add(hd, GEO.eye, dark, s * .042, 1.655, .1215).scale.set(.0095, .0105, .006);
-      const brow = add(hd, GEO.box, hair, s * .044, 1.688, .119); brow.scale.set(.046, .0125, .014); brow.rotation.set(0, s * .32, s * .2);
-      add(hd, GEO.eye, skin, s * .117, 1.635, -.008).scale.set(.014, .032, .02);
-    }
-    add(hd, GEO.eye, skin, 0, 1.618, .13).scale.set(.0165, .019, .022); add(hd, GEO.eye, skin, 0, 1.642, .125).scale.set(.0105, .032, .014);
-    const mouth = add(hd, GEO.mouth, mat(new THREE.Color(look.skin).multiplyScalar(.38), .6), 0, 1.597, .1235); mouth.rotation.x = .12;
-
-    this.arms = [-1, 1].map(s => {
-      const sh = joint(up, s * .212, 1.325), el = joint(sh, 0, -.29); sh.rotation.order = 'XZY'; add(sh, GEO.sleeve, sleeve); add(sh, GEO.upperArm, skin);
-      const c = add(sh, GEO.sleeve, cuff, 0, -.172); c.scale.set(1.035, .16, 1.035);
-      const palm = look.keeper ? cuff : skin; add(el, GEO.foreArm, skin); add(el, GEO.hand, palm); add(el, GEO.thumb, palm);
-      return { s, sh, el };
-    });
-    this.legs = [-1, 1].map(s => {
-      const hip = joint(body, s * .092, .86), kn = joint(hip, 0, -.4); add(hip, GEO.shortLeg, shorts); add(hip, GEO.thigh, skin);
-      add(kn, GEO.knee, skin); add(kn, GEO.sock, socks); for (const y of [-.075, -.1]) { const b = add(kn, GEO.band, cuff, 0, y, -.006); b.scale.set(1, 1, 1.08); } const ft = joint(kn, 0, -.415); add(ft, GEO.boot, boots, 0, 0, .035);
-      return { s, hip, kn, ft };
-    });
-
-    this.pose = { onBall: 0, arms: 0, run: 0 }; this.goal = { onBall: 0, arms: 0, run: 0 };
-    this.phase = (o.number || 3) * 1.7; this.yaw = this.wantYaw = 0; this.lookYaw = 0; root.scale.setScalar(1.6);
+    this.pose = { hold: 0, arms: 0, run: 0, close: 0 }; this.goal = { hold: 0, arms: 0, run: 0, close: 0 };
+    this.phase = (o.number || 3) * 1.7; this.yaw = this.wantYaw = 0; this.blink = 1 + Math.random() * 3; root.scale.setScalar(SIZE);
   }
+  static flipped(g) { /* the same haircut combed the other way */
+    if (g.userData.flip) return g.userData.flip;
+    const f = g.userData.flip = g.clone(), p = f.attributes.position, n = f.attributes.normal, i = f.index; for (let k = 0; k < p.count; k++) { p.setX(k, -p.getX(k)); n.setX(k, -n.getX(k)); }
+    for (let k = 0; k < i.count; k += 3) { const a = i.getX(k); i.setX(k, i.getX(k + 1)); i.setX(k + 1, a); } return f;
+  }
+  /* point a two-bone limb at a target given in the player's own space */
+  reach(up, low, end, tx, ty, tz, px, py, pz, w) {
+    const { B } = this, T = Player.T; if (w < .01) return;
+    this.body.updateMatrixWorld(true); const inv = T.m.copy(this.body.matrixWorld).invert();
+    const s = T.a.setFromMatrixPosition(B[up].matrixWorld).applyMatrix4(inv), l1 = B[low].position.length(), l2 = B[end].position.length();
+    const t = T.b.set(tx, ty, tz).sub(s), d = Math.min(t.length(), (l1 + l2) * .999); t.normalize();
+    const pole = T.c.set(px, py, pz); pole.addScaledVector(t, -pole.dot(t)).normalize();
+    const ca = THREE.MathUtils.clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1), e = T.d.copy(t).multiplyScalar(ca * l1).addScaledVector(pole, Math.sqrt(1 - ca * ca) * l1), f = T.e.copy(t).multiplyScalar(d).sub(e).normalize(); e.normalize();
+    const aim = (bone, kid, dir) => { bone.updateWorldMatrix(true, false); const pq = T.q.setFromRotationMatrix(T.n.extractRotation(T.o.multiplyMatrices(inv, bone.parent.matrixWorld))).invert(); T.r.setFromUnitVectors(T.f.copy(kid.position).normalize(), T.g.copy(dir).applyQuaternion(pq)); bone.quaternion.slerp(T.r, w); };
+    aim(B[up], B[low], e); aim(B[low], B[end], f);
+  }
+  /* turn a hand so the fingers point one way and the palm faces another, in the player's own space */
+  hand(side, fingers, palm, w) {
+    const { B } = this, T = Player.T, s = side === 'left' ? 1 : -1, b = B[side + 'Hand']; if (w < .01) return;
+    const x = T.a.set(...fingers).normalize().multiplyScalar(s), y = T.b.set(...palm).multiplyScalar(-1); y.addScaledVector(x, -y.dot(x)).normalize(); const z = T.c.crossVectors(x, y); T.m.makeBasis(x, y, z); T.r.setFromRotationMatrix(T.m);
+    b.parent.updateWorldMatrix(true, false); T.n.copy(this.body.matrixWorld).invert().multiply(b.parent.matrixWorld); T.q.setFromRotationMatrix(T.o.extractRotation(T.n)).invert(); b.quaternion.slerp(T.q.multiply(T.r), w);
+  }
+  curl(side, amounts) { /* thumb, index, middle, ring, little: 0 straight, 1 fist */
+    const s = side === 'left' ? -1 : 1, B = this.B;
+    ['Thumb', 'Index', 'Middle', 'Ring', 'Little'].forEach((f, i) => ['Proximal', 'Intermediate', 'Distal'].forEach((j, n) => { const b = B[side + f + j], a = amounts[i]; if (i) b.rotation.set(0, 0, s * a * [1.35, 1.6, 1.1][n]); else b.rotation.set(0, s * -a * [.35, .5, .8][n], s * a * [.3, .2, .1][n]); }));
+  }
+  holdPoint(out) { return out.set(-.262, 1.0 + this.breath * .004, .075).applyMatrix4(this.body.matrixWorld); }
   update(dt, t) {
-    const p = this.pose, g = this.goal, k = 1 - Math.exp(-dt * 7);
+    const p = this.pose, g = this.goal, B = this.B, k = 1 - Math.exp(-dt * 7), mix = (a, b, w) => a + (b - a) * w;
     for (const n in g) p[n] += (g[n] - p[n]) * k;
-    let d = this.wantYaw - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * (1 - Math.exp(-dt * 6)); this.root.rotation.y = this.yaw;
-    this.phase += dt * (2 + 9 * p.run);
-    const breathe = Math.sin(t * 1.9 + (this.o.number || 0)), st = Math.sin(this.phase), idle = 1 - p.run, mix = (a, b, w) => a + (b - a) * w;
-    this.body.position.y = -.012 * idle * (1 - p.onBall) + Math.abs(Math.cos(this.phase)) * .05 * p.run;
-    this.body.rotation.x = .16 * p.run; this.body.position.x = -.028 * p.onBall;
-    this.chest.rotation.set(.02 + breathe * .012 - .03 * p.onBall, st * .22 * p.run, .035 * p.onBall);
-    this.head.rotation.set(breathe * .02 - .05 * p.onBall, Math.sin(t * .6 + this.yaw) * .14 * idle, -.05 * p.onBall);
-    this.arms.forEach(({ s, sh, el }, i) => {
-      const r = ARMS.rest[i], q = ARMS[this.o.look.arms][i], a = r.map((v, n) => mix(v, q[n], p.arms)), sw = st * s * p.run;
-      const wave = this.o.look.arms === 'raise' && i === 0 ? Math.sin(t * 5) * .12 * p.arms : 0;
-      sh.rotation.set(a[0] + sw * .95, s * a[2], s * (a[1] + breathe * .015 + wave));
-      el.rotation.set(a[3] - 1.2 * p.run, 0, 0);
-    });
-    this.legs.forEach(({ s, hip, kn, ft }) => {
-      const sw = -st * s * p.run, on = s < 0 ? p.onBall : 0;
-      const h = mix(sw * .95 - .02 * idle, -1.17, on), n = mix(Math.max(0, .35 - sw * 1.1) * p.run + .04, 1.26, on);
-      hip.rotation.set(h, 0, s * mix(.06, .1, on)); kn.rotation.set(n, 0, 0); ft.rotation.set(-(h + n) * (1 - .6 * p.run) + .1 * on, s * .22, 0);
-    });
+    let d = this.wantYaw - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * (1 - Math.exp(-dt * 6));
+    this.phase += dt * (2 + 10 * p.run); const st = Math.sin(this.phase), run = p.run, idle = 1 - run, br = this.breath = Math.sin(t * 1.9 + (this.o.number || 0)), sway = Math.sin(t * .8 + (this.o.number || 0) * 2) * idle;
+    this.body.position.set(0, Math.abs(Math.cos(this.phase)) * .05 * run, 0);
+    B.hips.position.y = this.hipY - .012 * idle - .03 * run; B.hips.position.x = .018 * idle * mix(sway, 1, p.close); B.hips.rotation.set(.16 * run, st * .18 * run, .03 * idle * mix(sway, 1, p.close));
+    B.spine.rotation.set(.05 * run, 0, -.03 * idle * mix(sway, 1, p.close)); B.chest.rotation.set(.02 + br * .01, -st * .3 * run, -.02 * p.close); B.upperChest.rotation.set(br * .008 - .03 * p.close, 0, 0);
+    B.neck.rotation.set(-.1 * run, st * .06 * run, .02 * p.close); B.head.rotation.set(-.06 * run + br * .012 + .03 * p.close, Math.sin(t * .5 + this.phase * 0) * .08 * idle, .07 * p.close * (this.o.look.lean || 1));
+    for (const [side, s] of [['left', 1], ['right', -1]]) {
+      const sw = st * s * run; /* arms swing against the legs */
+      B[side + 'Shoulder'].rotation.set(0, 0, -s * .06); B[side + 'UpperArm'].rotation.set(0, 0, 0); B[side + 'UpperArm'].rotation.order = 'XZY'; B[side + 'UpperArm'].rotation.set(sw * 1.0 + .06 * idle, 0, -s * (1.22 + br * .012 - .1 * run)); B[side + 'LowerArm'].rotation.set(0, -s * mix(.22, 1.55, run), 0); B[side + 'Hand'].rotation.set(0, 0, 0);
+      const c = mix(.22, .75, run); this.curl(side, [c * .6, c * .8, c, c, c]);
+      const lg = -st * s * run; B[side + 'UpperLeg'].rotation.set(lg * .95 - .12 * run, 0, s * mix(.045, 0, run)); B[side + 'LowerLeg'].rotation.set(Math.max(.02, .55 - lg * 1.15) * run + .02, 0, 0); B[side + 'Foot'].rotation.set(-lg * .25 * run, s * .16 * idle, -s * .045 * idle);
+    }
+    if (p.hold > .01) { this.reach('rightUpperArm', 'rightLowerArm', 'rightHand', -.385, .985, .175, -1, .0, -.6, p.hold); this.hand('right', [.93, -.3, .2], [.1, .1, -1], p.hold); if (p.hold > .5) this.curl('right', [.0, .16, .2, .24, .28]); }
+    if (p.arms > .01) this.gesture(this.o.look.pose, p.arms, t);
+    /* face */
+    this.blink -= dt; if (this.blink < -.16) this.blink = 1.6 + Math.random() * 3.4; const shut = this.blink < 0 ? Math.sin(-this.blink / .16 * Math.PI) : 0, m = this.face.morphTargetInfluences;
+    m[1] = mix(.5, this.o.look.smile ?? .9, p.close); m[2] = (this.o.look.grin || 0) * p.close; m[0] = shut; m[3] = (this.o.look.wide ?? .75) * (1 - shut);
+  }
+  gesture(kind, w, t) {
+    const L = 'left', arm = (x, y, z, px = 1, py = -.6, pz = -.5) => this.reach('leftUpperArm', 'leftLowerArm', 'leftHand', x, y, z, px, py, pz, w), up = Math.sin(t * 2.2) * .008;
+    if (kind === 'hip') { arm(.2, 1.03, .03, 1, .1, -.45); this.hand(L, [-.75, -.35, .5], [-.5, .1, -.9], w); if (w > .5) this.curl(L, [.2, .35, .4, .45, .5]); }
+    if (kind === 'peace') { arm(.27, 1.47 + up, .2); this.hand(L, [-.12, 1, .06], [0, 0, 1], w); if (w > .5) this.curl(L, [1, 0, 0, 1, 1]); }
+    if (kind === 'point') { arm(.34, 1.6 + up, .14, 1, -.4, -.2); this.hand(L, [-.05, 1, 0], [-.2, 0, 1], w); if (w > .5) this.curl(L, [1, 0, 1, 1, 1]); }
+    if (kind === 'thumb') { arm(.24, 1.27 + up, .3); this.hand(L, [-.75, .1, .65], [-.55, -.1, -.8], w); if (w > .5) this.curl(L, [0, 1, 1, 1, 1]); }
+    if (kind === 'wave') { arm(.36 + Math.sin(t * 6) * .025, 1.52, .16, 1, -.5, -.2); this.hand(L, [Math.sin(t * 6) * .3, 1, 0], [0, 0, 1], w); if (w > .5) this.curl(L, [.05, .04, 0, .04, .1]); }
+    if (kind === 'fist') { arm(.27, 1.38 + up, .24); this.hand(L, [-.2, 1, .1], [-.9, 0, -.25], w); if (w > .5) this.curl(L, [1, 1, 1, 1, 1]); }
   }
 }
+{ const v = () => new THREE.Vector3(), m = () => new THREE.Matrix4(), q = () => new THREE.Quaternion(); Player.T = { a: v(), b: v(), c: v(), d: v(), e: v(), f: v(), g: v(), m: m(), n: m(), o: m(), q: q(), r: q() }; }
 
 /* A real 32-panel ball: each pixel belongs to its nearest pentagon or hexagon. */
 function makeBall() {
@@ -171,6 +203,6 @@ function makeBall() {
     g.putImageData(im, 0, 0);
   };
   const map = makeTexture(W, H, paint), bm = new THREE.CanvasTexture(makeCanvas(W, H, g => g.putImageData(new ImageData(bump, W, H), 0, 0)));
-  const m = new THREE.Mesh(GEO.ball, new THREE.MeshStandardMaterial({ map, bumpMap: bm, bumpScale: 1.5, roughness: .38 }));
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshStandardMaterial({ map, bumpMap: bm, bumpScale: 1.5, roughness: .38, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0 }));
   m.castShadow = true; return m;
 }

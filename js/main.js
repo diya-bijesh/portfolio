@@ -2,7 +2,7 @@
   const $ = id => document.getElementById(id), root = document.documentElement;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas: $('game'), antialias: false }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas: $('game'), antialias: true }); }
   catch (e) { $('fallback').hidden = false; $('skip').hidden = true; return; }
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -34,7 +34,7 @@
   const topView = () => tall
     ? { x: 0, y: 0, z: 0, r: fit(33, 52), p: .16, a: Math.PI / 2, f: 32, sx: 0, sy: .01 }
     : { x: 0, y: 0, z: 0, r: fit(48, 34.5), p: .24, a: 0, f: 32, sx: 0, sy: 0 };
-  const closeView = s => ({ x: s.x, y: tall ? 1.95 : 2.02, z: s.z, r: tall ? 5.4 : 3.3, p: 1.55, a: s.turn, f: 41, sx: tall ? 0 : .22, sy: tall ? .2 : 0 });
+  const closeView = s => ({ x: s.x, y: tall ? 2.0 : 2.04, z: s.z, r: tall ? 5.9 : 3.75, p: 1.54, a: s.turn, f: 34, sx: tall ? 0 : .21, sy: tall ? .2 : 0 });
 
   /* ---------- ball ---------- */
   const last = V(), axis = V(), step = V();
@@ -45,10 +45,6 @@
     if (st.spin) ball.rotateOnWorldAxis(st.spin.axis, st.spin.speed * dt);
     last.copy(ball.position);
   }
-  const footSpot = (p, yaw) => { /* where the ball sits under that player's right foot */
-    const s = p.root.scale.x, lx = -.13 * s, lz = .385 * s;
-    return [p.root.position.x + lx * Math.cos(yaw) + lz * Math.sin(yaw), p.root.position.z - lx * Math.sin(yaw) + lz * Math.cos(yaw)];
-  };
 
   /* ---------- the opening: an almost black screen with the name written on it ----------
      Layer 1 is drawn after everything else, so the ball and the name stay bright on the black. */
@@ -90,10 +86,14 @@
   }
   const dark = (o, full = 0) => { veil.material.uniforms.o.value = o; veil.material.uniforms.full.value = full; veil.visible = o > 0; };
 
+  const REST = { hold: 0, arms: 0, run: 0, close: 0 }, STAR = { hold: 1, arms: 1, run: 0, close: 1 };
+  /* on the pitch everyone looks towards the ball, but never so far round that you lose their face */
+  const faceUp = (p, x, z) => { const base = tall ? Math.PI / 2 : 0; let d = Math.atan2(x - p.home.x, z - p.home.z) - base; d = Math.atan2(Math.sin(d), Math.cos(d)); return base + THREE.MathUtils.clamp(d, -.75, .75); };
+
   /* ---------- sequences ---------- */
-  function setMode(m) { st.mode = m; root.classList.toggle('play', m === 'play'); root.classList.toggle('close', m === 'close'); $('skip').hidden = m !== 'intro'; $('replay').hidden = m === 'intro'; }
+  function setMode(m) { ball.layers[m === 'intro' ? 'disable' : 'enable'](2); ball.material.emissiveIntensity = m === 'intro' ? 0 : .32; st.mode = m; root.classList.toggle('play', m === 'play'); root.classList.toggle('close', m === 'close'); $('skip').hidden = m !== 'intro'; $('replay').hidden = m === 'intro'; }
   const everyone = () => [...squad, ...others];
-  function lineUp(show) { for (const p of everyone()) { p.root.visible = show; p.root.position.set(p.home.x, 0, p.home.z); p.goal.run = p.pose.run = 0; p.goal.onBall = p.goal.arms = 0; p.wantYaw = Math.atan2(-p.home.x, -p.home.z); if (show) p.yaw = p.wantYaw; } }
+  function lineUp(show) { for (const p of everyone()) { p.root.visible = show; p.root.position.set(p.home.x, 0, p.home.z); Object.assign(p.goal, REST); Object.assign(p.pose, REST); p.wantYaw = faceUp(p, 0, 0); if (show) p.yaw = p.wantYaw; } }
 
   async function intro() {
     const me = fresh(), on = () => me === run;
@@ -144,9 +144,9 @@
     tween(.7, t => placeBall(mix(from.x, 0, t), Math.sin(Math.PI * t) * (from.length() > 1 ? 1.5 : 0), mix(from.z, 0, t)), ease.sine);
     moveRig(top, 2.1);
     everyone().forEach((p, i) => {
-      const side = i % 2 ? 1 : -1, x = p.home.x * .55, z = side * 19, d = 1.5 + (i % 4) * .13;
+      const x = tall ? -27 : p.home.x * .7, z = tall ? p.home.z * .7 : -19, d = 1.5 + (i % 4) * .13; /* they run on from the far side, towards you */
       p.root.position.set(x, 0, z); p.yaw = p.wantYaw = Math.atan2(p.home.x - x, p.home.z - z); p.goal.run = p.pose.run = 1;
-      tween(d, t => p.root.position.set(mix(x, p.home.x, t), 0, mix(z, p.home.z, t)), ease.out).then(() => { p.goal.run = 0; p.wantYaw = Math.atan2(-p.home.x, -p.home.z); });
+      tween(d, t => p.root.position.set(mix(x, p.home.x, t), 0, mix(z, p.home.z, t)), ease.out).then(() => { p.goal.run = 0; p.wantYaw = faceUp(p, 0, 0); });
     });
     await wait(1.75); if (me !== run) return;
     setMode('play');
@@ -155,9 +155,8 @@
 
   function tidy() { /* leave nobody half way through a run-on */
     st.spin = null; dark(0); title.fade(0);
-    for (const p of everyone()) { p.root.visible = true; p.root.position.set(p.home.x, 0, p.home.z); p.goal.run = 0; p.goal.onBall = p.goal.arms = 0; }
+    for (const p of everyone()) { p.root.visible = true; p.root.position.set(p.home.x, 0, p.home.z); Object.assign(p.goal, REST); } st.hold = null;
   }
-  const angleTo = (p, x, z) => Math.atan2(x - p.root.position.x, z - p.root.position.z);
 
   /* pass to a player, then swing from overhead down to their face */
   async function passTo(i) {
@@ -165,13 +164,14 @@
     setMode('pass'); tidy(); st.at = p; st.hover = null; st.drift = 0;
     fillPanel(i);
     const close = closeView(s), final = s.turn - .12;
-    if (calm) { p.goal.onBall = p.goal.arms = 1; p.yaw = p.wantYaw = final; Object.assign(rig, close); p.root.scale.setScalar(1.6); placeBall(...spot(p, final)); return arrive(p); }
+    if (calm) { Object.assign(p.goal, STAR); Object.assign(p.pose, STAR); p.yaw = p.wantYaw = final; Object.assign(rig, close); st.hold = p; return arrive(p); }
     if (wasClose) { moveRig(topView(), 1.25); await wait(.95); if (!on()) return; }
+    
 
     const b0 = ball.position.clone(), g0 = b0.y - ball.scale.x;
-    const dir = Math.atan2(b0.x - s.x, b0.z - s.z); p.wantYaw = dir;
-    if (from && from !== p) { from.wantYaw = angleTo(from, s.x, s.z); }
-    for (const q of everyone()) if (q !== p && q !== from) q.wantYaw = angleTo(q, s.x, s.z);
+    const dir = Math.atan2(b0.x - s.x, b0.z - s.z); p.wantYaw = faceUp(p, b0.x, b0.z);
+    if (from && from !== p) { from.wantYaw = faceUp(from, s.x, s.z); }
+    for (const q of everyone()) if (q !== p && q !== from) q.wantYaw = faceUp(q, s.x, s.z);
     const reach = Math.hypot(b0.x - s.x, b0.z - s.z), secs = Math.min(1.25, .55 + reach * .035), loft = reach > 9 ? reach * .13 : 0;
     const bend = (s.z > b0.z ? 1 : -1) * Math.min(2.4, reach * .13), nx = -(s.z - b0.z) / (reach || 1), nz = (s.x - b0.x) / (reach || 1);
     const tx = s.x + Math.sin(dir) * .85, tz = s.z + Math.cos(dir) * .85;
@@ -182,9 +182,9 @@
 
     /* the swoop: distance closes faster than the tilt, so you turn round the player as you land */
     const r0 = { ...rig }, spin = s.turn > 0 ? 1 : -1, over = close.a - r0.a;
-    p.wantYaw = final; p.goal.onBall = p.goal.arms = 1;
-    const f0 = [ball.position.x, ball.position.z];
-    tween(.9, t => { const [x, , z] = spot(p, final); placeBall(mix(f0[0], x, t), 0, mix(f0[1], z, t)); }, ease.sine);
+    p.wantYaw = final; Object.assign(p.goal, STAR);
+    const f0 = ball.position.clone(), hand = V(); /* he flicks it up off the grass and catches it */
+    tween(1.05, t => { p.holdPoint(hand); ball.position.lerpVectors(f0, hand, t); ball.position.y += Math.sin(Math.PI * t) * 1.1; }, ease.sine).then(() => { st.hold = p; });
     tween(1.9, t => {
       const near = ease.out(Math.min(1, t * 1.02));
       for (const k of ['x', 'y', 'z']) rig[k] = mix(r0[k], close[k], near);
@@ -193,13 +193,13 @@
     }, ease.sine);
     await wait(1.45); if (on()) arrive(p);
   }
-  const spot = (p, yaw) => { const [x, z] = footSpot({ root: { position: p.root.position, scale: { x: 1.6 } } }, yaw); return [x, 0, z]; };
   function arrive() { st.focus = [st.at.home.x, st.at.home.z]; $('panel').hidden = false; void $('panel').offsetWidth; setMode('close'); $('panel-title').focus({ preventScroll: true }); }
 
   async function back() {
     const p = st.at, me = fresh(); if (!p) return;
-    setMode('pass'); p.goal.onBall = p.goal.arms = 0; st.drift = 0;
-    const top = topView();
+    setMode('pass'); Object.assign(p.goal, REST); st.drift = 0; p.wantYaw = faceUp(p, 0, 0);
+    const top = topView(), b1 = ball.position.clone(), fx = p.home.x + (tall ? 1.1 : .5), fz = p.home.z + (tall ? -.4 : 1.1); st.hold = null;
+    tween(.8, t => { ball.position.set(mix(b1.x, fx, t), mix(b1.y, ball.scale.x, t * t), mix(b1.z, fz, t)); }, ease.lin);
     if (calm) Object.assign(rig, top);
     else { const r0 = { ...rig }; await tween(1.5, t => { for (const k in top) rig[k] = k === 'r' ? Math.exp(mix(Math.log(r0.r), Math.log(top.r), t)) : mix(r0[k], top[k], t); }, ease.sine); }
     if (me !== run) return;
@@ -208,12 +208,12 @@
 
   function fillPanel(i) {
     $('panel-title').textContent = SECTIONS[i].title; $('panel-content').innerHTML = SECTIONS[i].html; $('panel-body').scrollTop = 0;
-    const s = SECTIONS[i]; $('star').innerHTML = Portraits.draw({ number: s.number, title: s.title, look: s.look, kit: KITS[s.look.keeper ? 'keeper' : 'home'] });
+    
     const n = (i + 1) % SECTIONS.length; $('next').textContent = 'Pass to ' + SECTIONS[n].title.toLowerCase(); $('next').onclick = () => passTo(n);
   }
 
   /* ---------- frame ---------- */
-  const v = V();
+  const v = V(), tiltAxis = V(), UP = new THREE.Vector3(0, 1, 0), turnQ = new THREE.Quaternion();
   function aimCamera(a = rig.a) {
     v.set(Math.sin(rig.p) * Math.sin(a), Math.cos(rig.p), Math.sin(rig.p) * Math.cos(a)).multiplyScalar(rig.r);
     camera.position.set(rig.x + v.x, rig.y + v.y, rig.z + v.z); camera.lookAt(rig.x, rig.y, rig.z);
@@ -224,21 +224,23 @@
     for (const j of [...jobs]) { if (!jobs.includes(j)) continue; j.t = Math.min(1, j.t + dt / j.dur); j.fn(j.e(j.t)); if (j.t >= 1) { jobs = jobs.filter(k => k !== j); j.done(); } }
     const high = 1 - THREE.MathUtils.smoothstep(rig.p, .3, 1.2); /* 1 overhead, 0 at eye level */
     if (st.mode === 'close' && !calm) st.drift += dt;
-    ball.visible = st.mode !== 'close'; /* the drawing takes over from the small figure and its ball */
     const a = rig.a + Math.sin(st.drift * .35) * .09;
 
     aimCamera(a);
     scene.fog.near = rig.r + mix(14, 40, high); scene.fog.far = rig.r + mix(95, 260, high); stadium.sky.position.copy(camera.position);
 
-    const grow = tall ? 1.75 : 1.45;
+    const grow = tall ? 2.1 : 1.95, lean = -.98 * high; tiltAxis.set(Math.cos(a), 0, -Math.sin(a));
     for (const p of squad) p.ring.visible = p.root.visible;
     for (const p of everyone()) if (p.root.visible) {
-      const want = 1.6 * mix(1, grow, high) * (p.lift = mix(p.lift || 1, p === st.hover ? 1.12 : 1, 1 - Math.exp(-dt * 12)));
+      const want = SIZE * mix(1, grow, high) * (p.lift = mix(p.lift || 1, p === st.hover ? 1.12 : 1, 1 - Math.exp(-dt * 12)));
       p.root.scale.setScalar(want); p.update(dt, now);
-      p.body.visible = p === st.at ? st.mode !== 'close' : camera.position.distanceTo(p.root.position) > 4.6; /* never let anyone block the shot */
-      if (p.ring) { const m = p.ring.material, hot = p === st.hover || p === st.at && st.mode === 'pass'; p.ring.position.set(p.root.position.x, .03, p.root.position.z); p.ring.scale.setScalar(want / 1.6 * (hot ? 1.12 + Math.sin(now * 7) * .05 : 1)); m.opacity = high * (hot ? 1 : .8); p.ring.visible = m.opacity > .01; }
+      /* seen from above they lean back, so you see the whole character and not just the hair */
+      p.root.quaternion.setFromAxisAngle(tiltAxis, lean).multiply(turnQ.setFromAxisAngle(UP, p.yaw));
+      p.body.visible = p === st.at || camera.position.distanceTo(p.root.position) > 4.6; /* never let anyone block the shot */
+      if (p.ring) { const m = p.ring.material, hot = p === st.hover || p === st.at && st.mode === 'pass'; p.ring.position.set(p.root.position.x, .03, p.root.position.z); p.ring.scale.setScalar(want / SIZE * (hot ? 1.12 + Math.sin(now * 7) * .05 : 1)); m.opacity = high * (hot ? 1 : .8); p.ring.visible = m.opacity > .01; }
     }
-    if (st.mode !== 'intro') { const y = ball.position.y - ball.scale.x; ball.scale.setScalar(mix(ball.scale.x, BALL * mix(1, tall ? 2.4 : 1.9, high), 1 - Math.exp(-dt * 9))); ball.position.y = y + ball.scale.x; }
+    if (st.mode !== 'intro') { const y = ball.position.y - ball.scale.x; ball.scale.setScalar(mix(ball.scale.x, (st.hold || st.mode === 'close' ? .185 : BALL * mix(1, tall ? 2.4 : 1.9, high)), 1 - Math.exp(-dt * 9))); ball.position.y = y + ball.scale.x; }
+    if (st.hold) { st.hold.root.updateMatrixWorld(true); st.hold.holdPoint(ball.position); }
     roll(dt);
     stadium.wave(now); stadium.blades.visible = rig.r < 24; stadium.aimSun(rig.x, rig.z, Math.min(32, Math.max(5, rig.r * .75)));
 
@@ -254,28 +256,29 @@
   function buildScreen() {
     const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     rt.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
-    const u = { c: { value: rt.texture }, d: { value: rt.depthTexture }, s: { value: new THREE.Vector2() }, nf: { value: new THREE.Vector2(camera.near, camera.far) } };
+    const u = { c: { value: rt.texture }, d: { value: rt.depthTexture }, s: { value: new THREE.Vector2() }, px: { value: 1 }, flip: { value: 0 }, nf: { value: new THREE.Vector2(camera.near, camera.far) } };
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
       uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader: `
-        uniform sampler2D c,d; uniform vec2 s,nf;
-        float inv(vec2 o){float z=texture2D(d,(gl_FragCoord.xy+o)/s).x*2.-1.;return (nf.y+nf.x-z*(nf.y-nf.x))/(2.*nf.x*nf.y);} /* 1 / distance */
+        uniform sampler2D c,d; uniform vec2 s,nf; uniform float px;
+        #define FC (floor(gl_FragCoord.xy/px)+.5)
+        float inv(vec2 o){float z=texture2D(d,(FC+o)/s).x*2.-1.;return (nf.y+nf.x-z*(nf.y-nf.x))/(2.*nf.x*nf.y);} /* 1 / distance */
         float bayer(vec2 p){p=mod(floor(p),4.);vec2 a=mod(p,2.),b=floor(p/2.);float m=a.x*2.+a.y*3.-4.*a.x*a.y,n=b.x*2.+b.y*3.-4.*b.x*b.y;return (m*4.+n+.5)/16.;}
         void main(){
-          vec3 k=texture2D(c,gl_FragCoord.xy/s).rgb*1.12;
+          vec3 k=texture2D(c,FC/s).rgb*1.12;
           k=clamp(k*(2.51*k+.03)/(k*(2.43*k+.59)+.14),0.,1.);
           k=pow(k,vec3(1./2.2));
           float g=dot(k,vec3(.3,.59,.11)); k=clamp(mix(vec3(g),k,1.12),0.,1.);
           float i=inv(vec2(0.)),x=inv(vec2(1.,0.))+inv(vec2(-1.,0.))-2.*i,y=inv(vec2(0.,1.))+inv(vec2(0.,-1.))-2.*i;
           float e=smoothstep(.018,.034,max(x,y)/i); /* flat ground gives 0, the far side of an edge gives a lot */
           k*=1.-.82*e;
-          vec2 q=gl_FragCoord.xy/s-.5; k*=1.-.55*dot(q,q)*1.6;
-          k=floor(k*15.+mix(.5,bayer(gl_FragCoord.xy),.6))/15.;
+          vec2 q=FC/s-.5; k*=1.-.55*dot(q,q)*1.6;
+          k=floor(k*15.+mix(.5,bayer(FC),.6))/15.;
           gl_FragColor=vec4(k,1.);
         }`
     }));
     quad.frustumCulled = false; const flat = new THREE.Scene(); flat.add(quad);
-    return { rt, flat, resize() { const v2 = renderer.getDrawingBufferSize(new THREE.Vector2()); rt.setSize(v2.x, v2.y); u.s.value.copy(v2); } };
+    return { rt, flat, resize(px) { const v2 = renderer.getDrawingBufferSize(new THREE.Vector2()); v2.set(Math.ceil(v2.x / px), Math.ceil(v2.y / px)); rt.setSize(v2.x, v2.y); u.s.value.copy(v2); u.px.value = px; } };
   }
   function draw() {
     renderer.setRenderTarget(screen.rt);
@@ -286,13 +289,19 @@
       renderer.autoClear = true; renderer.shadowMap.autoUpdate = true; camera.layers.set(0);
     }
     renderer.setRenderTarget(null); renderer.render(screen.flat, camera);
+    if (!squad.length || !squad[0].root.visible) return;
+    Anime.width.value = Anime.fullLine * mix(1, .62, 1 - THREE.MathUtils.smoothstep(rig.p, .3, 1.2));
+    renderer.autoClear = false; renderer.clearDepth(); renderer.shadowMap.autoUpdate = false; camera.layers.set(2);
+    renderer.render(scene, camera);
+    renderer.autoClear = true; renderer.shadowMap.autoUpdate = true; camera.layers.set(0);
   }
 
   function resize() {
     W = innerWidth; H = innerHeight; tall = W / H < .9;
-    /* one game pixel is a whole number of screen pixels, so the grid stays even */
-    const dpr = devicePixelRatio || 1, px = Math.max(1, Math.round((tall ? 1.6 : Math.max(1.9, H / 400)) * dpr)) / dpr;
-    renderer.setPixelRatio(1); renderer.setSize(Math.ceil(W / px), Math.ceil(H / px), false); screen.resize();
+    /* one game pixel is a whole number of screen pixels, so the grid stays even; the characters are drawn at full sharpness on top */
+    const dpr = Math.min(devicePixelRatio || 1, 2), px = Math.max(1, Math.round((tall ? 1.6 : Math.max(1.9, H / 400)) * dpr));
+    renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); screen.resize(px);
+    const full = renderer.getDrawingBufferSize(new THREE.Vector2()); Anime.screen.value.copy(full); Anime.fullLine = Math.min(full.y / 520, 2.6);
     if (st.mode === 'play') Object.assign(rig, topView()); if (st.mode === 'close') Object.assign(rig, closeView(st.at.home));
   }
 
@@ -300,8 +309,9 @@
   async function boot() {
     const fonts = document.fonts ? Promise.all(['300px "Saira Stencil One"', '800 80px Saira'].map(f => document.fonts.load(f))) : 0;
     await Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).catch(() => {});
+    await Anime.load();
     screen = buildScreen(); stadium = buildStadium(scene); ball = makeBall(); ball.scale.setScalar(BALL); scene.add(ball); buildTitle();
-    ball.layers.enable(1); scene.traverse(o => { if (o.isLight) o.layers.enable(1); });
+    ball.layers.enable(1); scene.traverse(o => { if (o.isLight) { o.layers.enable(1); o.layers.enable(2); } });
 
     const add = (o, home) => { const p = new Player(o); p.home = home; scene.add(p.root); return p; };
     squad = SECTIONS.map((s, i) => {
@@ -312,8 +322,9 @@
       b.onclick = () => passTo(i); b.onpointerenter = b.onfocus = () => { st.hover = p; }; b.onpointerleave = b.onblur = () => { st.hover = null; }; $('squad').append(b);
       return p;
     });
-    const skins = ['#8a5434', '#c98b62', '#dba67f', '#6f4329'];
-    others = OPPONENTS.map(([x, z], i) => add({ kit: 'away', number: [5, 6, 3, 11, 2, 12][i % 6], look: { skin: skins[i % 4], hairColor: '#1a120d', style: ['crop', 'high'][i % 2], arms: 'rest' } }, { x, z }));
+    const RIVALS = [['spiky', '#4a3a34', '#f3d2b3', 0], ['swept', '#1f2230', '#fff0e2', 1], ['tied', '#6d4a2c', '#e6b58e', 0], ['soft', '#3a3f55', '#f7dcc2', 0], ['spiky', '#a8622c', '#c98f66', 1], ['swept', '#d8b06a', '#fff3e8', 0]]
+      .map(([hair, hairColor, skin, mirror]) => ({ hair, hairColor, skin, mirror, eyes: '#6b7f9c', shine: '#dfe6f5', smile: .2 }));
+    others = OPPONENTS.map(([x, z], i) => add({ kit: 'away', number: [5, 6, 3, 11, 2, 12][i % 6], look: RIVALS[i % RIVALS.length] }, { x, z }));
 
     const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
     const pick = e => { if (st.mode !== 'play') return -1; pt.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); ray.setFromCamera(pt, camera); const h = ray.intersectObjects(squad.map(p => p.hit))[0]; return h ? h.object.userData.i : -1; };
